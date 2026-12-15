@@ -20,6 +20,10 @@ import { ThemeManager } from './lib/misc/theme.js';
 import { ClipboardDialog } from './lib/ui/clipboardDialog.js';
 import { DialogTab } from './lib/ui/components/dialogTabBar.js';
 import { ClipboardIndicator } from './lib/ui/indicator.js';
+import { EmojiPickerView } from './lib/ui/pickers/emojiPickerView.js';
+import { KaomojiPickerView } from './lib/ui/pickers/kaomojiPickerView.js';
+import { clearPickerDataCache } from './lib/ui/pickers/pickerData.js';
+import { SymbolPickerView } from './lib/ui/pickers/symbolPickerView.js';
 
 export default class CopyousExtension extends Extension {
 	public settings!: CopyousSettings;
@@ -33,6 +37,7 @@ export default class CopyousExtension extends Extension {
 	private hljsCallbacks: (() => void)[] | undefined;
 
 	public themeManager: ThemeManager | undefined;
+	private _resourcesGResource: Gio.Resource | undefined;
 
 	public clipboardDialog: ClipboardDialog | undefined;
 	private indicator: ClipboardIndicator | undefined;
@@ -63,11 +68,33 @@ export default class CopyousExtension extends Extension {
 		// Highlight.js
 		this.initHljs().catch(error);
 
-		// Theme
+		// Theme & Resources
+		this._resourcesGResource = Gio.resource_load(`${this.path}/resources.gresource`);
+		Gio.resources_register(this._resourcesGResource);
 		this.themeManager = new ThemeManager(this);
 
 		// UI
 		this.clipboardDialog = new ClipboardDialog(this);
+		const handlePick = (text: string) => {
+			this.clipboardManager?.pasteTextTransient(text);
+			this.indicator?.showText(text);
+			this.clipboardDialog?.close();
+		};
+		this.clipboardDialog.registerPickerView(DialogTab.Emoji, () => {
+			const view = new EmojiPickerView(this);
+			view.connect('pick', (_view, text: string) => handlePick(text));
+			return view;
+		});
+		this.clipboardDialog.registerPickerView(DialogTab.Kaomoji, () => {
+			const view = new KaomojiPickerView();
+			view.connect('pick', (_view, text: string) => handlePick(text));
+			return view;
+		});
+		this.clipboardDialog.registerPickerView(DialogTab.Symbols, () => {
+			const view = new SymbolPickerView(this);
+			view.connect('pick', (_view, text: string) => handlePick(text));
+			return view;
+		});
 		this.clipboardDialog.connectObject(
 			'notify::opened',
 			async () => {
@@ -315,9 +342,14 @@ export default class CopyousExtension extends Extension {
 		this.hljsLanguages = undefined;
 		this.hljsCallbacks = undefined;
 
-		// Theme
+		// Theme & Resources
 		this.themeManager?.destroy();
 		this.themeManager = undefined;
+		if (this._resourcesGResource) {
+			Gio.resources_unregister(this._resourcesGResource);
+			this._resourcesGResource = undefined;
+		}
+		clearPickerDataCache();
 
 		// DBus
 		this.dbus?.disconnectObject(this);

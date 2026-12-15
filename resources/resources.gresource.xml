@@ -4,5 +4,8 @@
 	<gresource prefix="/org/gnome/Shell/Extensions/winclip">
 		<file alias="style.css">css/prefs.css</file>
 		<file preprocess="xml-stripblanks">images/enter-keyboard-shortcut.svg</file>
+		<file compressed="true">data/emoji.json</file>
+		<file compressed="true">data/kaomojis.json</file>
+		<file compressed="true">data/symbols.json</file>
 	</gresource>
 </gresources>

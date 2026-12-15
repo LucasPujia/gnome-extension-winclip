@@ -54,6 +54,7 @@ export const Settings = {
 	ShowScrollbar: 'show-scrollbar',
 	EnableAnimations: 'enable-animations',
 	ConfirmClearHistory: 'confirm-clear-history',
+	EmojiSkinTone: 'emoji-skin-tone',
 
 	ItemWidth: 'item-width',
 	ItemHeight: 'item-height',
@@ -200,6 +201,7 @@ export const SettingsTypes = {
 	[Settings.ShowScrollbar]: 'boolean',
 	[Settings.EnableAnimations]: 'boolean',
 	[Settings.ConfirmClearHistory]: 'boolean',
+	[Settings.EmojiSkinTone]: 'int',
 
 	[Settings.ItemWidth]: 'int',
 	[Settings.ItemHeight]: 'int',

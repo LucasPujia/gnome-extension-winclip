@@ -333,6 +333,11 @@
 			<default>true</default>
 			<summary>Confirm before clearing clipboard history</summary>
 		</key>
+		<key name="emoji-skin-tone" type="i">
+			<default>0</default>
+			<range min="0" max="5"/>
+			<summary>Default skin tone index for emojis (0 = default yellow, 1..5 = light to dark)</summary>
+		</key>
 
 		<!-- Item -->
 		<key name="item-width" type="i">
