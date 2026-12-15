@@ -1,125 +1,108 @@
-# <img src="resources/images/icon.svg" height="32px" alt="Icon"/> Copyous - Clipboard Manager
-[![GitHub License](https://img.shields.io/github/license/boerdereinar/copyous)](./LICENSE)
-[![GitHub Release](https://img.shields.io/github/v/release/boerdereinar/copyous)](https://github.com/boerdereinar/copyous/releases/latest)
-[![Extension Downloads](https://img.shields.io/gnome-extensions/dt/copyous%40boerdereinar.dev?logo=gnome&logoColor=white&cacheSeconds=86400)](https://extensions.gnome.org/extension/8834/copyous/)
-![Supported GNOME Versions](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fboerdereinar%2Fcopyous%2Frefs%2Fheads%2Fmain%2Fresources%2Fmetadata.json&search=%22shell-version%22%3A%20%5C%5B%22(%5Cd%2B)%22.*%22(%5Cd%2B)%22%5C%5D&replace=%241-%242&logo=gnome&logoColor=white&label=GNOME&cacheSeconds=86400
-)
+# WinClip — Windows 11-Style Clipboard & Emoji Manager for GNOME Shell
 
-![Screenshot](resources/images/screenshot.png)
+WinClip (`winclip@clipboard-history.dev`) is a native GNOME Shell 48–51 extension (verified on **GNOME Shell 50.1 / Wayland**) forked from [Copyous](https://github.com/boerdereinar/copyous). It pairs Copyous's event-driven clipboard core, rich content types, tags, and custom actions with a compact vertical Windows 11 Fluent popup, reversible `Super+V` / `Super+.` shortcut conflict resolution, terminal-aware guarded auto-paste, and lazy-loaded ES/EN emoji, kaomoji, and symbol pickers.
 
 ## Features
-- Supports text, code, images, files, links, characters and colors.
-- Can be opened at mouse pointer or text cursor
-- Pin favorite items
-- Group items with 9 colored tags
-- Customizable clipboard actions
-- Highly customizable
+
+- **Native St / Clutter UI (No WebView)**: Compact vertical Fluent-inspired popup (`360×480` logical px default), light/dark/high-contrast Win11 themes (plus Copyous's Default, Yaru, Custom, and Automatic themes), configurable accent color, font size, card density (`Comfortable` / `Compact`), thumbnail height, and optional header drag handle.
+- **Rich Clipboard History**: Text, multi-line text, code snippets (optional Highlight.js), links/URLs (with optional metadata previews), images & screenshots, files/folders (`text/uri-list` / `x-special/gnome-copied-files`), colors (swatch previews), and characters.
+- **Guarded Auto-Paste & Terminal Support**: Restores clipboard content, closes the popup, waits cleanly for modal release & target window focus (`focus_window === savedTarget`), and dispatches `Ctrl+V` (or `Ctrl+Shift+V` in terminals).
+- **Reversible Global Shortcuts (`Super+V` / `Super+.`)**: Detects collisions against GNOME Shell (`toggle-message-tray`), WM/Mutter, media-keys/custom bindings, and IBus emoji hotkeys; presents an interactive approval dialog; snapshots and restores original system bindings cleanly on `disable()` while preserving live user edits.
+- **Emojis, Kaomojis & Symbols**: Compressed local GResource datasets (`1,906` emojis with 5 skin tones + recents, `964` kaomojis, `2,470` categorized Unicode symbols), bilingual English & Spanish normalized search, lazy instantiated tabs, and direct transient auto-paste without polluting clipboard history.
+- **Privacy & Persistence**: Incognito toggle, lock-screen suspension, default password-manager `WM_CLASS` exclusions, sensitive MIME hints check, private `0o700`/`0o600` file permissions, JSON/SQLite (Gda)/Memory backends, pinned/tagged protection, and orphan cache/image cleanup.
+- **GTK4 / Libadwaita Preferences**: Organized into **General**, **History**, **Appearance**, **Shortcuts**, **Privacy**, and **Actions**.
+
+## System Dependencies
+
+### Runtime (required on user machine)
+- **GNOME Shell** `48`, `49`, `50` (tested on **50.1 Wayland**), or `51`
+- **GJS**, **GTK4**, **Libadwaita** (for Preferences)
+- **Optional recommended packages**:
+  - `gir1.2-gda-5.0` (or Libgda 6.0 with SQLite provider) — enables SQLite history backend (automatically falls back to persistent JSON if unavailable)
+  - `gir1.2-gsound-1.0` — enables sound effects
+  - `xdg-desktop-portal` / Clutter virtual keyboard (bundled with Mutter/GNOME Shell Wayland)
+
+Install optional packages on Ubuntu / Debian:
+
+```bash
+sudo apt install gir1.2-gda-5.0 gir1.2-gsound-1.0
+```
+
+### Build & Development
+- `make`, `node` (>= 20), `pnpm`, `jq`, `zip`, `gettext` (`xgettext`, `msgmerge`), `glib-compile-schemas`, `glib-compile-resources`, `rsync`
+- Headless testing tools (optional): `gnome-shell` (`--headless`), `dbus-run-session`, `dbus-daemon`, `python3-gi` (`Gtk 4.0`)
 
 ## Installation
-For the extension to work optimally you need to install the following dependencies:
-- Libgda 5.0 or 6.0 with SQLite support
-- GSound
 
-<details>
-<summary>Install Libgda and GSound</summary>
+### From Release ZIP (recommended)
+Build or obtain `dist/winclip@clipboard-history.dev.zip` and install without overwriting Copyous:
 
-| Distro        | Command                                                                            |
-|---------------|------------------------------------------------------------------------------------|
-| Fedora        | `sudo dnf install libgda libgda-sqlite`                                            |
-| Arch Linux    | `sudo pacman -S libgda6`                                                           |
-| Ubuntu/Debian | `sudo apt install gir1.2-gda-5.0 gir1.2-gsound-1.0`                                |
-| openSUSE      | `sudo zypper install libgda-6_0-sqlite typelib-1_0-Gda-6_0 typelib-1_0-GSound-1_0` |
-</details>
+```bash
+gnome-extensions install -f dist/winclip@clipboard-history.dev.zip
+```
 
-### From Gnome Extensions (Recommended)
-[<img width="200" src="https://github.com/andyholmes/gnome-shell-extensions-badge/raw/master/get-it-on-ego.png">](https://extensions.gnome.org/extension/8834/copyous/)
+Log out and back in on Wayland so GNOME Shell discovers the newly installed extension, then enable it:
 
-### From Latest GitHub Release
-1. Download the latest release from [Releases](https://github.com/boerdereinar/copyous/releases).
-2. Install extension:
-   ```shell
-   gnome-extensions install -f ~/Downloads/copyous@boerdereinar.dev.zip
-   ```
-3. Restart the session by logging out.
-4. Enable the extension in [Extension Manager](https://flathub.org/en/apps/com.mattjakeman.ExtensionManager) or by running the following command:
-   ```shell
-   gnome-extensions enable copyous@boerdereinar.dev
-   ```
+```bash
+gnome-extensions enable winclip@clipboard-history.dev
+```
 
 ### From Source
-1. Install the following prerequisites:
-	- Make
-    - Node.js
-    - [pnpm](https://pnpm.io/installation)
-    - [jq](https://jqlang.org/)
-2. Clone the repository:
-   ```shell
-   git clone --recurse-submodules https://github.com/boerdereinar/copyous
-   cd copyous
-   ```
-3. Build and install the extension:
-   ```shell
-   pnpm install
-   ```
-4. Restart the session by logging out.
-5. Enable the extension in [Extension Manager](https://flathub.org/en/apps/com.mattjakeman.ExtensionManager) or by running the following command:
-   ```shell
-   gnome-extensions enable copyous@boerdereinar.dev
-   ```
 
-## Configuration
-You can open the extension settings either through the panel indicator, [Extension Manager](https://flathub.org/en/apps/com.mattjakeman.ExtensionManager) or by running the following command:
-```shell
-gnome-extensions prefs copyous@boerdereinar.dev
+```bash
+git clone --recurse-submodules <repo-url>
+cd clipboard-history
+pnpm install
+make build RELEASE=1
+gnome-extensions install -f dist/winclip@clipboard-history.dev.zip
 ```
 
-## Shortcuts
-The most common shortcuts are listed below. Some can be customized in the extension settings. You can also find a complete list of all available shortcuts there.
+### Updating & Uninstalling
 
-| Description           | Shortcut                                                                                                      |
-|-----------------------|---------------------------------------------------------------------------------------------------------------|
-| Open Clipboard Dialog | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>V</kbd>                                                                |
-| Toggle Incognito Mode | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Ctrl</kbd> <kbd>V</kbd>                                                |
-| Copy Item             | <kbd>Enter</kbd> / <kbd>Space</kbd>                                                                           |
-| Run Default Action    | <kbd>Ctrl</kbd> <kbd>Enter</kbd> / <kbd>Space</kbd>                                                           |
-| Pin Item              | <kbd>Ctrl</kbd> <kbd>S</kbd>                                                                                  |
-| Delete Item           | <kbd>Delete</kbd> (Hold <kbd>Shift</kbd> to force delete)                                                     |
-| Navigation            | <kbd>Tab</kbd> / <kbd>↑</kbd> / <kbd>↓</kbd> / <kbd>←</kbd> / <kbd>→</kbd> / <kbd>Home</kbd> / <kbd>End</kbd> |
-| Jump to Item          | <kbd>Ctrl</kbd> <kbd>0</kbd>...<kbd>9</kbd>                                                                   |
-| Toggle Pinned Search  | <kbd>Alt</kbd>                                                                                                |
-| Cycle Item Type       | <kbd>Ctrl</kbd> <kbd>Tab</kbd> / <kbd>Shift</kbd> <kbd>Ctrl</kbd> <kbd>Tab</kbd>                              |
-| Cycle Item Tag        | <kbd>Ctrl</kbd> <kbd>\`</kbd> / <kbd>Shift</kbd> <kbd>Ctrl</kbd> <kbd>\`</kbd>                                |
+- **Update**: Rebuild and reinstall with `gnome-extensions install -f dist/winclip@clipboard-history.dev.zip`, then restart your GNOME session.
+- **Uninstall**:
+  ```bash
+  gnome-extensions disable winclip@clipboard-history.dev
+  gnome-extensions uninstall winclip@clipboard-history.dev
+  ```
+  User history/cache under `~/.local/share/winclip@clipboard-history.dev`, `~/.cache/winclip@clipboard-history.dev`, and `~/.config/winclip@clipboard-history.dev` can be removed manually if you want a full purge.
 
-## DBus
-**Name:** `org.gnome.Shell.Extensions.Copyous`
-**Path:** `/org/gnome/Shell/Extensions/Copyous`
+## Default Shortcuts & D-Bus
 
-| Method         | Arguments                                                                                                    | Description                       |
-|----------------|--------------------------------------------------------------------------------------------------------------|-----------------------------------|
-| `Toggle`       |                                                                                                              | Show or hide the clipboard dialog |
-| `Show`         |                                                                                                              | Show the clipboard dialog         |
-| `Hide`         |                                                                                                              | Hide the clipboard dialog         |
-| `ClearHistory` | `all`:<br/>&emsp; if `true`, clears all history; <br/>&nbsp;&emsp;if `false`, clears unpinned/untagged items | Clear clipboard history           |
+| Action | Default Shortcut |
+|---|---|
+| Open / toggle Clipboard History | `Super+V` (or `Super+Shift+V` fallback if conflict declined) |
+| Open Emoji Picker | `Super+.` (or `Super+Shift+.` fallback if conflict declined) |
+| Toggle Incognito Mode | `Super+Ctrl+Shift+V` |
+| Close popup | `Escape` |
+| Navigate items / cells | Arrow keys / `Tab` / `Shift+Tab` |
+| Select & paste item | `Enter` |
+| Focus search | Type or `Ctrl+F` |
+| Pin / unpin selected item | `Ctrl+S` |
+| Delete selected item | `Delete` (`Shift+Delete` overrides pin protection) |
 
-### Examples
-```shell
-gdbus call --session \
-    --dest org.gnome.Shell.Extensions.Copyous \
-    --object-path /org/gnome/Shell/Extensions/Copyous \
-    --method org.gnome.Shell.Extensions.Copyous.Toggle
-```
-```shell
-gdbus call --session \
-    --dest org.gnome.Shell.Extensions.Copyous \
-    --object-path /org/gnome/Shell/Extensions/Copyous \
-    --method org.gnome.Shell.Extensions.Copyous.ClearHistory false
+D-Bus service: `org.gnome.Shell.Extensions.WinClip` at `/org/gnome/Shell/Extensions/WinClip` exposing `Toggle()`, `Show()`, `Hide()`, and `ClearHistory(all: boolean)`.
+
+## Development & Testing
+
+```bash
+make build                                # Compile TS + SCSS + GResources + Pack ZIP
+make lint                                 # ESLint + Prettier check
+./node_modules/.bin/tsx tests/unit/run-unit-tests.ts   # Pure TypeScript unit tests
+bash tests/run-headless-tests.sh          # Isolated headless GNOME Shell 50.1 Wayland suite + Prefs check
+bash tests/run-benchmarks.sh              # 4-way PSS / latency benchmark in headless GNOME Shell 50.1
 ```
 
-## Contributing
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for more information.
+All automated tests use isolated temporary `XDG_*` directories, `GSETTINGS_BACKEND=keyfile`, and a private session/system D-Bus so your host GNOME session and `~/.local/share/gnome-shell/extensions/` are untouched.
 
-## Acknowledgments
-Copyous is a full rewrite of [Pano](https://github.com/oae/gnome-shell-pano).
+## Documentation
+
+- [docs/ANALYSIS.md](docs/ANALYSIS.md) — Reference project analysis & feature comparison matrix
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Module layout, lifecycle, Wayland & privacy architecture
+- [docs/UPSTREAM_DIFF.md](docs/UPSTREAM_DIFF.md) — Differences vs Copyous upstream & merge/rebase guide
+- [docs/BENCHMARKS.md](docs/BENCHMARKS.md) — GNOME Shell 50.1 test results, memory/latency benchmarks & limitations
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — Licenses and upstream project attributions
 
 ## License
-This project is licensed under the **GNU General Public License 3 or Later**.
+
+Licensed under **GPL-3.0-or-later** ([LICENSE](LICENSE)). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party attributions.
