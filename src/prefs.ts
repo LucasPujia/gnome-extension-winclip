@@ -26,6 +26,7 @@ import { FeedbackSettings } from './lib/preferences/general/feedbackSettings.js'
 import { HistorySettings } from './lib/preferences/general/historySettings.js';
 import { LocationsGroup } from './lib/preferences/general/locationsGroup.js';
 import { VersionSettings } from './lib/preferences/general/versionSettings.js';
+import { PrivacySettings, StorageManagementGroup } from './lib/preferences/privacy/privacySettings.js';
 import { DialogShortcuts } from './lib/preferences/shortcuts/dialogShortcuts.js';
 import { ItemActivationShortcuts, ItemShortcuts } from './lib/preferences/shortcuts/itemShortcuts.js';
 import { NavigationShortcuts } from './lib/preferences/shortcuts/navigationShortcuts.js';
@@ -78,35 +79,43 @@ export default class Preferences extends ExtensionPreferences {
 		});
 		window.add(general);
 
-		general.add(new HistorySettings(this, window));
+		general.add(new BehaviorSettings(this));
 		const feedback = new FeedbackSettings(this, window);
 		dependenciesButton.bind_property('gsound', feedback, 'gsound', GObject.BindingFlags.SYNC_CREATE);
 		general.add(feedback);
-		general.add(new BehaviorSettings(this));
-		general.add(new AppExclusionSettings(this, window));
 		const dependenciesSettings = new DependenciesSettings(this, window);
 		dependenciesButton.bind_property('hljs', dependenciesSettings, 'hljs', GObject.BindingFlags.SYNC_CREATE);
 		dependenciesButton.connect('hljs-installed', () => dependenciesSettings.openHighlightJsPage());
 		general.add(dependenciesSettings);
-		general.add(new LocationsGroup(this, window));
 		general.add(new VersionSettings(this, window));
 
-		// Customization page
-		const customization = new Adw.PreferencesPage({
-			name: 'customization',
-			title: _('Customization'),
+		// History page
+		const history = new Adw.PreferencesPage({
+			name: 'history',
+			title: _('History'),
+			icon_name: Icon.Duration,
+		});
+		window.add(history);
+
+		history.add(new HistorySettings(this, window));
+		history.add(new LocationsGroup(this, window));
+
+		// Appearance page
+		const appearance = new Adw.PreferencesPage({
+			name: 'appearance',
+			title: _('Appearance'),
 			icon_name: Icon.Image,
 		});
-		window.add(customization);
+		window.add(appearance);
 
-		customization.add(new Profiles(this));
-		customization.add(new DialogCustomization(this));
-		customization.add(new ItemCustomization(this));
-		customization.add(new HeaderCustomization(this));
+		appearance.add(new ThemeCustomization(this));
+		appearance.add(new DialogCustomization(this));
+		appearance.add(new ItemCustomization(this));
+		appearance.add(new HeaderCustomization(this));
 		const items = new ItemsCustomization(this, window);
 		dependenciesButton.bind_property('hljs', items, 'hljs', GObject.BindingFlags.SYNC_CREATE);
-		customization.add(items);
-		customization.add(new ThemeCustomization(this));
+		appearance.add(items);
+		appearance.add(new Profiles(this));
 
 		// Shortcuts page
 		const shortcuts = new Adw.PreferencesPage({
@@ -124,6 +133,18 @@ export default class Preferences extends ExtensionPreferences {
 		shortcuts.add(new SearchShortcuts(this));
 		shortcuts.add(new SearchNavigationShortcuts());
 		shortcuts.add(new SearchScrollShortcuts(this));
+
+		// Privacy page
+		const privacy = new Adw.PreferencesPage({
+			name: 'privacy',
+			title: _('Privacy'),
+			icon_name: Icon.Incognito,
+		});
+		window.add(privacy);
+
+		privacy.add(new PrivacySettings(this));
+		privacy.add(new AppExclusionSettings(this, window));
+		privacy.add(new StorageManagementGroup(this, window));
 
 		// Actions page
 		const config = await loadConfig(this);

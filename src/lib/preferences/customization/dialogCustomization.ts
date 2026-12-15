@@ -6,11 +6,12 @@ import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensio
 
 import Preferences from '../../../prefs.js';
 import { registerClass } from '../../common/gjs.js';
-import { CopyousSettings, bind_enum } from '../../common/settings.js';
+import { CopyousSettings, PopupPositionMode, bind_enum } from '../../common/settings.js';
 import { makeResettable } from '../utils.js';
 
 @registerClass()
 export class DialogCustomization extends Adw.PreferencesGroup {
+	private readonly _positionMode: Adw.ComboRow;
 	private readonly _showAtPointer: Adw.SwitchRow;
 	private readonly _showAtCursor: Adw.SwitchRow;
 	private readonly _orientation: Adw.ComboRow;
@@ -18,6 +19,7 @@ export class DialogCustomization extends Adw.PreferencesGroup {
 	private readonly _horizontalPosition: Adw.ComboRow;
 	private readonly _vertical: Gtk.StringList;
 	private readonly _verticalPosition: Adw.ComboRow;
+	private readonly _popupWidth: Adw.SpinRow;
 	private readonly _size: Adw.SpinRow;
 
 	constructor(prefs: Preferences) {
@@ -30,6 +32,14 @@ export class DialogCustomization extends Adw.PreferencesGroup {
 			subtitle: _('Change the position of the clipboard dialog'),
 		});
 		this.add(position);
+
+		this._positionMode = new Adw.ComboRow({
+			title: _('Popup Position Mode'),
+			subtitle: _('Choose where the floating popup opens by default'),
+			model: Gtk.StringList.new([_('Text Cursor'), _('Pointer'), _('Center'), _('Fixed Position')]),
+		});
+		position.add_row(this._positionMode);
+		this._positionMode.connect('notify::selected', this.updatePositionMode.bind(this));
 
 		this._showAtPointer = new Adw.SwitchRow({
 			title: _('Show at Pointer'),
@@ -72,8 +82,21 @@ export class DialogCustomization extends Adw.PreferencesGroup {
 		position.add_row(this._horizontalPosition);
 		this._horizontalPosition.connect('notify::selected', this.updatePosition.bind(this));
 
+		this._popupWidth = new Adw.SpinRow({
+			title: _('Popup Width'),
+			subtitle: _('Width of the vertical popup in logical pixels'),
+			adjustment: new Gtk.Adjustment({
+				lower: 300,
+				upper: 600,
+				step_increment: 4,
+				page_increment: 16,
+				value: 360,
+			}),
+		});
+		position.add_row(this._popupWidth);
+
 		this._size = new Adw.SpinRow({
-			adjustment: new Gtk.Adjustment({ lower: 200, upper: 10000, step_increment: 1, value: 500 }),
+			adjustment: new Gtk.Adjustment({ lower: 300, upper: 10000, step_increment: 4, value: 480 }),
 		});
 		position.add_row(this._size);
 
@@ -123,13 +146,27 @@ export class DialogCustomization extends Adw.PreferencesGroup {
 		});
 		this.add(showScrollbar);
 
+		const enableAnimations = new Adw.SwitchRow({
+			title: _('Enable Animations'),
+			subtitle: _('Animate opening and closing the clipboard popup'),
+		});
+		this.add(enableAnimations);
+
+		const confirmClearHistory = new Adw.SwitchRow({
+			title: _('Confirm Before Clearing History'),
+			subtitle: _('Ask for confirmation before clearing all clipboard items'),
+		});
+		this.add(confirmClearHistory);
+
 		// Bind properties
 		const settings: CopyousSettings = prefs.getSettings();
+		bind_enum(settings, 'popup-position-mode', this._positionMode, 'selected');
 		settings.bind('show-at-pointer', this._showAtPointer, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('show-at-cursor', this._showAtCursor, 'active', Gio.SettingsBindFlags.DEFAULT);
 		bind_enum(settings, 'clipboard-orientation', this._orientation, 'selected');
 		bind_enum(settings, 'clipboard-position-vertical', this._verticalPosition, 'selected');
 		bind_enum(settings, 'clipboard-position-horizontal', this._horizontalPosition, 'selected');
+		settings.bind('popup-width', this._popupWidth, 'value', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('clipboard-size', this._size, 'value', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('clipboard-margin-top', topMargin, 'value', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('clipboard-margin-right', rightMargin, 'value', Gio.SettingsBindFlags.DEFAULT);
@@ -137,17 +174,22 @@ export class DialogCustomization extends Adw.PreferencesGroup {
 		settings.bind('clipboard-margin-left', leftMargin, 'value', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('auto-hide-search', autoHideSearch, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('show-scrollbar', showScrollbar, 'active', Gio.SettingsBindFlags.DEFAULT);
+		settings.bind('enable-animations', enableAnimations, 'active', Gio.SettingsBindFlags.DEFAULT);
+		settings.bind('confirm-clear-history', confirmClearHistory, 'active', Gio.SettingsBindFlags.DEFAULT);
 
 		makeResettable(
 			position,
 			settings,
+			'popup-position-mode',
 			'show-at-pointer',
 			'show-at-cursor',
 			'clipboard-orientation',
 			'clipboard-position-vertical',
 			'clipboard-position-horizontal',
+			'popup-width',
 			'clipboard-size',
 		);
+		makeResettable(this._popupWidth, settings, 'popup-width');
 		makeResettable(
 			margins,
 			settings,
@@ -162,15 +204,27 @@ export class DialogCustomization extends Adw.PreferencesGroup {
 		makeResettable(leftMargin, settings, 'clipboard-margin-left');
 
 		// Update
+		this.updatePositionMode();
 		this.updateShowAtPointer();
 		this.updateOrientation();
 		this.updatePosition();
 	}
 
+	private updatePositionMode() {
+		const mode = this._positionMode.selected;
+		const fixed = mode === PopupPositionMode.Fixed;
+		this._showAtPointer.sensitive = mode === PopupPositionMode.Cursor || mode === PopupPositionMode.Pointer;
+		this._showAtCursor.sensitive = mode === PopupPositionMode.Cursor;
+		this._horizontalPosition.sensitive = fixed || !this._showAtPointer.active;
+		this._verticalPosition.sensitive = fixed || !this._showAtPointer.active;
+	}
+
 	private updateShowAtPointer() {
-		this._horizontalPosition.sensitive = !this._showAtPointer.active;
-		this._verticalPosition.sensitive = !this._showAtPointer.active;
-		this._showAtCursor.sensitive = this._showAtPointer.active;
+		const mode = this._positionMode.selected;
+		const fixed = mode === PopupPositionMode.Fixed;
+		this._horizontalPosition.sensitive = fixed || !this._showAtPointer.active;
+		this._verticalPosition.sensitive = fixed || !this._showAtPointer.active;
+		this._showAtCursor.sensitive = mode === PopupPositionMode.Cursor && this._showAtPointer.active;
 		this.updatePosition();
 	}
 

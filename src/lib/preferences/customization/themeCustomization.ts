@@ -1,6 +1,7 @@
 import Adw from 'gi://Adw';
 import GObject from 'gi://GObject';
 import Gdk from 'gi://Gdk';
+import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -72,7 +73,7 @@ export class ThemeCustomization extends Adw.PreferencesGroup {
 		const theme = new Adw.ComboRow({
 			title: _('Theme'),
 			subtitle: _('Set the preferred theme'),
-			model: Gtk.StringList.new([_('Default'), _('Yaru'), _('Custom'), _('Automatic')]),
+			model: Gtk.StringList.new([_('Default'), _('Yaru'), _('Custom'), _('Automatic'), _('Win11')]),
 		});
 		this.add(theme);
 		theme.connect('notify::selected', () => {
@@ -86,6 +87,19 @@ export class ThemeCustomization extends Adw.PreferencesGroup {
 			cardBgColor.sensitive = custom;
 			searchBgColor.sensitive = custom;
 		});
+
+		const accentColor = new ColorRow({
+			title: _('Accent Color'),
+			subtitle: _('Custom accent color override (reset for system/theme default)'),
+		});
+		this.add(accentColor);
+
+		const fontSize = new Adw.SpinRow({
+			title: _('Font Size'),
+			subtitle: _('Override popup font size in points (0 uses theme default)'),
+			adjustment: new Gtk.Adjustment({ lower: 0, upper: 20, step_increment: 1, value: 0 }),
+		});
+		this.add(fontSize);
 
 		const colorScheme = new Adw.ComboRow({
 			title: _('Color Scheme'),
@@ -131,7 +145,27 @@ export class ThemeCustomization extends Adw.PreferencesGroup {
 		this.add(searchBgColor);
 
 		// Bind properties
-		const settings = (prefs.getSettings() as CopyousSettings).get_child('theme');
+		const rootSettings = prefs.getSettings() as CopyousSettings;
+		const settings = rootSettings.get_child('theme');
+
+		let syncingAccent = false;
+		const updateAccentRow = () => {
+			syncingAccent = true;
+			const value = settings.get_string('accent-color');
+			accentColor.color = value || '#3584e4';
+			syncingAccent = false;
+		};
+		updateAccentRow();
+		settings.connect('changed::accent-color', updateAccentRow);
+		accentColor.connect('notify::color', () => {
+			if (syncingAccent) return;
+			const value = accentColor.color;
+			settings.set_string('accent-color', value);
+		});
+		makeResettable(accentColor, settings, 'accent-color');
+
+		rootSettings.bind('font-size', fontSize, 'value', Gio.SettingsBindFlags.DEFAULT);
+		makeResettable(fontSize, rootSettings, 'font-size');
 
 		bind_enum(settings, 'theme', theme, 'selected');
 		bind_enum(settings, 'color-scheme', colorScheme, 'selected');

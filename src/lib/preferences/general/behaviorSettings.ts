@@ -14,6 +14,12 @@ export class BehaviorSettings extends Adw.PreferencesGroup {
 			title: _('Behavior'),
 		});
 
+		const captureEnabled = new Adw.SwitchRow({
+			title: _('Enable Clipboard Capture'),
+			subtitle: _('Automatically record newly copied items to clipboard history'),
+		});
+		this.add(captureEnabled);
+
 		const pasteOnCopy = new Adw.SwitchRow({
 			title: _('Paste on Copy'),
 			subtitle: _('Automatically paste clipboard items when selected from clipboard history'),
@@ -62,8 +68,18 @@ export class BehaviorSettings extends Adw.PreferencesGroup {
 		});
 		this.add(updateDateOnCopy);
 
+		const languageInfo = new Adw.ActionRow({
+			title: _('Language'),
+			subtitle: _(
+				'Interface text follows your GNOME system locale. Emoji, kaomoji, and symbol search matches both English and Spanish keywords.',
+			),
+			activatable: false,
+		});
+		this.add(languageInfo);
+
 		// Bind properties
 		const settings: CopyousSettings = prefs.getSettings();
+		settings.bind('capture-enabled', captureEnabled, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('paste-on-copy', pasteOnCopy, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('remember-search', rememberSearch, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('exclude-pinned', excludePinned, 'active', Gio.SettingsBindFlags.DEFAULT);

@@ -6,7 +6,7 @@ import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensio
 
 import Preferences from '../../../prefs.js';
 import { registerClass } from '../../common/gjs.js';
-import { CopyousSettings } from '../../common/settings.js';
+import { CopyousSettings, bind_enum } from '../../common/settings.js';
 import { makeResettable } from '../utils.js';
 
 @registerClass()
@@ -15,6 +15,26 @@ export class ItemCustomization extends Adw.PreferencesGroup {
 		super({
 			title: _('Item'),
 		});
+
+		const cardDensity = new Adw.ComboRow({
+			title: _('Card Density'),
+			subtitle: _('Choose spacing and padding inside clipboard cards'),
+			model: Gtk.StringList.new([_('Comfortable'), _('Compact')]),
+		});
+		this.add(cardDensity);
+
+		const thumbnailHeight = new Adw.SpinRow({
+			title: _('Thumbnail Height'),
+			subtitle: _('Maximum height of image thumbnails in pixels'),
+			adjustment: new Gtk.Adjustment({
+				lower: 48,
+				upper: 240,
+				step_increment: 8,
+				page_increment: 16,
+				value: 96,
+			}),
+		});
+		this.add(thumbnailHeight);
 
 		const itemWidth = new Adw.SpinRow({
 			title: _('Item Width'),
@@ -59,6 +79,8 @@ export class ItemCustomization extends Adw.PreferencesGroup {
 		this.add(tabWidth);
 
 		const settings: CopyousSettings = prefs.getSettings();
+		bind_enum(settings, 'card-density', cardDensity, 'selected');
+		settings.bind('thumbnail-height', thumbnailHeight, 'value', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('item-width', itemWidth, 'value', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('item-height', itemHeight, 'value', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('dynamic-item-height', dynamicHeight, 'active', Gio.SettingsBindFlags.DEFAULT);
@@ -70,6 +92,8 @@ export class ItemCustomization extends Adw.PreferencesGroup {
 			() => (dynamicHeight.sensitive = settings.get_enum('clipboard-orientation') === 1),
 		);
 
+		makeResettable(cardDensity, settings, 'card-density');
+		makeResettable(thumbnailHeight, settings, 'thumbnail-height');
 		makeResettable(itemWidth, settings, 'item-width');
 		makeResettable(itemHeight, settings, 'item-height');
 		makeResettable(tabWidth, settings, 'tab-width');

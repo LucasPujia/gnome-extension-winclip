@@ -7,7 +7,7 @@ import Gtk from 'gi://Gtk';
 import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import Preferences from '../../../prefs.js';
-import { getDataPath, getDefaultDatabaseFile } from '../../common/constants.js';
+import { ItemTypes, getDataPath, getDefaultDatabaseFile } from '../../common/constants.js';
 import { registerClass } from '../../common/gjs.js';
 import { Icon } from '../../common/icons.js';
 import { CopyousSettings, DatabaseBackend, bind_enum } from '../../common/settings.js';
@@ -155,17 +155,79 @@ export class HistorySettings extends Adw.PreferencesGroup {
 		});
 		this.add(timeLimit);
 
-		// Bind properties
+		const enableDeduplication = new Adw.SwitchRow({
+			title: _('Deduplicate Copied Items'),
+			subtitle: _('Update existing entries instead of adding duplicates when the same content is copied'),
+		});
+		this.add(enableDeduplication);
+
+		const maxImageSize = new Adw.SpinRow({
+			title: _('Maximum Image Size (MiB)'),
+			subtitle: _('Skip storing images larger than this size in clipboard history'),
+			adjustment: new Gtk.Adjustment({ lower: 1, upper: 100, step_increment: 1, page_increment: 5, value: 10 }),
+		});
+		this.add(maxImageSize);
+
+		const enabledContentTypes = new Adw.ExpanderRow({
+			title: _('Enabled Content Types'),
+			subtitle: _('Choose which detected clipboard formats are saved to history'),
+		});
+		this.add(enabledContentTypes);
+
+		const contentTypeLabels: Record<string, string> = {
+			Text: _('Plain Text'),
+			Code: _('Code Snippets'),
+			Image: _('Images'),
+			File: _('Single File'),
+			Files: _('Multiple Files'),
+			Link: _('Links / URLs'),
+			Character: _('Characters'),
+			Color: _('Colors'),
+		};
+
 		this._settings = prefs.getSettings();
+
+		let syncingContentTypes = false;
+		const typeRows = new Map<string, Adw.SwitchRow>();
+		const syncContentTypeSwitches = () => {
+			syncingContentTypes = true;
+			const enabled = new Set(this._settings.get_strv('enabled-content-types'));
+			for (const [type, row] of typeRows) {
+				row.active = enabled.has(type);
+			}
+			syncingContentTypes = false;
+		};
+		const onContentTypeToggled = () => {
+			if (syncingContentTypes) return;
+			const next = ItemTypes.filter((itemType) => typeRows.get(itemType)?.active);
+			this._settings.set_strv('enabled-content-types', [...next]);
+		};
+
+		for (const type of ItemTypes) {
+			const row = new Adw.SwitchRow({
+				title: contentTypeLabels[type] ?? type,
+			});
+			enabledContentTypes.add_row(row);
+			typeRows.set(type, row);
+			row.connect('notify::active', onContentTypeToggled);
+		}
+		syncContentTypeSwitches();
+		this._settings.connect('changed::enabled-content-types', syncContentTypeSwitches);
+
+		// Bind properties
 		this._settings.bind('database-location', this, 'database-location', Gio.SettingsBindFlags.DEFAULT);
 		bind_enum(this._settings, 'clipboard-history', this._clipboardHistory, 'selected');
 		this._settings.bind('history-length', historyLength, 'value', Gio.SettingsBindFlags.DEFAULT);
 		this._settings.bind('history-time', timeLimit, 'value', Gio.SettingsBindFlags.DEFAULT);
+		this._settings.bind('enable-deduplication', enableDeduplication, 'active', Gio.SettingsBindFlags.DEFAULT);
+		this._settings.bind('max-image-size-mb', maxImageSize, 'value', Gio.SettingsBindFlags.DEFAULT);
 
 		makeResettable(this._databaseLocation, this._settings, 'database-location');
 		makeResettable(this._clipboardHistory, this._settings, 'clipboard-history');
 		makeResettable(historyLength, this._settings, 'history-length');
 		makeResettable(timeLimit, this._settings, 'history-time');
+		makeResettable(maxImageSize, this._settings, 'max-image-size-mb');
+		makeResettable(enabledContentTypes, this._settings, 'enabled-content-types');
 
 		// Check gda
 		checkGda(this.prefs)
