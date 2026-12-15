@@ -142,7 +142,7 @@ export class ThemeManager extends GObject.Object {
 		// GNOME Theme
 		const colorScheme = (['dark', 'light', 'high-contrast'] as const)[this.colorScheme];
 		const themeName = (['default', 'yaru'] as const)[theme];
-		const uri = `resource:///org/gnome/shell/extensions/copyous/css/stylesheet-${themeName}-${colorScheme}.css`;
+		const uri = `resource:///org/gnome/shell/extensions/winclip/css/stylesheet-${themeName}-${colorScheme}.css`;
 		const stylesheet = Gio.File.new_for_uri(uri);
 
 		if (this._stylesheet?.equal(stylesheet)) return;
@@ -161,7 +161,7 @@ export class ThemeManager extends GObject.Object {
 
 		try {
 			// Load template
-			const uri = `resource:///org/gnome/shell/extensions/copyous/css/template-${colorScheme}.css`;
+			const uri = `resource:///org/gnome/shell/extensions/winclip/css/template-${colorScheme}.css`;
 			const template = Gio.File.new_for_uri(uri);
 			const [contents] = await template.load_contents_async(null);
 			const text = new TextDecoder().decode(contents);

@@ -7,7 +7,7 @@ import { ClipboardHistory } from './settings.js';
 
 const DBusInterfaceXml = `
 <node>
-	<interface name="org.gnome.Shell.Extensions.Copyous">
+	<interface name="org.gnome.Shell.Extensions.WinClip">
 		<method name="Toggle"/>
 		<method name="Show"/>
 		<method name="Hide"/>
@@ -52,7 +52,7 @@ export class DbusService extends GObject.Object implements DBusInterface {
 
 		this.ownerId = Gio.DBus.own_name(
 			Gio.BusType.SESSION,
-			'org.gnome.Shell.Extensions.Copyous',
+			'org.gnome.Shell.Extensions.WinClip',
 			Gio.BusNameOwnerFlags.NONE,
 			this.busAcquired.bind(this),
 			null,
@@ -88,7 +88,7 @@ export class DbusService extends GObject.Object implements DBusInterface {
 
 	private busAcquired(connection: Gio.DBusConnection, _name: string) {
 		this.dbus = Gio.DBusExportedObject.wrapJSObject(DBusInterfaceXml, this);
-		this.dbus.export(connection, '/org/gnome/Shell/Extensions/Copyous');
+		this.dbus.export(connection, '/org/gnome/Shell/Extensions/WinClip');
 	}
 
 	private registerSignals() {

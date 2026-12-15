@@ -141,7 +141,7 @@ export default class Preferences extends ExtensionPreferences {
 
 		// Register css
 		const provider = new Gtk.CssProvider();
-		provider.load_from_resource('/org/gnome/Shell/Extensions/copyous/style.css');
+		provider.load_from_resource('/org/gnome/Shell/Extensions/winclip/style.css');
 		Gtk.StyleContext.add_provider_for_display(display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 
 		// Unregister resources
@@ -157,7 +157,7 @@ export default class Preferences extends ExtensionPreferences {
 	override getSettings(schema?: string): Gio.Settings & CopyousSettings {
 		try {
 			const environment = GLib.get_environ();
-			const settings = GLib.environ_getenv(environment, 'DEBUG_COPYOUS_SCHEMA');
+			const settings = GLib.environ_getenv(environment, 'DEBUG_WINCLIP_SCHEMA');
 			if (settings) schema ??= this.metadata['settings-schema'] + '.debug';
 
 			return super.getSettings(schema) as Gio.Settings & CopyousSettings;

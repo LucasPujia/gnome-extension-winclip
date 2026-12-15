@@ -1,7 +1,7 @@
 # Constants
-NAME := copyous
-UUID := copyous@boerdereinar.dev
-TOOLBOX_NAME ?= copyous-devel
+NAME := winclip
+UUID := winclip@clipboard-history.dev
+TOOLBOX_NAME ?= winclip-devel
 
 # Directories
 SRC_DIR := src
@@ -79,8 +79,8 @@ resources/po/main.pot: $(SRC)
 	find src -name '*.ts' \
 	| xargs xgettext \
 		--from-code=UTF-8 \
-		--copyright-holder="Copyous" \
-		--package-name="Copyous" \
+		--copyright-holder="WinClip" \
+		--package-name="WinClip" \
 		--language="javascript" \
 		--sort-by-file \
 		--output="$@"
@@ -98,8 +98,8 @@ check-pot:
 	find src -name '*.ts' \
 	| xargs xgettext \
 		--from-code=UTF-8 \
-		--copyright-holder="Copyous" \
-		--package-name="Copyous" \
+		--copyright-holder="WinClip" \
+		--package-name="WinClip" \
 		--language="javascript" \
 		--sort-by-file \
 		--output=- \
@@ -225,10 +225,10 @@ MUTTER_DEVKIT := $(wildcard $(or $(shell command -V mutter-devkit 2>/dev/null), 
 
 export MUTTER_DEBUG_DUMMY_MODE_SPECS=$(RESOLUTION)
 export CLUTTER_TEXT_DIRECTION=$(TEXT_DIRECTION)
-export DEBUG_COPYOUS_SCHEMA=$(DEBUG_SCHEMA)
-export DEBUG_COPYOUS_DBPATH=$(DBPATH)
-export DEBUG_COPYOUS_GDA_VERSION=$(GDA_VERSION)
-export DEBUG_COPYOUS_ACTIONS=$(ACTIONS)
+export DEBUG_WINCLIP_SCHEMA=$(DEBUG_SCHEMA)
+export DEBUG_WINCLIP_DBPATH=$(DBPATH)
+export DEBUG_WINCLIP_GDA_VERSION=$(GDA_VERSION)
+export DEBUG_WINCLIP_ACTIONS=$(ACTIONS)
 
 launch: install database
 # Check for mutter-devkit
@@ -257,7 +257,7 @@ launch-toolbox: install
 	$(if $(HAS_TOOLBOX),,$(error toolbox is not installed))
 	$(if $(HAS_TOOLBOX_CONTAINER),,$(error toolbox container '$(TOOLBOX_NAME)' does not exist; create it with scripts/toolbox/create-toolbox.sh --version VERSION))
 	toolbox run -c '$(TOOLBOX_NAME)' \
-		env DEBUG_COPYOUS_SCHEMA='$(DEBUG_SCHEMA)' DEBUG_COPYOUS_DBPATH='$(DBPATH)' DEBUG_COPYOUS_GDA_VERSION='$(GDA_VERSION)' DEBUG_COPYOUS_ACTIONS='$(ACTIONS)' \
+		env DEBUG_WINCLIP_SCHEMA='$(DEBUG_SCHEMA)' DEBUG_WINCLIP_DBPATH='$(DBPATH)' DEBUG_WINCLIP_GDA_VERSION='$(GDA_VERSION)' DEBUG_WINCLIP_ACTIONS='$(ACTIONS)' \
 		dbus-run-session -- gnome-shell --devkit --wayland
 
 # Test

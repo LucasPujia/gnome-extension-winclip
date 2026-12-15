@@ -358,7 +358,7 @@ export default class CopyousExtension extends Extension {
 	override getSettings(schema?: string): Gio.Settings & CopyousSettings {
 		try {
 			const environment = GLib.get_environ();
-			const settings = GLib.environ_getenv(environment, 'DEBUG_COPYOUS_SCHEMA');
+			const settings = GLib.environ_getenv(environment, 'DEBUG_WINCLIP_SCHEMA');
 			if (settings) {
 				this.getLogger().log('Using debug schema');
 				schema ??= this.metadata['settings-schema'] + '.debug';

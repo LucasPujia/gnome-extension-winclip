@@ -2,7 +2,7 @@
 
 set -u -o pipefail
 
-UUID="copyous@boerdereinar.dev"
+UUID="winclip@clipboard-history.dev"
 
 DIST_DIR="dist"
 DIST_ZIP="$DIST_DIR/$UUID.zip"
@@ -103,8 +103,6 @@ for test in "${tests[@]}"; do
 		status=1
 	fi
 done
-
-sleep 1
 
 printf '%s' "$DIM"
 printf '%0.s-' {1..60}

@@ -1,9 +1,9 @@
 {
-	"name": "Copyous",
-	"description": "Modern Clipboard Manager for GNOME",
-	"uuid": "copyous@boerdereinar.dev",
+	"name": "WinClip",
+	"description": "Windows 11-style Clipboard History, Emoji, Kaomoji and Symbols Manager for GNOME Shell",
+	"uuid": "winclip@clipboard-history.dev",
 	"shell-version": ["48", "49", "50", "51"],
-	"settings-schema": "org.gnome.shell.extensions.copyous",
-	"gettext-domain": "copyous@boerdereinar.dev",
+	"settings-schema": "org.gnome.shell.extensions.winclip",
+	"gettext-domain": "winclip@clipboard-history.dev",
 	"url": "https://github.com/boerdereinar/copyous"
 }
