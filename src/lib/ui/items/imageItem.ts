@@ -6,7 +6,7 @@ import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.j
 import type CopyousExtension from '../../../extension.js';
 import { registerClass } from '../../common/gjs.js';
 import { Icon } from '../../common/icons.js';
-import { ImageItemSettings } from '../../common/settings.js';
+import { CardDensity, ImageItemSettings } from '../../common/settings.js';
 import { ClipboardEntry } from '../../database/database.js';
 import { ContentInfo, createFileInfo } from '../components/contentInfo.js';
 import { FileType, ImagePreview } from '../components/contentPreview.js';
@@ -54,6 +54,13 @@ export class ImageItem extends ClipboardItem {
 			this.updateSettings.bind(this),
 			this,
 		);
+		this.ext.settings.connectObject(
+			'changed::thumbnail-height',
+			this.updateSettings.bind(this),
+			'changed::card-density',
+			this.updateSettings.bind(this),
+			this,
+		);
 
 		this.updateSettings();
 
@@ -80,6 +87,9 @@ export class ImageItem extends ClipboardItem {
 	private updateSettings() {
 		this.showImageInfo = this.imageItemSettings.get_boolean('show-image-info');
 		this._imagePreview.backgroundSize = this.imageItemSettings.get_enum('background-size');
+		const compact = this.ext.settings.get_enum('card-density') === CardDensity.Compact;
+		const thumbHeight = this.ext.settings.get_int('thumbnail-height');
+		this._imagePreview.maxHeight = compact ? Math.min(48, thumbHeight) : thumbHeight;
 	}
 
 	private configureImageInfo() {
@@ -112,6 +122,7 @@ export class ImageItem extends ClipboardItem {
 
 	override destroy() {
 		this.imageItemSettings.disconnectObject(this);
+		this.ext.settings.disconnectObject(this);
 		this._cancellable.cancel();
 
 		super.destroy();

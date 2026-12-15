@@ -8,6 +8,9 @@
 		<file>css/stylesheet-yaru-dark.css</file>
 		<file>css/stylesheet-yaru-light.css</file>
 		<file>css/stylesheet-yaru-high-contrast.css</file>
+		<file>css/stylesheet-win11-dark.css</file>
+		<file>css/stylesheet-win11-light.css</file>
+		<file>css/stylesheet-win11-high-contrast.css</file>
 		<file>css/template-dark.css</file>
 		<file>css/template-light.css</file>
 	</gresource>

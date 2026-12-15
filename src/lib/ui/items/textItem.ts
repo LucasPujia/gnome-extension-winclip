@@ -7,7 +7,7 @@ import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.j
 import type CopyousExtension from '../../../extension.js';
 import { registerClass } from '../../common/gjs.js';
 import { Icon } from '../../common/icons.js';
-import { TextItemSettings } from '../../common/settings.js';
+import { CardDensity, TextItemSettings } from '../../common/settings.js';
 import { ClipboardEntry } from '../../database/database.js';
 import { TextInfo } from '../components/contentInfo.js';
 import { Label } from '../components/label.js';
@@ -38,7 +38,13 @@ export class TextItem extends ClipboardItem {
 		this._content.add_child(this._text);
 
 		this.textItemSettings.connectObject('changed', this.updateTextInfo.bind(this), this);
-		this.ext.settings.connectObject('changed::tab-width', this.updateText.bind(this), this._text);
+		this.ext.settings.connectObject(
+			'changed::tab-width',
+			this.updateText.bind(this),
+			'changed::card-density',
+			this.updateText.bind(this),
+			this._text,
+		);
 
 		entry.bind_property('content', this._text, 'label', GObject.BindingFlags.SYNC_CREATE);
 		entry.connectObject('notify::content', this.updateTextInfo.bind(this), this);
@@ -49,6 +55,10 @@ export class TextItem extends ClipboardItem {
 
 	private updateText() {
 		this._text.tabWidth = this.ext.settings.get_int('tab-width');
+		const compact = this.ext.settings.get_enum('card-density') === CardDensity.Compact;
+		this._text.clutter_text.single_line_mode = compact;
+		this._text.clutter_text.line_wrap = !compact;
+		this._text.clutter_text.ellipsize = compact ? Pango.EllipsizeMode.END : Pango.EllipsizeMode.NONE;
 	}
 
 	private updateTextInfo() {

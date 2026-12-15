@@ -276,6 +276,7 @@ export class SearchEntry extends St.Entry {
 
 	private _prevSearch: SearchQuery | null = null;
 	private _pinned: boolean = false;
+	private _forcePinned: boolean = false;
 	private _tag: Tag | null = null;
 	private _type: ItemType | null = null;
 	private _searchSuspended = false;
@@ -431,9 +432,25 @@ export class SearchEntry extends St.Entry {
 		this.notify('type');
 	}
 
+	public setFilterControlsVisible(visible: boolean) {
+		if (this.primary_icon) this.primary_icon.visible = visible;
+		if (this.secondary_icon) this.secondary_icon.visible = visible;
+	}
+
+	public setHintText(text: string) {
+		this.hint_text = text;
+	}
+
+	public setForcePinned(force: boolean) {
+		if (this._forcePinned === force) return;
+		this._forcePinned = force;
+		this.search();
+	}
+
 	get searchQuery(): SearchQuery {
-		const excludePinned = this.ext.settings.get_boolean('exclude-pinned');
-		const excludeTagged = this.ext.settings.get_boolean('exclude-tagged');
+		const excludePinned = this._forcePinned ? false : this.ext.settings.get_boolean('exclude-pinned');
+		const excludeTagged = this._forcePinned ? false : this.ext.settings.get_boolean('exclude-tagged');
+		const effectivePinned = this._forcePinned || this.pinned;
 		const query = this.text;
 
 		let change: SearchChange;
@@ -452,8 +469,8 @@ export class SearchEntry extends St.Entry {
 			// Pinned
 			const prevUnpinned = this._prevSearch.matchesPinned(false);
 			const prevPinned = this._prevSearch.matchesPinned(true);
-			const unpinned = (!this.pinned && !excludePinned) || !this.pinned;
-			const pinned = (!this.pinned && !excludePinned) || this.pinned;
+			const unpinned = (!effectivePinned && !excludePinned) || !effectivePinned;
+			const pinned = (!effectivePinned && !excludePinned) || effectivePinned;
 
 			let pinnedChange: SearchChange;
 			if (prevUnpinned === unpinned && prevPinned === pinned) pinnedChange = SearchChange.Same;
@@ -496,7 +513,7 @@ export class SearchEntry extends St.Entry {
 		return new SearchQuery(
 			change,
 			query,
-			this.pinned,
+			effectivePinned,
 			excludePinned,
 			this.tag,
 			excludeTagged,

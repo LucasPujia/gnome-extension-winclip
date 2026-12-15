@@ -102,6 +102,7 @@ export class ClipboardItemHeader extends St.BoxLayout {
 	private readonly _deleteButton: St.Button;
 	private readonly _menuButton: St.Button;
 	private readonly _pinButton: St.Button;
+	private readonly _pinnedDot: St.Widget;
 	private readonly _tagIcon: St.Bin;
 	private _clickCount: number = 0;
 	private _lastClickTime: number = 0;
@@ -180,6 +181,13 @@ export class ClipboardItemHeader extends St.BoxLayout {
 			x_expand: true,
 		});
 		this.add_child(this.buttons);
+
+		this._pinnedDot = new St.Widget({
+			style_class: 'pinned-dot',
+			y_align: Clutter.ActorAlign.CENTER,
+			visible: false,
+		});
+		this.buttons.add_child(this._pinnedDot);
 
 		this._menuButton = new St.Button({
 			style_class: 'clipboard-item-header-button menu-button',
@@ -448,6 +456,7 @@ export class ClipboardItemHeader extends St.BoxLayout {
 		}
 
 		this._pinButton.visible = visible || this.pinned;
+		this._pinnedDot.visible = this.pinned;
 		this._menuButton.visible = visible;
 		this._deleteButton.visible = visible && deleteVisible;
 		this._tagIcon.visible = this._tag !== null && !this._pinButton.visible;

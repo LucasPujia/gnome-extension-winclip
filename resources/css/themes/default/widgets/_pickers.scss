@@ -1,0 +1,153 @@
+// WinClip Emoji, Kaomoji & Symbols Picker Styles
+
+.clipboard-dialog {
+	.picker-view {
+		spacing: 6px;
+		padding: 2px 12px 10px 12px;
+	}
+
+	.picker-recents {
+		spacing: 4px;
+		padding: 2px 0;
+	}
+
+	.picker-recents-label {
+		font-size: 8.5pt;
+		font-weight: 600;
+		color: transparentize($fg_color, 0.4);
+		padding-bottom: 2px;
+	}
+
+	.picker-cats {
+		spacing: 4px;
+		padding: 2px 0 4px 0;
+	}
+
+	.picker-cat-btn {
+		border-radius: 99px;
+		padding: 4px 9px;
+		background-color: transparent;
+		color: transparentize($fg_color, 0.35);
+		font-size: 8.5pt;
+
+		StIcon {
+			icon-size: 14px;
+			-st-icon-style: symbolic;
+		}
+
+		&:hover {
+			background-color: transparentize($fg_color, 0.91);
+			color: $fg_color;
+		}
+
+		&.active {
+			background-color: -st-accent-color;
+			color: -st-accent-fg-color;
+		}
+	}
+
+	.picker-tones {
+		spacing: 4px;
+		padding: 2px 0;
+	}
+
+	.picker-tone-btn {
+		border-radius: 99px;
+		padding: 3px 6px;
+		min-width: 26px;
+		min-height: 26px;
+		background-color: transparent;
+		font-size: 12pt;
+
+		&:hover {
+			background-color: transparentize($fg_color, 0.9);
+		}
+
+		&.active {
+			background-color: st-transparentize(-st-accent-color, 0.72);
+			border: 1px solid -st-accent-color;
+		}
+	}
+
+	.picker-scroll {
+		border-radius: 8px;
+	}
+
+	.picker-grid {
+		padding: 2px;
+	}
+
+	.picker-cell {
+		border-radius: 6px;
+		padding: 4px;
+		min-width: 38px;
+		min-height: 38px;
+		background-color: transparent;
+		font-size: 17pt;
+
+		&:hover {
+			background-color: transparentize($fg_color, 0.9);
+		}
+
+		&:focus {
+			background-color: transparentize($fg_color, 0.86);
+			@include focus_ring();
+		}
+
+		&:active {
+			background-color: transparentize($fg_color, 0.82);
+		}
+	}
+
+	.picker-symbol-cell {
+		font-size: 13pt;
+		color: $fg_color;
+	}
+
+	.picker-kaomoji-cell {
+		border-radius: 8px;
+		padding: 8px 6px;
+		min-height: 38px;
+		background-color: transparentize($fg_color, 0.95);
+		border: 1px solid transparentize($fg_color, 0.9);
+		font-size: 10pt;
+		color: $fg_color;
+
+		&:hover {
+			background-color: transparentize($fg_color, 0.89);
+		}
+
+		&:focus {
+			@include focus_ring();
+		}
+	}
+
+	.picker-group-title {
+		font-size: 8.5pt;
+		font-weight: 600;
+		color: transparentize($fg_color, 0.35);
+		padding: 6px 2px 2px 2px;
+	}
+
+	.picker-footer {
+		padding: 6px 4px 0 4px;
+		border-top: 1px solid transparentize($fg_color, 0.9);
+		spacing: 8px;
+		min-height: 26px;
+
+		.picker-preview-char {
+			font-size: 14pt;
+		}
+
+		.picker-preview-name {
+			font-size: 8.5pt;
+			color: transparentize($fg_color, 0.35);
+		}
+	}
+
+	.picker-empty {
+		padding: 32px 16px;
+		color: transparentize($fg_color, 0.45);
+		font-size: 10pt;
+	}
+}

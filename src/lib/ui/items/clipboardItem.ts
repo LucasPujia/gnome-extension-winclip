@@ -6,7 +6,7 @@ import type CopyousExtension from '../../../extension.js';
 import { ActiveState } from '../../common/constants.js';
 import { flagsParamSpec, registerClass } from '../../common/gjs.js';
 import { Icon } from '../../common/icons.js';
-import { MiddleClickAction } from '../../common/settings.js';
+import { CardDensity, MiddleClickAction, Orientation } from '../../common/settings.js';
 import { ClipboardEntry } from '../../database/database.js';
 import { ButtonMask } from '../../misc/compatibility.js';
 import { Shortcut } from '../../misc/shortcuts.js';
@@ -95,6 +95,8 @@ export class ClipboardItem extends St.Button {
 		this.ext.settings.connectObject(
 			'changed::item-width', this.updateSize.bind(this),
 			'changed::item-height', this.updateSize.bind(this),
+			'changed::popup-width', this.updateSize.bind(this),
+			'changed::card-density', this.updateSize.bind(this),
 			'changed::dynamic-item-height', this.updateSize.bind(this),
 			'changed::clipboard-orientation', this.updateSize.bind(this),
 			'changed::protect-pinned', this.updateProtection.bind(this),
@@ -104,6 +106,9 @@ export class ClipboardItem extends St.Button {
 			'changed::show-item-title', this.updateHeader.bind(this),
 			'changed::header-controls-visibility', this.updateHeader.bind(this),
 			this);
+
+		entry.connectObject('notify::pinned', this.updatePinnedStyle.bind(this), this);
+		this.updatePinnedStyle();
 
 		this.bind_property('active', this._header, 'active', GObject.BindingFlags.SYNC_CREATE);
 		this.ext.shortcutsManager?.bind_property(
@@ -138,14 +143,30 @@ export class ClipboardItem extends St.Button {
 		this.visible = query.matchesEntry(this.visible, this.entry, this.entry.content);
 	}
 
+	private updatePinnedStyle() {
+		if (this.entry.pinned) {
+			this.add_style_class_name('pinned');
+		} else {
+			this.remove_style_class_name('pinned');
+		}
+	}
+
 	private updateSize() {
-		const width = this.ext.settings.get_int('item-width');
-		const height = this.ext.settings.get_int('item-height');
+		const orientation = this.ext.settings.get_enum('clipboard-orientation');
+		const popupWidth = this.ext.settings.get_int('popup-width');
+		const width =
+			orientation === Orientation.Vertical
+				? Math.max(200, popupWidth - 24)
+				: this.ext.settings.get_int('item-width');
+		const density = this.ext.settings.get_enum('card-density');
+		const height =
+			density === CardDensity.Compact
+				? Math.min(54, this.ext.settings.get_int('item-height'))
+				: this.ext.settings.get_int('item-height');
 		this.set_size(width, height);
 
 		const dynamicHeight = this.ext.settings.get_boolean('dynamic-item-height');
-		const orientation: Clutter.Orientation = this.ext.settings.get_enum('clipboard-orientation');
-		if (dynamicHeight && orientation === Clutter.Orientation.VERTICAL) {
+		if ((dynamicHeight || density === CardDensity.Compact) && orientation === Orientation.Vertical) {
 			this.set_height(-1);
 			this.style = `max-height: ${height}px`;
 		} else {
@@ -300,6 +321,7 @@ export class ClipboardItem extends St.Button {
 
 	override destroy() {
 		this.ext.settings.disconnectObject(this);
+		this.entry.disconnectObject(this);
 
 		super.destroy();
 	}

@@ -30,6 +30,7 @@ export class ThemeManager extends GObject.Object {
 	private readonly _settings: St.Settings;
 
 	private _stylesheet: Gio.File | null = null;
+	private _overrideStylesheet: Gio.File | null = null;
 	private _colorScheme: CustomColorScheme = CustomColorScheme.Dark;
 
 	constructor(private ext: CopyousExtension) {
@@ -40,6 +41,7 @@ export class ThemeManager extends GObject.Object {
 
 		this._themeSettings = this.ext.settings.get_child('theme');
 		this._themeSettings.connectObject('changed', this.updateTheme.bind(this), this);
+		this.ext.settings.connectObject('changed::font-size', this.updateOverrideStylesheet.bind(this), this);
 
 		this._settings = St.Settings.get();
 
@@ -78,9 +80,12 @@ export class ThemeManager extends GObject.Object {
 
 	destroy() {
 		if (this._stylesheet) this.theme.unload_stylesheet(this._stylesheet);
+		if (this._overrideStylesheet) this.theme.unload_stylesheet(this._overrideStylesheet);
 		this._stylesheet = null;
+		this._overrideStylesheet = null;
 		Gio.resources_unregister(this._resource);
 		this._themeSettings.disconnectObject(this);
+		this.ext.settings.disconnectObject(this);
 		this._settings.disconnectObject(this);
 		this.theme.disconnectObject(this);
 	}
@@ -125,7 +130,10 @@ export class ThemeManager extends GObject.Object {
 			) as Record<keyof typeof DefaultColors, string>;
 
 			const success = await this.loadCustomTheme(colors);
-			if (success) return;
+			if (success) {
+				await this.updateOverrideStylesheet();
+				return;
+			}
 
 			theme = Theme.Default;
 		}
@@ -134,23 +142,76 @@ export class ThemeManager extends GObject.Object {
 		if (theme === Theme.Auto) {
 			const colors = this.detectThemeColors();
 			const success = await this.loadCustomTheme(colors);
-			if (success) return;
+			if (success) {
+				await this.updateOverrideStylesheet();
+				return;
+			}
 
 			theme = Theme.Default;
 		}
 
-		// GNOME Theme
+		// GNOME / Win11 Theme
 		const colorScheme = (['dark', 'light', 'high-contrast'] as const)[this.colorScheme];
-		const themeName = (['default', 'yaru'] as const)[theme];
+		const themeName = theme === Theme.Win11 ? 'win11' : theme === Theme.Yaru ? 'yaru' : 'default';
 		const uri = `resource:///org/gnome/shell/extensions/winclip/css/stylesheet-${themeName}-${colorScheme}.css`;
 		const stylesheet = Gio.File.new_for_uri(uri);
 
-		if (this._stylesheet?.equal(stylesheet)) return;
+		if (!this._stylesheet?.equal(stylesheet)) {
+			try {
+				if (this._stylesheet) this.theme.unload_stylesheet(this._stylesheet);
+				this.theme.load_stylesheet(stylesheet);
+				this._stylesheet = stylesheet;
+			} catch (err) {
+				this.ext.logger.error(err);
+			}
+		}
+
+		await this.updateOverrideStylesheet();
+	}
+
+	private async updateOverrideStylesheet(): Promise<void> {
+		const accent = this._themeSettings.get_string('accent-color').trim();
+		const fontSize = this.ext.settings.get_int('font-size');
+
+		if (this._overrideStylesheet) {
+			this.theme.unload_stylesheet(this._overrideStylesheet);
+			this._overrideStylesheet = null;
+		}
+
+		if (!accent && fontSize <= 0) return;
+
+		const rules: string[] = [];
+		if (accent) {
+			rules.push(
+				`.clipboard-dialog .tab-bar .tab-btn.active { border-bottom-color: ${accent}; }`,
+				`.clipboard-dialog .tab-bar .tab-utils .tab-util-btn:checked { background-color: ${accent}; }`,
+				`.clipboard-dialog .clipboard-search-entry:focus { border-color: ${accent}; box-shadow: inset 0 0 0 1px ${accent}; }`,
+				`.clipboard-dialog .clipboard-item:focus { border-color: ${accent}; box-shadow: inset 0 0 0 1px ${accent}; }`,
+				`.clipboard-dialog .clipboard-item.pinned { border-color: ${accent}; }`,
+				`.clipboard-dialog .clipboard-item .pinned-dot { background-color: ${accent}; }`,
+				`.clipboard-dialog .clipboard-item .clipboard-item-header .clipboard-item-header-button:checked { background-color: ${accent}; }`,
+				`.clipboard-dialog .picker-cat-btn.active { background-color: ${accent}; }`,
+				`.clipboard-dialog .picker-tone-btn.active { border-color: ${accent}; }`,
+			);
+		}
+		if (fontSize > 0) {
+			rules.push(`.clipboard-dialog { font-size: ${fontSize}pt; }`);
+		}
 
 		try {
-			if (this._stylesheet) this.theme.unload_stylesheet(this._stylesheet);
-			this.theme.load_stylesheet(stylesheet);
-			this._stylesheet = stylesheet;
+			const dir = getDataPath(this.ext);
+			if (!dir.query_exists(null)) dir.make_directory_with_parents(null);
+			const file = dir.get_child('override-theme.css');
+			const bytes = new TextEncoder().encode(rules.join('\n'));
+			await file.replace_contents_async(
+				bytes,
+				null,
+				false,
+				Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION,
+				null,
+			);
+			this.theme.load_stylesheet(file);
+			this._overrideStylesheet = file;
 		} catch (err) {
 			this.ext.logger.error(err);
 		}

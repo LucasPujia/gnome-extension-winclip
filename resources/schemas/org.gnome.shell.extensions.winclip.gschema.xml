@@ -39,6 +39,19 @@
 		<value nick="yaru" value="1"/>
 		<value nick="custom" value="2"/>
 		<value nick="auto" value="3"/>
+		<value nick="win11" value="4"/>
+	</enum>
+
+	<enum id="org.gnome.shell.extensions.winclip.CardDensity">
+		<value nick="comfortable" value="0"/>
+		<value nick="compact" value="1"/>
+	</enum>
+
+	<enum id="org.gnome.shell.extensions.winclip.PopupPositionMode">
+		<value nick="cursor" value="0"/>
+		<value nick="pointer" value="1"/>
+		<value nick="center" value="2"/>
+		<value nick="fixed" value="3"/>
 	</enum>
 
 	<enum id="org.gnome.shell.extensions.winclip.ColorScheme">
@@ -222,16 +235,20 @@
 		</key>
 
 		<!-- Dialog -->
+		<key name="popup-position-mode" enum="org.gnome.shell.extensions.winclip.PopupPositionMode">
+			<default>'cursor'</default>
+			<summary>Popup positioning mode</summary>
+		</key>
 		<key name="show-at-pointer" type="b">
-			<default>false</default>
+			<default>true</default>
 			<summary>Show the clipboard dialog at the pointer position</summary>
 		</key>
 		<key name="show-at-cursor" type="b">
-			<default>false</default>
+			<default>true</default>
 			<summary>Show the clipboard dialog at the text cursor position</summary>
 		</key>
 		<key name="clipboard-orientation" enum="org.gnome.shell.extensions.winclip.Orientation">
-			<default>'horizontal'</default>
+			<default>'vertical'</default>
 			<summary>Orientation of the clipboard dialog</summary>
 		</key>
 		<key name="clipboard-position-vertical" enum="org.gnome.shell.extensions.winclip.Position">
@@ -252,9 +269,14 @@
 				<alias value="right" target="bottom" />
 			</aliases>
 		</key>
+		<key name="popup-width" type="i">
+			<default>360</default>
+			<range min="300" max="600" />
+			<summary>Width of the vertical clipboard popup</summary>
+		</key>
 		<key name="clipboard-size" type="i">
-			<default>500</default>
-			<range min="200" max="10000" />
+			<default>480</default>
+			<range min="300" max="10000" />
 			<summary>Width or height of the clipboard dialog depending on the orientation</summary>
 		</key>
 
@@ -286,21 +308,43 @@
 			<default>true</default>
 			<summary>Show a scrollbar when items overflow</summary>
 		</key>
+		<key name="enable-animations" type="b">
+			<default>false</default>
+			<summary>Enable popup open and close animations</summary>
+		</key>
+		<key name="confirm-clear-history" type="b">
+			<default>true</default>
+			<summary>Confirm before clearing clipboard history</summary>
+		</key>
 
 		<!-- Item -->
 		<key name="item-width" type="i">
-			<default>250</default>
+			<default>336</default>
 			<range min="200" max="1000"/>
 			<summary>Width of a clipboard item</summary>
 		</key>
 		<key name="item-height" type="i">
-			<default>170</default>
-			<range min="50" max="1000"/>
+			<default>120</default>
+			<range min="44" max="1000"/>
 			<summary>Height of a clipboard item</summary>
 		</key>
 		<key name="dynamic-item-height" type="b">
-			<default>false</default>
+			<default>true</default>
 			<summary>Dynamically adjust the height of the clipboard items based on their content</summary>
+		</key>
+		<key name="card-density" enum="org.gnome.shell.extensions.winclip.CardDensity">
+			<default>'comfortable'</default>
+			<summary>Visual density of clipboard cards</summary>
+		</key>
+		<key name="font-size" type="i">
+			<default>0</default>
+			<range min="0" max="20"/>
+			<summary>Override font size in points (0 uses theme default)</summary>
+		</key>
+		<key name="thumbnail-height" type="i">
+			<default>96</default>
+			<range min="48" max="240"/>
+			<summary>Maximum height of image thumbnails in pixels</summary>
 		</key>
 		<key name="tab-width" type="i">
 			<default>4</default>
@@ -314,7 +358,7 @@
 			<summary>Show the header of a clipboard item</summary>
 		</key>
 		<key name="header-controls-visibility" enum="org.gnome.shell.extensions.winclip.HeaderControlsVisibility">
-			<default>'visible'</default>
+			<default>'visible-on-hover'</default>
 			<summary>Visibility of the header controls of a clipboard item</summary>
 		</key>
 		<key name="show-item-title" type="b">
@@ -492,7 +536,7 @@
 
 	<schema id="org.gnome.shell.extensions.winclip.theme" path="/org/gnome/shell/extensions/winclip/theme/">
 		<key name="theme" enum="org.gnome.shell.extensions.winclip.Theme">
-			<default>'default'</default>
+			<default>'win11'</default>
 			<summary>The preferred theme</summary>
 		</key>
 		<key name="color-scheme" enum="org.gnome.shell.extensions.winclip.ColorScheme">
@@ -502,6 +546,10 @@
 		<key name="custom-color-scheme" enum="org.gnome.shell.extensions.winclip.CustomColorScheme">
 			<default>'dark'</default>
 			<summary>The color scheme of the custom theme</summary>
+		</key>
+		<key name="accent-color" type="s">
+			<default>''</default>
+			<summary>Custom accent color override</summary>
 		</key>
 		<key name="custom-bg-color" type="s">
 			<default>''</default>

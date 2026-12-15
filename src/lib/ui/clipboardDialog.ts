@@ -1,10 +1,11 @@
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
-import Gio from 'gi://Gio';
 import Graphene from 'gi://Graphene';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as IBusManager from 'resource:///org/gnome/shell/misc/ibusManager.js';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Layout from 'resource:///org/gnome/shell/ui/layout.js';
@@ -17,12 +18,14 @@ import type CopyousExtension from '../../extension.js';
 import { ItemType } from '../common/constants.js';
 import { registerClass } from '../common/gjs.js';
 import { Icon, loadIcon } from '../common/icons.js';
-import { OpenClipboardDialogBehavior } from '../common/settings.js';
+import { CardDensity, ClipboardHistory, OpenClipboardDialogBehavior } from '../common/settings.js';
 import { ClipboardEntry } from '../database/database.js';
 import { VERSION } from '../misc/compatibility.js';
 import { Shortcut } from '../misc/shortcuts.js';
 import { ClipboardScrollView } from './clipboardScrollView.js';
 import { ClipboardItemMenu } from './components/clipboardItemMenu.js';
+import { DialogDragHandle } from './components/dialogDragHandle.js';
+import { DialogTab, DialogTabBar, IncognitoButton } from './components/dialogTabBar.js';
 import { ConfirmClearHistoryDialog } from './indicator.js';
 import { CharacterItem } from './items/characterItem.js';
 import { CodeItem } from './items/codeItem.js';
@@ -35,44 +38,13 @@ import { TextItem } from './items/textItem.js';
 import { CenterBox, CollapsibleHeaderLayout, FitConstraint } from './layout.js';
 import { SearchEntry, SearchQuery } from './searchEntry.js';
 
-const ANIMATION_TIME = 150;
+const ANIMATION_TIME = 120;
+const PICKER_SEARCH_DEBOUNCE_MS = 45;
 
-@registerClass()
-class IncognitoButton extends St.Button {
-	private readonly _incognitoIcon: Gio.Icon;
-	private readonly _incognitoDisabledIcon: Gio.Icon;
-	private readonly _icon: St.Icon;
-
-	constructor(
-		private ext: CopyousExtension,
-		props: Partial<St.Button.ConstructorProps>,
-	) {
-		super({ ...props, toggle_mode: true, can_focus: true });
-
-		this._incognitoIcon = loadIcon(ext, Icon.Incognito);
-		this._incognitoDisabledIcon = loadIcon(ext, Icon.IncognitoDisabled);
-
-		this._icon = new St.Icon({ gicon: this._incognitoDisabledIcon });
-		this.child = this._icon;
-
-		this.ext.settings.connectObject('changed::incognito', this.update.bind(this), this);
-		this.connect('notify::checked', () => {
-			this.ext.settings.set_boolean('incognito', this.checked);
-			this.update();
-		});
-		this.update();
-	}
-
-	override destroy() {
-		this.ext.settings.disconnectObject(this);
-		super.destroy();
-	}
-
-	private update() {
-		const incognito = this.ext.settings.get_boolean('incognito');
-		this.checked = incognito;
-		this._icon.gicon = incognito ? this._incognitoIcon : this._incognitoDisabledIcon;
-	}
+export interface PickerTabView extends St.Widget {
+	setQuery(query: string): void;
+	activateFirst(): boolean;
+	focusFirst(): boolean;
 }
 
 @registerClass({
@@ -171,10 +143,10 @@ class ClipboardDialogHeader extends St.Widget {
 		}
 
 		const value = Number(show);
-		if (animate) {
+		if (animate && this.ext.settings.get_boolean('enable-animations')) {
 			this.ease_property('@layout.expansion', value, {
 				mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-				duration: 200,
+				duration: 150,
 			});
 		} else {
 			this._headerLayout.expansion = value;
@@ -215,7 +187,7 @@ class ClipboardDialogFooter extends St.BoxLayout {
 			style_class: 'dialog-footer',
 			y_align: Clutter.ActorAlign.END,
 			x_expand: true,
-			y_expand: true,
+			y_expand: false,
 		});
 
 		const settingsButton = new St.Button({
@@ -263,8 +235,11 @@ export class ClipboardDialog extends Clutter.Actor {
 	private _updateCursor: boolean = true;
 	private _nextCursor: [number, number] | null = null;
 	private _cursor: [number, number] | null = null;
+	private _hasCustomDrag: boolean = false;
+	private _pickerDebounceId: number = -1;
 
-	private _orientation: Clutter.Orientation = Clutter.Orientation.HORIZONTAL;
+	private _orientation: Clutter.Orientation = Clutter.Orientation.VERTICAL;
+	private _activeTab: DialogTab = DialogTab.Clipboard;
 
 	private readonly _ibusManager: IBusManager.IBusManager;
 
@@ -273,10 +248,21 @@ export class ClipboardDialog extends Clutter.Actor {
 	private readonly _widthConstraint: Clutter.BindConstraint;
 
 	private readonly _dialog: St.BoxLayout;
+	private readonly _dragHandle: DialogDragHandle;
+	private readonly _tabBar: DialogTabBar;
+	private readonly _subHeader: St.BoxLayout;
+	private readonly _subTitle: St.Label;
+	private readonly _subCount: St.Label;
+	private readonly _densityButton: St.Button;
+	private readonly _clearButton: St.Button;
 	private readonly _header: ClipboardDialogHeader;
 	private readonly _scrollView: ClipboardScrollView;
+	private readonly _pickerContainer: St.Bin;
 	private readonly _footer: ClipboardDialogFooter;
 	private readonly _clipboardItemMenu: ClipboardItemMenu;
+
+	private readonly _pickerFactories = new Map<DialogTab, () => PickerTabView>();
+	private readonly _pickerViews = new Map<DialogTab, PickerTabView>();
 
 	constructor(private ext: CopyousExtension) {
 		super({
@@ -297,7 +283,7 @@ export class ClipboardDialog extends Clutter.Actor {
 		// Dialog
 		this._dialog = new St.BoxLayout({
 			orientation: Clutter.Orientation.VERTICAL,
-			style_class: 'modal-dialog clipboard-dialog horizontal',
+			style_class: 'modal-dialog clipboard-dialog vertical',
 			x_align: Clutter.ActorAlign.FILL,
 			y_align: Clutter.ActorAlign.CENTER,
 			x_expand: true,
@@ -310,14 +296,85 @@ export class ClipboardDialog extends Clutter.Actor {
 
 		global.focus_manager.add_group(this._dialog);
 
-		// Header
+		// Drag Handle
+		this._dragHandle = new DialogDragHandle(ext);
+		this._dialog.add_child(this._dragHandle);
+		this._dragHandle.connect('close', () => this.close());
+		this._dragHandle.connect('drag-move', (_h, dx: number, dy: number) => this.moveBy(dx, dy));
+		this._dragHandle.connect('drag-reset', () => {
+			this._hasCustomDrag = false;
+			this.updateFitConstraint();
+		});
+
+		// Tab Bar
+		this._tabBar = new DialogTabBar(ext);
+		this._dialog.add_child(this._tabBar);
+		this._tabBar.connect('tab-changed', (_bar, tab: string) => this.onTabChanged(tab as DialogTab));
+		this._tabBar.connect('open-settings', this.openSettings.bind(this));
+
+		// Clipboard Sub-Header
+		this._subHeader = new St.BoxLayout({
+			style_class: 'sub-header',
+			x_expand: true,
+		});
+		this._dialog.add_child(this._subHeader);
+
+		const titleWrap = new St.BoxLayout({ y_align: Clutter.ActorAlign.CENTER });
+		titleWrap.style = 'spacing: 8px;';
+		this._subHeader.add_child(titleWrap);
+
+		this._subTitle = new St.Label({
+			style_class: 'sub-title',
+			text: _('Clipboard'),
+			y_align: Clutter.ActorAlign.CENTER,
+		});
+		titleWrap.add_child(this._subTitle);
+
+		this._subCount = new St.Label({
+			style_class: 'sub-count',
+			text: '0',
+			y_align: Clutter.ActorAlign.CENTER,
+		});
+		titleWrap.add_child(this._subCount);
+
+		const subActions = new St.BoxLayout({
+			style_class: 'sub-actions',
+			x_expand: true,
+			x_align: Clutter.ActorAlign.END,
+			y_align: Clutter.ActorAlign.CENTER,
+		});
+		this._subHeader.add_child(subActions);
+
+		this._densityButton = new St.Button({
+			style_class: 'sub-icon-btn',
+			toggle_mode: true,
+			can_focus: true,
+			accessible_name: _('Compact View'),
+			child: new St.Icon({ gicon: loadIcon(ext, Icon.ViewList) }),
+		});
+		this._densityButton.connect('notify::checked', () => {
+			const density = this._densityButton.checked ? CardDensity.Compact : CardDensity.Comfortable;
+			this.ext.settings.set_enum('card-density', density);
+		});
+		subActions.add_child(this._densityButton);
+
+		this._clearButton = new St.Button({
+			style_class: 'sub-clear-btn',
+			label: _('Clear'),
+			can_focus: true,
+		});
+		this._clearButton.connect('clicked', this.confirmClearHistory.bind(this));
+		subActions.add_child(this._clearButton);
+
+		// Header / Search
 		this._header = new ClipboardDialogHeader(ext);
+		this._header.add_style_class_name('search-wrap');
 		this._dialog.add_child(this._header);
 
 		this._header.connect('open-settings', this.openSettings.bind(this));
 		this._header.connect('clear-history', this.confirmClearHistory.bind(this));
-		this._header.searchEntry.connect('search', (_, query: SearchQuery) => this._scrollView.search(query));
-		this._header.searchEntry.connect('activate', () => this._scrollView.activateFirst());
+		this._header.searchEntry.connect('search', (_entry, query: SearchQuery) => this.handleSearch(query));
+		this._header.searchEntry.connect('activate', () => this.handleActivate());
 
 		this._header.connect('notify::header-visible', () => {
 			if (this._header.headerVisible) {
@@ -329,7 +386,9 @@ export class ClipboardDialog extends Clutter.Actor {
 
 		// Scrollbox
 		this._scrollView = new ClipboardScrollView(ext);
+		this._scrollView.y_expand = true;
 		this._dialog.add_child(this._scrollView);
+		this._scrollView.connect('count-changed', (_sv, count: number) => this.updateSubCount(count));
 
 		this._widthConstraint = new Clutter.BindConstraint({
 			coordinate: Clutter.BindCoordinate.WIDTH,
@@ -338,7 +397,17 @@ export class ClipboardDialog extends Clutter.Actor {
 		});
 		this._header.add_constraint(this._widthConstraint);
 
-		// Footer
+		// Picker Container
+		this._pickerContainer = new St.Bin({
+			x_expand: true,
+			y_expand: true,
+			x_align: Clutter.ActorAlign.FILL,
+			y_align: Clutter.ActorAlign.FILL,
+			visible: false,
+		});
+		this._dialog.add_child(this._pickerContainer);
+
+		// Footer (kept only for horizontal mode)
 		this._footer = new ClipboardDialogFooter(ext);
 		this._dialog.add_child(this._footer);
 		this._footer.connect('open-settings', this.openSettings.bind(this));
@@ -353,9 +422,9 @@ export class ClipboardDialog extends Clutter.Actor {
 			'activate',
 			() => this.close(),
 			'copy',
-			(_: unknown, s: string) => ext.clipboardManager?.copyText(s),
+			(_menu: unknown, s: string) => ext.clipboardManager?.copyText(s),
 			'paste',
-			(_: unknown, s: string) => ext.clipboardManager?.pasteText(s),
+			(_menu: unknown, s: string) => ext.clipboardManager?.pasteText(s),
 			this,
 		);
 
@@ -370,7 +439,6 @@ export class ClipboardDialog extends Clutter.Actor {
 		this._ibusManager.connectObject(
 			'focus-in',
 			() => {
-				// Update cursor after focus in since a focus out can trigger between cursor-location-changed and focus-in
 				if (!this._updateCursor) return;
 				this._cursor = this._nextCursor;
 				this._nextCursor = null;
@@ -383,11 +451,14 @@ export class ClipboardDialog extends Clutter.Actor {
 		// Bind properties
 		// prettier-ignore
 		this.ext.settings.connectObject(
+			'changed::popup-position-mode', this.updatePosition.bind(this),
 			'changed::show-at-pointer', this.updatePosition.bind(this),
 			'changed::clipboard-orientation', this.updatePosition.bind(this),
-			'changed::clipboard-position-horizontal', this.updatePosition.bind(this),
 			'changed::clipboard-position-vertical', this.updatePosition.bind(this),
+			'changed::clipboard-position-horizontal', this.updatePosition.bind(this),
+			'changed::popup-width', this.updatePosition.bind(this),
 			'changed::clipboard-size', this.updatePosition.bind(this),
+			'changed::card-density', this.updateDensity.bind(this),
 			'changed::clipboard-margin-top', this.updateMargins.bind(this),
 			'changed::clipboard-margin-bottom', this.updateMargins.bind(this),
 			'changed::clipboard-margin-left', this.updateMargins.bind(this),
@@ -395,16 +466,29 @@ export class ClipboardDialog extends Clutter.Actor {
 			this);
 
 		this.updatePosition();
+		this.updateDensity();
 		this.updateMargins();
+		this.updateSubCount(this._scrollView.visibleItemCount);
 
 		// Update initial search for when exclude-pinned or exclude-tagged is enabled
 		this._scrollView.search(this._header.searchEntry.searchQuery);
 	}
 
 	override destroy() {
+		if (this._pickerDebounceId >= 0) {
+			GLib.source_remove(this._pickerDebounceId);
+			this._pickerDebounceId = -1;
+		}
+		this._dragHandle.stopDrag();
 		(Main.inputMethod as Clutter.InputMethod).disconnectObject(this);
 		this._ibusManager.disconnectObject(this);
 		this.ext.settings.disconnectObject(this);
+
+		for (const view of this._pickerViews.values()) {
+			view.destroy();
+		}
+		this._pickerViews.clear();
+		this._pickerFactories.clear();
 
 		super.destroy();
 	}
@@ -418,6 +502,24 @@ export class ClipboardDialog extends Clutter.Actor {
 		this.notify('opened');
 	}
 
+	public registerPickerView(tab: DialogTab, factory: () => PickerTabView): void {
+		this._pickerFactories.set(tab, factory);
+	}
+
+	public openTab(tab: DialogTab): void {
+		if (this.opened && this._activeTab === tab) {
+			this.close();
+			return;
+		}
+
+		this._tabBar.activeTab = tab;
+		if (!this.opened) {
+			this.open();
+		} else {
+			this.focusActiveTabContent();
+		}
+	}
+
 	public toggle() {
 		if (!this.opened) this.open();
 		else this.close();
@@ -425,9 +527,11 @@ export class ClipboardDialog extends Clutter.Actor {
 
 	public open() {
 		if (this.opened || this._closing) return;
+		if ((Main.sessionMode as { isLocked?: boolean }).isLocked) return;
 
 		this._updateCursor = false;
 		this._nextCursor = this._cursor;
+		this._hasCustomDrag = false;
 
 		// Capture whether the focused application is a terminal
 		this.ext.clipboardManager?.savePasteTarget();
@@ -446,6 +550,20 @@ export class ClipboardDialog extends Clutter.Actor {
 		this._grab = grab;
 		this._monitorConstraint.index = global.display.get_current_monitor();
 		Main.layoutManager.emit('system-modal-opened');
+
+		const animate = this.ext.settings.get_boolean('enable-animations');
+		this.opened = true;
+		global.compositor.disable_unredirect();
+
+		if (!animate) {
+			this._dialog.opacity = 255;
+			this._dialog.translation_x = 0;
+			this._dialog.translation_y = 0;
+			this._dialog.scale_x = 1;
+			this._dialog.scale_y = 1;
+			this.show();
+			return;
+		}
 
 		this._dialog.opacity = 0;
 		this.show();
@@ -470,14 +588,10 @@ export class ClipboardDialog extends Clutter.Actor {
 
 		let mode = Clutter.AnimationMode.LINEAR;
 		if (VERSION >= 49) {
-			// Gnome 49 and above uses different animation
 			mode = Clutter.AnimationMode.EASE_OUT_QUAD;
 			this._dialog.scale_x = 0.96;
 			this._dialog.scale_y = 0.96;
 		}
-
-		this.opened = true;
-		global.compositor.disable_unredirect();
 
 		this._dialog.ease({
 			opacity: 255,
@@ -493,15 +607,30 @@ export class ClipboardDialog extends Clutter.Actor {
 	public close() {
 		if (!this.opened) return;
 
+		this._dragHandle.stopDrag();
 		this._closing = true;
 		this.opened = false;
 		this._updateCursor = true;
 		this._clipboardItemMenu.close();
 
+		const finishClose = () => {
+			if (this._grab) {
+				Main.popModal(this._grab);
+				this._grab = null;
+			}
+			this._closing = false;
+			this.hide();
+			global.compositor.enable_unredirect();
+		};
+
+		if (!this.ext.settings.get_boolean('enable-animations')) {
+			finishClose();
+			return;
+		}
+
 		let mode = Clutter.AnimationMode.LINEAR;
 		let easeArgs: Partial<EasingParamsWithProperties> = {};
 		if (VERSION >= 49) {
-			// Gnome 49 and above uses different animation
 			mode = Clutter.AnimationMode.EASE_OUT_QUAD;
 			easeArgs = {
 				scaleX: 0.96,
@@ -532,13 +661,7 @@ export class ClipboardDialog extends Clutter.Actor {
 			...easeArgs,
 			duration: ANIMATION_TIME,
 			mode,
-			onComplete: () => {
-				Main.popModal(this._grab);
-				this._grab = null;
-				this._closing = false;
-				this.hide();
-				global.compositor.enable_unredirect();
-			},
+			onComplete: finishClose,
 		});
 	}
 
@@ -583,8 +706,7 @@ export class ClipboardDialog extends Clutter.Actor {
 		// Connect item menu
 		item.connectObject(
 			'open-menu',
-			(_: unknown, x: number, y: number, w: number, h: number) => {
-				// Connect the menu signal to update the hover state of the item and remove the signal when the menu is closed
+			(_item: unknown, x: number, y: number, w: number, h: number) => {
 				const signalId = this._clipboardItemMenu.connect('open-state-changed', (_menu, state: boolean) => {
 					item.sync_hover();
 					if (!state) this._clipboardItemMenu.disconnect(signalId);
@@ -593,7 +715,6 @@ export class ClipboardDialog extends Clutter.Actor {
 
 				this._clipboardItemMenu.arrowAlignment = w === 0 && h === 0 ? 0 : 0.5;
 
-				// Slightly offset the menu to allow immediately clicking and closing the menu
 				if (w === 0 && h === 0) {
 					x++;
 					y++;
@@ -625,7 +746,7 @@ export class ClipboardDialog extends Clutter.Actor {
 				if (this._clipboardItemMenu.activateDefaultAction(entry)) this.close();
 			},
 			'activate-action',
-			(_: unknown, id: string) => {
+			(_item: unknown, id: string) => {
 				if (this._clipboardItemMenu.activateAction(entry, id)) this.close();
 			},
 			this,
@@ -637,15 +758,158 @@ export class ClipboardDialog extends Clutter.Actor {
 	public dialogShortcut() {
 		const behavior = this.ext.settings.get_enum('open-clipboard-dialog-behavior');
 		if (behavior === OpenClipboardDialogBehavior.Toggle) {
-			this.toggle();
+			if (this.opened && this._activeTab !== DialogTab.Clipboard) {
+				this._tabBar.activeTab = DialogTab.Clipboard;
+				this.focusActiveTabContent();
+			} else {
+				this.toggle();
+			}
 		} else if (behavior === OpenClipboardDialogBehavior.OpenOrSelectNext) {
-			if (!this.opened) this.open();
-			else this._scrollView.selectNextItem();
+			if (!this.opened) {
+				this._tabBar.activeTab = DialogTab.Clipboard;
+				this.open();
+			} else {
+				this._scrollView.selectNextItem();
+			}
 		}
 	}
 
 	public clearEntries() {
 		this._scrollView.clearItems();
+	}
+
+	private onTabChanged(tab: DialogTab) {
+		this._activeTab = tab;
+		if (this._pickerDebounceId >= 0) {
+			GLib.source_remove(this._pickerDebounceId);
+			this._pickerDebounceId = -1;
+		}
+
+		const isHistoryTab = tab === DialogTab.Clipboard || tab === DialogTab.Pinned;
+		this._subHeader.visible = isHistoryTab;
+		this._scrollView.visible = isHistoryTab;
+		this._pickerContainer.visible = !isHistoryTab;
+
+		this._header.searchEntry.setFilterControlsVisible(isHistoryTab);
+		this._header.searchEntry.setForcePinned(tab === DialogTab.Pinned);
+
+		if (tab === DialogTab.Clipboard) {
+			this._subTitle.text = _('Clipboard');
+			this._header.searchEntry.setHintText(_('Search clipboard history...'));
+		} else if (tab === DialogTab.Pinned) {
+			this._subTitle.text = _('Pinned');
+			this._header.searchEntry.setHintText(_('Search pinned items...'));
+		} else {
+			const hints: Partial<Record<DialogTab, string>> = {
+				[DialogTab.Emoji]: _('Search emojis...'),
+				[DialogTab.Kaomoji]: _('Search kaomojis...'),
+				[DialogTab.Symbols]: _('Search symbols...'),
+			};
+			this._header.searchEntry.setHintText(hints[tab] ?? _('Type to search'));
+
+			let view = this._pickerViews.get(tab);
+			if (!view) {
+				const factory = this._pickerFactories.get(tab);
+				if (factory) {
+					view = factory();
+					this._pickerViews.set(tab, view);
+				}
+			}
+
+			if (view) {
+				this._pickerContainer.set_child(view);
+				view.setQuery(this._header.searchEntry.text);
+			} else {
+				this._pickerContainer.set_child(
+					new St.Label({
+						style_class: 'picker-empty',
+						text: _('Loading...'),
+						x_align: Clutter.ActorAlign.CENTER,
+						y_align: Clutter.ActorAlign.CENTER,
+					}),
+				);
+			}
+		}
+
+		if (this.opened) {
+			this.focusActiveTabContent();
+		}
+	}
+
+	private handleSearch(query: SearchQuery) {
+		if (this._activeTab === DialogTab.Clipboard || this._activeTab === DialogTab.Pinned) {
+			this._scrollView.search(query);
+			return;
+		}
+
+		const view = this._pickerViews.get(this._activeTab);
+		if (!view) return;
+
+		if (this._pickerDebounceId >= 0) {
+			GLib.source_remove(this._pickerDebounceId);
+			this._pickerDebounceId = -1;
+		}
+
+		const text = query.query;
+		if (text.length === 0) {
+			view.setQuery('');
+			return;
+		}
+
+		this._pickerDebounceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, PICKER_SEARCH_DEBOUNCE_MS, () => {
+			this._pickerDebounceId = -1;
+			view.setQuery(text);
+			return GLib.SOURCE_REMOVE;
+		});
+	}
+
+	private handleActivate() {
+		if (this._activeTab === DialogTab.Clipboard || this._activeTab === DialogTab.Pinned) {
+			this._scrollView.activateFirst();
+			return;
+		}
+
+		const view = this._pickerViews.get(this._activeTab);
+		view?.activateFirst();
+	}
+
+	private focusActiveTabContent() {
+		if (this._activeTab === DialogTab.Clipboard || this._activeTab === DialogTab.Pinned) {
+			if (!this._scrollView.navigate_focus(null, St.DirectionType.DOWN, false)) {
+				this._header.updateHeader(true, false);
+				this._header.searchEntry.grab_key_focus();
+			}
+			return;
+		}
+
+		const view = this._pickerViews.get(this._activeTab);
+		if (!view?.focusFirst()) {
+			this._header.updateHeader(true, false);
+			this._header.searchEntry.grab_key_focus();
+		}
+	}
+
+	private updateSubCount(count: number) {
+		this._subCount.text = String(count);
+		this._clearButton.reactive = count > 0;
+	}
+
+	private updateDensity() {
+		const compact = this.ext.settings.get_enum('card-density') === CardDensity.Compact;
+		this._densityButton.checked = compact;
+		if (compact) {
+			this._dialog.add_style_class_name('compact');
+		} else {
+			this._dialog.remove_style_class_name('compact');
+		}
+	}
+
+	private moveBy(dx: number, dy: number) {
+		this._hasCustomDrag = true;
+		const [sw, sh] = this.allocation.get_size();
+		const [dw, dh] = this._dialog.allocation.get_size();
+		this._fitConstraint.x = Math.clamp(this._fitConstraint.x + dx, 0, Math.max(0, sw - dw));
+		this._fitConstraint.y = Math.clamp(this._fitConstraint.y + dy, 0, Math.max(0, sh - dh));
 	}
 
 	private openSettings() {
@@ -654,6 +918,11 @@ export class ClipboardDialog extends Clutter.Actor {
 	}
 
 	private confirmClearHistory() {
+		if (!this.ext.settings.get_boolean('confirm-clear-history')) {
+			this.emit('clear-history', ClipboardHistory.KeepPinnedAndTagged);
+			return;
+		}
+
 		const dialog = new ConfirmClearHistoryDialog();
 		dialog.connect('clear-history', (_dialog, history) => this.emit('clear-history', history));
 		dialog.open();
@@ -664,10 +933,12 @@ export class ClipboardDialog extends Clutter.Actor {
 		this._orientation = this.ext.settings.get_enum('clipboard-orientation');
 		const positionVertical = this.ext.settings.get_enum('clipboard-position-vertical');
 		const positionHorizontal = this.ext.settings.get_enum('clipboard-position-horizontal');
+		const popupWidth = this.ext.settings.get_int('popup-width');
 		const size = this.ext.settings.get_int('clipboard-size');
 
 		this._scrollView.orientation = this._orientation;
-		this._widthConstraint.enabled = this._orientation === Clutter.Orientation.VERTICAL;
+		const vertical = this._orientation === Clutter.Orientation.VERTICAL;
+		this._widthConstraint.enabled = false;
 		this._fitConstraint.enabled = showAtPointer;
 
 		if (showAtPointer) {
@@ -678,7 +949,7 @@ export class ClipboardDialog extends Clutter.Actor {
 			this._dialog.y_align = (positionVertical + 1) % 4;
 		}
 
-		if (this._orientation === Clutter.Orientation.HORIZONTAL) {
+		if (!vertical) {
 			this._dialog.add_style_class_name('horizontal');
 			this._dialog.remove_style_class_name('vertical');
 
@@ -688,13 +959,17 @@ export class ClipboardDialog extends Clutter.Actor {
 			this._dialog.remove_style_class_name('horizontal');
 			this._dialog.add_style_class_name('vertical');
 
-			this._dialog.width = -1;
+			this._dialog.width = popupWidth;
 			this._dialog.height = size;
 		}
 
-		// Header / Footer
-		this._header.showButtons = this._orientation === Clutter.Orientation.HORIZONTAL;
-		this._footer.visible = this._orientation === Clutter.Orientation.VERTICAL;
+		// Show compact Win11 chrome in vertical mode, preserve footer in horizontal mode
+		this._dragHandle.visible = vertical;
+		this._tabBar.visible = vertical;
+		this._subHeader.visible =
+			vertical && (this._activeTab === DialogTab.Clipboard || this._activeTab === DialogTab.Pinned);
+		this._header.showButtons = !vertical;
+		this._footer.visible = !vertical;
 	}
 
 	private updateMargins() {
@@ -715,7 +990,7 @@ export class ClipboardDialog extends Clutter.Actor {
 	}
 
 	private updateFitConstraint() {
-		// Update fit constraint position to current pointer position
+		if (this._hasCustomDrag) return;
 		const showAtPointer = this.ext.settings.get_boolean('show-at-pointer');
 		if (!showAtPointer) return;
 
@@ -750,9 +1025,13 @@ export class ClipboardDialog extends Clutter.Actor {
 			return Clutter.EVENT_STOP;
 		}
 
-		// Select item: ctrl + 0..9
+		// Select item: ctrl + 0..9 (only on history tabs)
 		const isNum = key >= Clutter.KEY_0 && key <= Clutter.KEY_9;
-		if (event.has_control_modifier() && (isNum || (key >= Clutter.KEY_KP_0 && key <= Clutter.KEY_KP_9))) {
+		if (
+			(this._activeTab === DialogTab.Clipboard || this._activeTab === DialogTab.Pinned) &&
+			event.has_control_modifier() &&
+			(isNum || (key >= Clutter.KEY_KP_0 && key <= Clutter.KEY_KP_9))
+		) {
 			const i = isNum ? key - Clutter.KEY_1 : key - Clutter.KEY_KP_1;
 			if (this._scrollView.selectItem((i + 10) % 10)) {
 				this._header.updateHeader(false);
@@ -763,6 +1042,7 @@ export class ClipboardDialog extends Clutter.Actor {
 
 		// Search on ctrl+f
 		if (event.has_control_modifier() && key === Clutter.KEY_f) {
+			this._header.updateHeader(true, false);
 			this._header.searchEntry.grab_key_focus();
 			return Clutter.EVENT_STOP;
 		}
@@ -822,7 +1102,6 @@ export class ClipboardDialog extends Clutter.Actor {
 		}
 
 		// Navigate
-		// St.FocusManager.navigate_from_event was removed from St in GNOME 51
 		if (VERSION < 51 && global.focus_manager.navigate_from_event) {
 			if (global.focus_manager.navigate_from_event(event)) return Clutter.EVENT_STOP;
 		} else {
@@ -894,10 +1173,7 @@ export class ClipboardDialog extends Clutter.Actor {
 		// Update fit constraint
 		this.updateFitConstraint();
 
-		// Navigate to first item
-		if (!this._scrollView.navigate_focus(null, St.DirectionType.DOWN, false)) {
-			this._header.updateHeader(true, false);
-			this._header.searchEntry.grab_key_focus();
-		}
+		// Navigate to active tab content
+		this.focusActiveTabContent();
 	}
 }

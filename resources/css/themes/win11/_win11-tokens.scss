@@ -1,0 +1,24 @@
+// Windows 11 Fluent Design Tokens for WinClip
+
+$win11_accent: #0078d4;
+$win11_accent_hover: #1a86d9;
+$win11_accent_fg: #ffffff;
+
+$win11_bg: if($contrast == 'high', #000000, if($variant == 'light', rgba(243, 243, 243, 0.97), rgba(32, 32, 32, 0.96)));
+$win11_card: if($contrast == 'high', #121212, if($variant == 'light', #ffffff, #2d2d2d));
+$win11_card_hover: if($contrast == 'high', #242424, if($variant == 'light', #f5f5f5, #3d3d3d));
+$win11_card_active: if($contrast == 'high', #303030, if($variant == 'light', #ebebeb, #454545));
+$win11_tertiary: if($contrast == 'high', #262626, if($variant == 'light', #e5e5e5, #383838));
+$win11_border: if(
+	$contrast == 'high',
+	#ffffff,
+	if($variant == 'light', rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.09))
+);
+$win11_card_border: if(
+	$contrast == 'high',
+	rgba(255, 255, 255, 0.65),
+	if($variant == 'light', rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.07))
+);
+$win11_text: if($variant == 'light' and $contrast != 'high', #1a1a1a, #ffffff);
+$win11_text_muted: if($contrast == 'high', #e0e0e0, if($variant == 'light', #5c5c5c, #b5b5b5));
+$win11_shadow: if($variant == 'light', 0 8px 24px rgba(0, 0, 0, 0.16), 0 8px 28px rgba(0, 0, 0, 0.36));

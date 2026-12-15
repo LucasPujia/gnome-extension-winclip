@@ -1,0 +1,157 @@
+// Windows 11 Fluent overrides applied on top of base Copyous/WinClip widgets
+
+.clipboard-dialog {
+	background-color: $win11_bg;
+	border-radius: 12px;
+	border: 1px solid $win11_border;
+	box-shadow: $win11_shadow;
+	color: $win11_text;
+
+	.tab-bar {
+		border-bottom-color: $win11_border;
+
+		.tab-btn {
+			color: $win11_text_muted;
+
+			&:hover {
+				background-color: $win11_tertiary;
+				color: $win11_text;
+			}
+
+			&.active {
+				background-color: $win11_tertiary;
+				color: $win11_text;
+				border-bottom: 2px solid $win11_accent;
+			}
+		}
+
+		.tab-utils {
+			.tab-util-btn {
+				color: $win11_text_muted;
+
+				&:hover {
+					background-color: $win11_tertiary;
+					color: $win11_text;
+				}
+
+				&:checked {
+					background-color: $win11_accent;
+					color: $win11_accent_fg;
+				}
+			}
+		}
+	}
+
+	.sub-header {
+		.sub-title {
+			color: $win11_text;
+		}
+
+		.sub-count {
+			background-color: $win11_tertiary;
+			color: $win11_text_muted;
+		}
+	}
+
+	.clipboard-search-entry {
+		background-color: $win11_card;
+		border: 1px solid $win11_card_border;
+		border-radius: 8px;
+		box-shadow: none;
+		color: $win11_text;
+		padding: 4px 8px;
+		max-width: 1000px;
+
+		&:hover {
+			background-color: $win11_card_hover;
+		}
+
+		&:focus {
+			background-color: $win11_card;
+			border-color: $win11_accent;
+			box-shadow: inset 0 0 0 1px $win11_accent;
+		}
+
+		StLabel.hint-text {
+			color: $win11_text_muted;
+		}
+	}
+
+	.clipboard-item {
+		background-color: $win11_card;
+		border: 1px solid $win11_card_border;
+		border-radius: 8px;
+		box-shadow: none;
+		color: $win11_text;
+
+		&:hover {
+			background-color: $win11_card_hover;
+		}
+
+		&:active,
+		&:hover:active {
+			background-color: $win11_card_active;
+		}
+
+		&:focus {
+			border-color: $win11_accent;
+			box-shadow: inset 0 0 0 1px $win11_accent;
+		}
+
+		&.pinned {
+			border-color: transparentize($win11_accent, 0.25);
+		}
+
+		.pinned-dot {
+			background-color: $win11_accent;
+		}
+
+		.clipboard-item-header {
+			color: $win11_text_muted;
+
+			.event-time {
+				color: $win11_text_muted;
+			}
+
+			.clipboard-item-header-button {
+				&:checked {
+					background-color: $win11_accent;
+					color: $win11_accent_fg;
+				}
+			}
+		}
+
+		.clipboard-item-box {
+			padding: 6px 0 8px 0;
+		}
+	}
+
+	.picker-cat-btn {
+		&.active {
+			background-color: $win11_accent;
+			color: $win11_accent_fg;
+		}
+	}
+
+	.picker-tone-btn {
+		&.active {
+			background-color: transparentize($win11_accent, 0.72);
+			border-color: $win11_accent;
+		}
+	}
+
+	StScrollBar {
+		StButton#vhandle,
+		StButton#hhandle,
+		> .vhandle,
+		> .hhandle {
+			min-width: 6px;
+			border-radius: 3px;
+			background-color: if($variant == 'light', rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.22));
+
+			&:hover {
+				background-color: if($variant == 'light', rgba(0, 0, 0, 0.36), rgba(255, 255, 255, 0.36));
+			}
+		}
+	}
+}

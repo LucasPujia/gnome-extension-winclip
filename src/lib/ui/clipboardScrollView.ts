@@ -18,6 +18,9 @@ import { SearchQuery } from './searchEntry.js';
 			Clutter.Orientation.HORIZONTAL,
 		),
 	},
+	Signals: {
+		'count-changed': { param_types: [GObject.TYPE_INT] },
+	},
 })
 export class ClipboardScrollView extends St.ScrollView {
 	private _orientation: Clutter.Orientation = Clutter.Orientation.HORIZONTAL;
@@ -45,6 +48,7 @@ export class ClipboardScrollView extends St.ScrollView {
 
 		this._scrollContainer = new ClipboardScrollContainer(ext);
 		this.set_child(this._scrollContainer);
+		this._scrollContainer.connect('count-changed', (_c, count: number) => this.emit('count-changed', count));
 
 		this.connect('notify::width', this.scrollbarWorkaround.bind(this));
 		this._scrollContainer.connect('notify::width', this.scrollbarWorkaround.bind(this));
@@ -76,6 +80,10 @@ export class ClipboardScrollView extends St.ScrollView {
 		this._orientation = value;
 		this.notify('orientation');
 		this.updateScrollbar();
+	}
+
+	get visibleItemCount(): number {
+		return this._scrollContainer.visibleItemCount;
 	}
 
 	public addItem(item: ClipboardItem) {

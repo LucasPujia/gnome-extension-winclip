@@ -159,6 +159,7 @@ async function createPreviewFile(image: Gio.File, preview: Gio.File, cancellable
 })
 export class ImagePreview extends ContentPreview {
 	private _backgroundSize: BackgroundSize = BackgroundSize.Cover;
+	private _maxHeight: number = 0;
 	private readonly _ratio: number | null;
 	private readonly _effect?: Clutter.BrightnessContrastEffect;
 	private readonly _cancellable: Gio.Cancellable = new Gio.Cancellable();
@@ -257,11 +258,24 @@ export class ImagePreview extends ContentPreview {
 		this._effect.enabled = true;
 	}
 
+	set maxHeight(maxHeight: number) {
+		if (this._maxHeight === maxHeight) return;
+		this._maxHeight = maxHeight;
+		this.queue_relayout();
+	}
+
 	override vfunc_get_preferred_height(for_width: number): [number, number] {
-		if (this._ratio === null) return super.vfunc_get_preferred_height(for_width);
+		if (this._ratio === null) {
+			const [min, nat] = super.vfunc_get_preferred_height(for_width);
+			return this._maxHeight > 0 ? [Math.min(min, this._maxHeight), Math.min(nat, this._maxHeight)] : [min, nat];
+		}
 
 		const [min] = super.vfunc_get_preferred_height(for_width);
-		return [min, Math.round(for_width * Math.clamp(this._ratio, 0.3, 1))];
+		const nat = Math.round(for_width * Math.clamp(this._ratio, 0.3, 1));
+		if (this._maxHeight > 0) {
+			return [Math.min(min, this._maxHeight), Math.min(nat, this._maxHeight)];
+		}
+		return [min, nat];
 	}
 }
 

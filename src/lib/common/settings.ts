@@ -32,11 +32,13 @@ export const Settings = {
 
 	WmclassExclusions: 'wmclass-exclusions',
 
+	PopupPositionMode: 'popup-position-mode',
 	ShowAtPointer: 'show-at-pointer',
 	ShowAtCursor: 'show-at-cursor',
 	ClipboardOrientation: 'clipboard-orientation',
 	ClipboardPositionVertical: 'clipboard-position-vertical',
 	ClipboardPositionHorizontal: 'clipboard-position-horizontal',
+	PopupWidth: 'popup-width',
 	ClipboardSize: 'clipboard-size',
 
 	ClipboardMarginTop: 'clipboard-margin-top',
@@ -46,10 +48,15 @@ export const Settings = {
 
 	AutoHideSearch: 'auto-hide-search',
 	ShowScrollbar: 'show-scrollbar',
+	EnableAnimations: 'enable-animations',
+	ConfirmClearHistory: 'confirm-clear-history',
 
 	ItemWidth: 'item-width',
 	ItemHeight: 'item-height',
 	DynamicItemHeight: 'dynamic-item-height',
+	CardDensity: 'card-density',
+	FontSize: 'font-size',
+	ThumbnailHeight: 'thumbnail-height',
 	TabWidth: 'tab-width',
 
 	ShowHeader: 'show-header',
@@ -99,6 +106,7 @@ export const Settings = {
 		Theme: 'theme',
 		ColorScheme: 'color-scheme',
 		CustomColorScheme: 'custom-color-scheme',
+		AccentColor: 'accent-color',
 		CustomBgColor: 'custom-bg-color',
 		CustomFgColor: 'custom-fg-color',
 		CustomCardBgColor: 'custom-card-bg-color',
@@ -164,11 +172,13 @@ export const SettingsTypes = {
 
 	[Settings.WmclassExclusions]: 'strv',
 
+	[Settings.PopupPositionMode]: 'enum',
 	[Settings.ShowAtPointer]: 'boolean',
 	[Settings.ShowAtCursor]: 'boolean',
 	[Settings.ClipboardOrientation]: 'enum',
 	[Settings.ClipboardPositionVertical]: 'enum',
 	[Settings.ClipboardPositionHorizontal]: 'enum',
+	[Settings.PopupWidth]: 'int',
 	[Settings.ClipboardSize]: 'int',
 
 	[Settings.ClipboardMarginTop]: 'int',
@@ -178,10 +188,15 @@ export const SettingsTypes = {
 
 	[Settings.AutoHideSearch]: 'boolean',
 	[Settings.ShowScrollbar]: 'boolean',
+	[Settings.EnableAnimations]: 'boolean',
+	[Settings.ConfirmClearHistory]: 'boolean',
 
 	[Settings.ItemWidth]: 'int',
 	[Settings.ItemHeight]: 'int',
 	[Settings.DynamicItemHeight]: 'boolean',
+	[Settings.CardDensity]: 'enum',
+	[Settings.FontSize]: 'int',
+	[Settings.ThumbnailHeight]: 'int',
 	[Settings.TabWidth]: 'int',
 
 	[Settings.ShowHeader]: 'boolean',
@@ -246,6 +261,7 @@ export const SettingsTypes = {
 		[Settings.Theme.Theme]: 'enum',
 		[Settings.Theme.ColorScheme]: 'enum',
 		[Settings.Theme.CustomColorScheme]: 'enum',
+		[Settings.Theme.AccentColor]: 'string',
 		[Settings.Theme.CustomBgColor]: 'string',
 		[Settings.Theme.CustomFgColor]: 'string',
 		[Settings.Theme.CustomCardBgColor]: 'string',
@@ -336,9 +352,26 @@ export const Theme = {
 	Yaru: 1,
 	Custom: 2,
 	Auto: 3,
+	Win11: 4,
 } as const;
 
 export type Theme = (typeof Theme)[keyof typeof Theme];
+
+export const CardDensity = {
+	Comfortable: 0,
+	Compact: 1,
+} as const;
+
+export type CardDensity = (typeof CardDensity)[keyof typeof CardDensity];
+
+export const PopupPositionMode = {
+	Cursor: 0,
+	Pointer: 1,
+	Center: 2,
+	Fixed: 3,
+} as const;
+
+export type PopupPositionMode = (typeof PopupPositionMode)[keyof typeof PopupPositionMode];
 
 export const ColorScheme = {
 	System: 0,
@@ -386,9 +419,11 @@ type SettingsEnumTypes = {
 	[Settings.DatabaseBackend]: DatabaseBackend;
 	[Settings.ClipboardHistory]: ClipboardHistory;
 	[Settings.IndicatorDisplay]: IndicatorDisplay;
+	[Settings.PopupPositionMode]: PopupPositionMode;
 	[Settings.ClipboardOrientation]: Orientation;
 	[Settings.ClipboardPositionVertical]: Position;
 	[Settings.ClipboardPositionHorizontal]: Position;
+	[Settings.CardDensity]: CardDensity;
 	[Settings.HeaderControlsVisibility]: HeaderControlsVisibility;
 	[Settings.MiddleClickAction]: MiddleClickAction;
 	[Settings.OpenClipboardDialogBehavior]: OpenClipboardDialogBehavior;

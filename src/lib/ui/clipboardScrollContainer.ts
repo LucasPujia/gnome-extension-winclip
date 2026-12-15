@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import type CopyousExtension from '../../extension.js';
@@ -14,11 +15,16 @@ import { ClipboardItem } from './items/clipboardItem.js';
 import { State, StatusItem } from './items/statusItem.js';
 import { SearchChange, SearchQuery } from './searchEntry.js';
 
-@registerClass()
+@registerClass({
+	Signals: {
+		'count-changed': { param_types: [GObject.TYPE_INT] },
+	},
+})
 export class ClipboardScrollContainer extends St.BoxLayout {
 	private readonly _statusItem: StatusItem;
 	private _lastFocus: Clutter.Actor | null = null;
 	private _lastQuery: SearchQuery | null = null;
+	private _visibleItemCount: number = 0;
 
 	constructor(ext: CopyousExtension) {
 		super({
@@ -31,8 +37,13 @@ export class ClipboardScrollContainer extends St.BoxLayout {
 		this.updateVisible();
 	}
 
+	get visibleItemCount(): number {
+		return this._visibleItemCount;
+	}
+
 	private updateVisible() {
 		const n = get_n_visible_children(this);
+		const itemCount = this._statusItem.get_parent() !== null && this._statusItem.visible ? Math.max(0, n - 1) : n;
 		if (n === 0) {
 			this.add_child(this._statusItem);
 			this.x_align = Clutter.ActorAlign.CENTER;
@@ -45,8 +56,19 @@ export class ClipboardScrollContainer extends St.BoxLayout {
 			}
 		} else if (n >= 2 && this._statusItem.get_parent() !== null) {
 			this.remove_child(this._statusItem);
-			this.x_align = Clutter.ActorAlign.START;
-			this.x_expand = false;
+			const vertical = this.orientation === Clutter.Orientation.VERTICAL;
+			this.x_align = vertical ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.START;
+			this.x_expand = vertical;
+		} else if (this._statusItem.get_parent() === null) {
+			const vertical = this.orientation === Clutter.Orientation.VERTICAL;
+			this.x_align = vertical ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.START;
+			this.x_expand = vertical;
+		}
+
+		const finalCount = this._statusItem.get_parent() !== null ? 0 : itemCount;
+		if (this._visibleItemCount !== finalCount) {
+			this._visibleItemCount = finalCount;
+			this.emit('count-changed', finalCount);
 		}
 
 		this.updatePseudoclasses();
