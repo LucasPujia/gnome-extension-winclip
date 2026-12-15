@@ -82,17 +82,17 @@ export default class CopyousExtension extends Extension {
 		};
 		this.clipboardDialog.registerPickerView(DialogTab.Emoji, () => {
 			const view = new EmojiPickerView(this);
-			view.connect('pick', (_view, text: string) => handlePick(text));
+			view.connect('item-picked', (_view, text: string) => handlePick(text));
 			return view;
 		});
 		this.clipboardDialog.registerPickerView(DialogTab.Kaomoji, () => {
 			const view = new KaomojiPickerView();
-			view.connect('pick', (_view, text: string) => handlePick(text));
+			view.connect('item-picked', (_view, text: string) => handlePick(text));
 			return view;
 		});
 		this.clipboardDialog.registerPickerView(DialogTab.Symbols, () => {
 			const view = new SymbolPickerView(this);
-			view.connect('pick', (_view, text: string) => handlePick(text));
+			view.connect('item-picked', (_view, text: string) => handlePick(text));
 			return view;
 		});
 		this.clipboardDialog.connectObject(
@@ -209,36 +209,41 @@ export default class CopyousExtension extends Extension {
 		if (this.hljs) return;
 
 		const hljsPath = getHljsPath(this);
-		try {
-			const hljs = (await import(hljsPath.get_uri())) as { default: HLJSApi };
-			this.hljs = hljs.default;
+		if (hljsPath.query_exists(null)) {
+			try {
+				const hljs = (await import(hljsPath.get_uri())) as { default: HLJSApi };
+				this.hljs = hljs.default;
 
-			// Disable file monitor
-			this.hljsMonitor?.cancel();
-			this.hljsMonitor = undefined;
+				// Disable file monitor
+				this.hljsMonitor?.cancel();
+				this.hljsMonitor = undefined;
 
-			// Initialize extra languages
-			await this.loadHljsLanguages();
+				// Initialize extra languages
+				await this.loadHljsLanguages();
 
-			// Notify dependents
-			this.hljsCallbacks?.forEach((fn) => fn());
-			this.hljsCallbacks = undefined;
-		} catch {
-			this.hljs = null;
-
-			// Automatically load highlight.js
-			if (!this.hljsMonitor) {
-				this.hljsMonitor = hljsPath.monitor(Gio.FileMonitorFlags.NONE, null);
-				this.hljsMonitor.connectObject(
-					'changed',
-					async (_monitor: unknown, _file: unknown, _otherFile: unknown, eventType: Gio.FileMonitorEvent) => {
-						if (eventType === Gio.FileMonitorEvent.CHANGES_DONE_HINT) {
-							await this.initHljs();
-						}
-					},
-					this,
-				);
+				// Notify dependents
+				this.hljsCallbacks?.forEach((fn) => fn());
+				this.hljsCallbacks = undefined;
+				return;
+			} catch {
+				// Fall through to monitor
 			}
+		}
+
+		this.hljs = null;
+
+		// Automatically load highlight.js
+		if (!this.hljsMonitor) {
+			this.hljsMonitor = hljsPath.monitor(Gio.FileMonitorFlags.NONE, null);
+			this.hljsMonitor.connectObject(
+				'changed',
+				async (_monitor: unknown, _file: unknown, _otherFile: unknown, eventType: Gio.FileMonitorEvent) => {
+					if (eventType === Gio.FileMonitorEvent.CHANGES_DONE_HINT) {
+						await this.initHljs();
+					}
+				},
+				this,
+			);
 		}
 	}
 

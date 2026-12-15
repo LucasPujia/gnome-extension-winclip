@@ -59,6 +59,7 @@ export class PaginatedPickerGrid<T> extends St.ScrollView {
 	private _renderedCount: number = 0;
 	private _buttons: St.Button[] = [];
 	private _createCell: ((item: T, index: number) => St.Button) | null = null;
+	private _onActivate: ((item: T, index: number) => void) | null = null;
 	private _emptyLabel: St.Label;
 
 	constructor(
@@ -108,12 +109,20 @@ export class PaginatedPickerGrid<T> extends St.ScrollView {
 		return this._buttons;
 	}
 
-	public setItems(items: T[], createCell: (item: T, index: number) => St.Button): void {
+	public setItems(
+		items: T[],
+		createCell: (item: T, index: number) => St.Button,
+		onActivate?: (item: T, index: number) => void,
+	): void {
 		this._items = items;
 		this._createCell = createCell;
+		this._onActivate = onActivate ?? null;
 		this._renderedCount = 0;
 		this._buttons = [];
 
+		if (this._emptyLabel.get_parent() === this._container) {
+			this._container.remove_child(this._emptyLabel);
+		}
 		this._container.destroy_all_children();
 		this.vadjustment.value = 0;
 
@@ -158,9 +167,15 @@ export class PaginatedPickerGrid<T> extends St.ScrollView {
 	}
 
 	public activateFirst(): boolean {
+		const firstItem = this._items[0];
+		if (!firstItem) return false;
+		if (this._onActivate) {
+			this._onActivate(firstItem, 0);
+			return true;
+		}
 		const first = this._buttons[0];
 		if (!first) return false;
-		first.vfunc_clicked(1);
+		first.emit('clicked', 1);
 		return true;
 	}
 
@@ -195,7 +210,11 @@ export class PaginatedPickerGrid<T> extends St.ScrollView {
 			case Clutter.KEY_Return:
 			case Clutter.KEY_KP_Enter:
 			case Clutter.KEY_space:
-				this._buttons[index]?.vfunc_clicked(1);
+				if (this._onActivate && this._items[index]) {
+					this._onActivate(this._items[index], index);
+				} else {
+					this._buttons[index]?.emit('clicked', 1);
+				}
 				return Clutter.EVENT_STOP;
 			default:
 				return Clutter.EVENT_PROPAGATE;

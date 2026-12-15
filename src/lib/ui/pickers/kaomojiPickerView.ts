@@ -15,7 +15,7 @@ const KAOMOJI_PAGE_SIZE = 40;
 
 @registerClass({
 	Signals: {
-		pick: { param_types: [GObject.TYPE_STRING] },
+		'item-picked': { param_types: [GObject.TYPE_STRING] },
 	},
 })
 export class KaomojiPickerView extends St.BoxLayout implements PickerTabView {
@@ -90,21 +90,25 @@ export class KaomojiPickerView extends St.BoxLayout implements PickerTabView {
 			this._category === 'all' ? undefined : (item: KaomojiRecord) => item.c === this._category;
 		const filtered = filterIndexedRecords(this._records, this._query, categoryPredicate);
 
-		this._grid.setItems(filtered, (item) => {
-			const btn = new St.Button({
-				style_class: 'picker-kaomoji-cell',
-				label: item.t,
-				can_focus: true,
-				x_expand: true,
-				accessible_name: item.n,
-			});
-			btn.connect('clicked', () => this.emit('pick', item.t));
-			btn.connect('notify::hover', () => {
-				if (btn.hover) this.setPreview(item.t, `${item.n} · ${item.c}`);
-			});
-			btn.connect('key-focus-in', () => this.setPreview(item.t, `${item.n} · ${item.c}`));
-			return btn;
-		});
+		this._grid.setItems(
+			filtered,
+			(item) => {
+				const btn = new St.Button({
+					style_class: 'picker-kaomoji-cell',
+					label: item.t,
+					can_focus: true,
+					x_expand: true,
+					accessible_name: item.n,
+				});
+				btn.connect('clicked', () => this.emit('item-picked', item.t));
+				btn.connect('notify::hover', () => {
+					if (btn.hover) this.setPreview(item.t, `${item.n} · ${item.c}`);
+				});
+				btn.connect('key-focus-in', () => this.setPreview(item.t, `${item.n} · ${item.c}`));
+				return btn;
+			},
+			(item) => this.emit('item-picked', item.t),
+		);
 	}
 
 	private setPreview(text: string, name: string): void {

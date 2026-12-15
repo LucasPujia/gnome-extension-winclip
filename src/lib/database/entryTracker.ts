@@ -132,7 +132,11 @@ export class ClipboardEntryTracker {
 		try {
 			gda = (await import('gi://Gda')).default;
 		} catch {
-			this.ext.logger.error(`Failed to load Gda`);
+			if (showError) {
+				this.ext.logger.error(`Failed to load Gda`);
+			} else {
+				this.ext.logger.log(`Gda typelib not installed; falling back to next backend`);
+			}
 
 			if (showError && !this.ext.settings.get_boolean('disable-gda-warning')) {
 				this.ext.notificationManager?.warning(

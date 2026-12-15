@@ -280,6 +280,8 @@ export class SearchEntry extends St.Entry {
 	private _tag: Tag | null = null;
 	private _type: ItemType | null = null;
 	private _searchSuspended = false;
+	private _destroyed: boolean = false;
+	private _itemButtonDestroyed: boolean = false;
 
 	private readonly _icons: { [type in ItemType | 'search']: Gio.Icon };
 	private readonly _itemButton: St.Button;
@@ -393,6 +395,12 @@ export class SearchEntry extends St.Entry {
 		);
 
 		// Connect signals
+		this.connect('destroy', () => {
+			this._destroyed = true;
+		});
+		this._itemButton.connect('destroy', () => {
+			this._itemButtonDestroyed = true;
+		});
 		this.connect('notify::text', this.search.bind(this));
 		this.clutter_text.connect('key-press-event', (_text, event: Clutter.Event) => this._keyPressEvent(event));
 	}
@@ -413,10 +421,13 @@ export class SearchEntry extends St.Entry {
 
 	set tag(tag: Tag | null) {
 		this._tag = tag;
+		if (this._destroyed) return;
 		this._menu.tag = tag;
 		this.search();
 
-		this._itemButton.style_class = 'search-entry-button item-button' + (tag ? ` ${tag}` : '');
+		if (!this._itemButtonDestroyed) {
+			this._itemButton.style_class = 'search-entry-button item-button' + (tag ? ` ${tag}` : '');
+		}
 
 		this.notify('tag');
 	}
@@ -647,6 +658,7 @@ export class SearchEntry extends St.Entry {
 
 	override vfunc_unmap(): void {
 		super.vfunc_unmap();
+		if (this._destroyed) return;
 
 		if (!this.ext.settings.get_boolean('remember-search')) {
 			this._searchSuspended = true;
@@ -661,6 +673,7 @@ export class SearchEntry extends St.Entry {
 	}
 
 	override destroy() {
+		this._destroyed = true;
 		this.ext.settings.disconnectObject(this);
 		this._menu.destroy();
 		this._collator = undefined;

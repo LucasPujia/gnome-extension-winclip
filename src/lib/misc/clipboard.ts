@@ -55,12 +55,12 @@ type ClipboardContent =
 function contentChecksum(content: ClipboardContent): string | null {
 	switch (content.type) {
 		case ContentType.Text:
-			return GLib.compute_checksum_for_string(GLib.ChecksumType.MD5, content.text, content.text.length);
+			return GLib.compute_checksum_for_string(GLib.ChecksumType.MD5, content.text, -1);
 		case ContentType.Image:
 			return content.checksum;
 		case ContentType.File: {
 			const s = content.paths.map((f) => decodeURI(f).substring('file://'.length)).join('\n');
-			return GLib.compute_checksum_for_string(GLib.ChecksumType.MD5, s, s.length);
+			return GLib.compute_checksum_for_string(GLib.ChecksumType.MD5, s, -1);
 		}
 	}
 }

@@ -18,7 +18,7 @@ const SKIN_TONE_SWATCHES = ['🟡', '🏻', '🏼', '🏽', '🏾', '🏿'];
 
 @registerClass({
 	Signals: {
-		pick: { param_types: [GObject.TYPE_STRING] },
+		'item-picked': { param_types: [GObject.TYPE_STRING] },
 	},
 })
 export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
@@ -193,21 +193,25 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 			this._category === 'all' ? undefined : (item: EmojiRecord) => item.c === this._category;
 		this._renderedItems = filterIndexedRecords(this._records, this._query, categoryPredicate);
 
-		this._grid.setItems(this._renderedItems, (item) => {
-			const resolved = resolveEmoji(item, this._skinTone);
-			const btn = new St.Button({
-				style_class: 'picker-cell',
-				label: resolved,
-				can_focus: true,
-				accessible_name: item.n,
-			});
-			btn.connect('clicked', () => this.selectEmoji(resolveEmoji(item, this._skinTone)));
-			btn.connect('notify::hover', () => {
-				if (btn.hover) this.setPreview(resolveEmoji(item, this._skinTone), item.n);
-			});
-			btn.connect('key-focus-in', () => this.setPreview(resolveEmoji(item, this._skinTone), item.n));
-			return btn;
-		});
+		this._grid.setItems(
+			this._renderedItems,
+			(item) => {
+				const resolved = resolveEmoji(item, this._skinTone);
+				const btn = new St.Button({
+					style_class: 'picker-cell',
+					label: resolved,
+					can_focus: true,
+					accessible_name: item.n,
+				});
+				btn.connect('clicked', () => this.selectEmoji(resolveEmoji(item, this._skinTone)));
+				btn.connect('notify::hover', () => {
+					if (btn.hover) this.setPreview(resolveEmoji(item, this._skinTone), item.n);
+				});
+				btn.connect('key-focus-in', () => this.setPreview(resolveEmoji(item, this._skinTone), item.n));
+				return btn;
+			},
+			(item) => this.selectEmoji(resolveEmoji(item, this._skinTone)),
+		);
 	}
 
 	private setPreview(char: string, name: string): void {
@@ -217,7 +221,7 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 
 	private selectEmoji(char: string): void {
 		this._recentsStore.record(char).catch(() => {});
-		this.emit('pick', char);
+		this.emit('item-picked', char);
 	}
 
 	override destroy(): void {

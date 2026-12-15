@@ -16,7 +16,7 @@ const SYMBOL_PAGE_SIZE = 70;
 
 @registerClass({
 	Signals: {
-		pick: { param_types: [GObject.TYPE_STRING] },
+		'item-picked': { param_types: [GObject.TYPE_STRING] },
 	},
 })
 export class SymbolPickerView extends St.BoxLayout implements PickerTabView {
@@ -144,20 +144,24 @@ export class SymbolPickerView extends St.BoxLayout implements PickerTabView {
 			this._category === 'all' ? undefined : (item: SymbolRecord) => item.c === this._category;
 		const filtered = filterIndexedRecords(this._records, this._query, categoryPredicate);
 
-		this._grid.setItems(filtered, (item) => {
-			const btn = new St.Button({
-				style_class: 'picker-cell picker-symbol-cell',
-				label: item.ch,
-				can_focus: true,
-				accessible_name: item.n,
-			});
-			btn.connect('clicked', () => this.selectSymbol(item.ch));
-			btn.connect('notify::hover', () => {
-				if (btn.hover) this.setPreview(item.ch, item.n);
-			});
-			btn.connect('key-focus-in', () => this.setPreview(item.ch, item.n));
-			return btn;
-		});
+		this._grid.setItems(
+			filtered,
+			(item) => {
+				const btn = new St.Button({
+					style_class: 'picker-cell picker-symbol-cell',
+					label: item.ch,
+					can_focus: true,
+					accessible_name: item.n,
+				});
+				btn.connect('clicked', () => this.selectSymbol(item.ch));
+				btn.connect('notify::hover', () => {
+					if (btn.hover) this.setPreview(item.ch, item.n);
+				});
+				btn.connect('key-focus-in', () => this.setPreview(item.ch, item.n));
+				return btn;
+			},
+			(item) => this.selectSymbol(item.ch),
+		);
 	}
 
 	private setPreview(char: string, name: string): void {
@@ -167,7 +171,7 @@ export class SymbolPickerView extends St.BoxLayout implements PickerTabView {
 
 	private selectSymbol(char: string): void {
 		this._recentsStore.record(char).catch(() => {});
-		this.emit('pick', char);
+		this.emit('item-picked', char);
 	}
 
 	override destroy(): void {
