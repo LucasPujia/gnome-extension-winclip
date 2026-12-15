@@ -6,6 +6,8 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
 import type CopyousExtension from '../../extension.js';
 import { Color } from '../common/color.js';
 import { ItemType, getImagesPath } from '../common/constants.js';
@@ -24,8 +26,18 @@ const MimeTypes = {
 	Text: ['text/plain;charset=utf-8', 'UTF8_STRING', 'text/plain', 'STRING'],
 	Image: ['image/png', 'image/jxl', 'image/webp', 'image/avif', 'image/jpeg'],
 	File: ['x-special/gnome-copied-files', 'text/uri-list'],
-	Sensitive: ['x-kde-passwordManagerHint'],
+	Sensitive: ['x-kde-passwordManagerHint', 'application/x-keepass-clipboard', 'x-mac-creds', 'secret'],
 } as const;
+
+const TERMINAL_APP_ID_REGEX =
+	/(?:gnome-terminal|ptyxis|kgx|console|konsole|kitty|alacritty|wezterm|tilix|terminator|xterm|foot|ghostty|rio)/i;
+const PASTE_POLL_MS = 50;
+const PASTE_DEADLINE_US = 1_000_000;
+const MODIFIER_MASK =
+	Clutter.ModifierType.CONTROL_MASK |
+	Clutter.ModifierType.SHIFT_MASK |
+	Clutter.ModifierType.MOD1_MASK |
+	Clutter.ModifierType.SUPER_MASK;
 
 export const ContentType = {
 	Text: 0,
@@ -57,6 +69,9 @@ function isTerminalWindow(window: Meta.Window | null): boolean {
 	if (!window) return false;
 
 	const app = Shell.WindowTracker.get_default().get_window_app(window);
+	const appId = app?.get_id() ?? '';
+	if (TERMINAL_APP_ID_REGEX.test(appId)) return true;
+
 	const info = app?.get_app_info();
 	const categories = info?.get_string('Categories') ?? '';
 	return categories.split(';').includes('TerminalEmulator');
@@ -98,6 +113,7 @@ export class ClipboardManager extends GObject.Object {
 
 	/** Whether the paste target captured when the dialog opened is a terminal. */
 	private savedTerminal: boolean | null = null;
+	private _pasteTargetWindow: Meta.Window | null = null;
 
 	constructor(
 		private ext: CopyousExtension,
@@ -118,6 +134,7 @@ export class ClipboardManager extends GObject.Object {
 
 		this.keyboard?.destroy();
 		this.keyboard = undefined;
+		this._pasteTargetWindow = null;
 
 		if (this.signalId >= 0) this.selection.disconnect(this.signalId);
 		if (this.pasteSignalId >= 0) GLib.source_remove(this.pasteSignalId);
@@ -155,38 +172,65 @@ export class ClipboardManager extends GObject.Object {
 	}
 
 	public savePasteTarget() {
+		this._pasteTargetWindow = global.display.focus_window;
 		this.savedTerminal =
-			isTerminalWindow(global.display.focus_window) ||
+			isTerminalWindow(this._pasteTargetWindow) ||
 			this.keyboard?.purpose === Clutter.InputContentPurpose.TERMINAL;
 	}
 
 	public pasteContent(content: ClipboardContent) {
 		const terminal = this.savedTerminal;
+		const targetWindow = this._pasteTargetWindow;
 		this.savedTerminal = null;
+		this._pasteTargetWindow = null;
 
 		this.copyContent(content);
 
 		if (!this.ext.settings.get_boolean('paste-on-copy')) return;
 
 		if (this.pasteSignalId >= 0) GLib.source_remove(this.pasteSignalId);
-		this.pasteSignalId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
-			this.keyboard ??= new Keyboard();
+		const deadline = GLib.get_monotonic_time() + PASTE_DEADLINE_US;
 
-			// https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator/blob/89c57703641a9d5d15f899f6e780174641911d95/extension.js#L1094
+		this.pasteSignalId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, PASTE_POLL_MS, () => {
+			if (!this.ext.settings) {
+				this.pasteSignalId = -1;
+				return GLib.SOURCE_REMOVE;
+			}
+
+			// Never send paste keystrokes to a different window than the one active when the popup opened
+			if (targetWindow && global.display.focus_window !== targetWindow) {
+				this.pasteSignalId = -1;
+				return GLib.SOURCE_REMOVE;
+			}
+
+			const [, , mods] = global.get_pointer();
+			if (Main.modalCount > 0 || (mods & MODIFIER_MASK) !== 0) {
+				if (GLib.get_monotonic_time() < deadline) return GLib.SOURCE_CONTINUE;
+				this.pasteSignalId = -1;
+				return GLib.SOURCE_REMOVE;
+			}
+
+			this.keyboard ??= new Keyboard();
 			if (terminal ?? this.keyboard.purpose === Clutter.InputContentPurpose.TERMINAL) {
 				if (content.type === ContentType.Image) {
 					this.pasteSignalId = -1;
 					return GLib.SOURCE_REMOVE;
 				}
-
-				this.keyboard.chord([Clutter.KEY_Control_L, Clutter.KEY_Shift_L, Clutter.KEY_Insert]);
+				this.keyboard.chord([Clutter.KEY_Control_L, Clutter.KEY_Shift_L, Clutter.KEY_v]);
 			} else {
-				this.keyboard.chord([Clutter.KEY_Shift_L, Clutter.KEY_Insert]);
+				this.keyboard.chord([Clutter.KEY_Control_L, Clutter.KEY_v]);
 			}
 
 			this.pasteSignalId = -1;
 			return GLib.SOURCE_REMOVE;
 		});
+	}
+
+	public pasteTextTransient(s: string) {
+		const content: ClipboardContent = { type: ContentType.Text, text: s };
+		const checksum = contentChecksum(content);
+		if (checksum) this.prevClipboard = [ContentType.Text, checksum];
+		this.pasteContent(content);
 	}
 
 	public copyText(s: string) {
@@ -251,19 +295,32 @@ export class ClipboardManager extends GObject.Object {
 	}
 
 	private shouldSave(mimeTypes: readonly string[]): boolean {
+		if (!this.ext.settings.get_boolean('capture-enabled')) return false;
+		if ((Main.sessionMode as { isLocked?: boolean }).isLocked) return false;
+		if (this.ext.settings.get_boolean('incognito')) return false;
+
 		// Mime Type
 		if (MimeTypes.Sensitive.some((value) => mimeTypes.includes(value))) {
 			return false;
 		}
 
-		// WM Class
+		// WM Class / App ID (case-insensitive substring match)
 		const window = global.display.focus_window;
 		if (window) {
-			const exclusions = this.ext.settings.get_strv('wmclass-exclusions');
-			if (window.wm_class && exclusions.includes(window.wm_class)) return false;
+			const exclusions = this.ext.settings
+				.get_strv('wmclass-exclusions')
+				.map((s) => s.trim().toLowerCase())
+				.filter(Boolean);
+			if (exclusions.length > 0) {
+				const wmClass = (window.wm_class ?? '').toLowerCase();
+				const appId = (Shell.WindowTracker.get_default().get_window_app(window)?.get_id() ?? '').toLowerCase();
+				if (exclusions.some((ex) => (wmClass && wmClass.includes(ex)) || (appId && appId.includes(ex)))) {
+					return false;
+				}
+			}
 		}
 
-		return !this.ext.settings.get_boolean('incognito');
+		return true;
 	}
 
 	private async ownerChanged(
@@ -307,6 +364,9 @@ export class ClipboardManager extends GObject.Object {
 			if (!res) return;
 
 			const [type, text, metadata] = res;
+			const enabledTypes = this.ext.settings.get_strv('enabled-content-types');
+			if (enabledTypes.length > 0 && !enabledTypes.includes(type)) return;
+
 			const entry = await this.tracker.insert(type, text, metadata);
 			if (entry) {
 				this.emit('clipboard', entry);
@@ -336,7 +396,8 @@ export class ClipboardManager extends GObject.Object {
 		const imageMimeType = MimeTypes.Image.find((value) => mimeTypes.includes(value));
 		if (imageMimeType) {
 			const bytes = await getBytes(imageMimeType);
-			if (bytes.length > 0) {
+			const maxBytes = this.ext.settings.get_int('max-image-size-mb') * 1024 * 1024;
+			if (bytes.length > 0 && bytes.length <= maxBytes) {
 				const checksum = GLib.compute_checksum_for_bytes(GLib.ChecksumType.MD5, bytes);
 				if (!checksum) return null;
 				return { type: ContentType.Image, mimetype: imageMimeType, data: bytes, checksum };
@@ -427,7 +488,9 @@ export class ClipboardManager extends GObject.Object {
 		if (content.type === ContentType.Image) {
 			try {
 				const path = getImagesPath(this.ext);
-				if (!path.query_exists(null)) path.make_directory_with_parents(null);
+				const dirPath = path.get_path();
+				if (dirPath) GLib.mkdir_with_parents(dirPath, 0o700);
+				else if (!path.query_exists(null)) path.make_directory_with_parents(null);
 
 				const extension = content.mimetype.split('/')[1]!;
 				const image = path.get_child(`${content.checksum}.${extension}`);
@@ -436,7 +499,7 @@ export class ClipboardManager extends GObject.Object {
 						content.data,
 						null,
 						false,
-						Gio.FileCreateFlags.REPLACE_DESTINATION,
+						Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION,
 						null,
 					);
 				}

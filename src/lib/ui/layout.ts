@@ -15,6 +15,7 @@ export class FitConstraint extends Clutter.Constraint {
 	private _source: Clutter.Actor;
 	private _x: number = 0;
 	private _y: number = 0;
+	private _margin: number = 8;
 
 	constructor(source: Clutter.Actor, enabled: boolean) {
 		super({
@@ -58,8 +59,10 @@ export class FitConstraint extends Clutter.Constraint {
 		const [width, height] = allocation.get_size();
 		const [sw, sh] = this.source.allocation.get_size();
 
-		const x = Math.max(0, Math.min(this.x, sw - width));
-		const y = Math.max(0, Math.min(this.y, sh - height));
+		const mx = sw > width + this._margin * 2 ? this._margin : 0;
+		const my = sh > height + this._margin * 2 ? this._margin : 0;
+		const x = Math.max(mx, Math.min(this.x, Math.max(mx, sw - width - mx)));
+		const y = Math.max(my, Math.min(this.y, Math.max(my, sh - height - my)));
 		allocation.set_origin(x, y);
 	}
 }

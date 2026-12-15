@@ -13,7 +13,8 @@ export class Keyboard {
 	private _sourceId: number = -1;
 
 	constructor() {
-		const backend = Clutter.get_default_backend?.() ?? global.stage.get_context().get_backend();
+		const stageContext = global.stage.get_context?.();
+		const backend = stageContext?.get_backend() ?? Clutter.get_default_backend?.();
 		const seat = backend.get_default_seat();
 		this._device = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
 		this._purpose = (Main.inputMethod as Clutter.InputMethod).content_purpose;
@@ -30,6 +31,7 @@ export class Keyboard {
 	destroy() {
 		this.flush();
 		(Main.inputMethod as Clutter.InputMethod).disconnectObject(this);
+		this._device?.run_dispose?.();
 		this._device = null;
 	}
 

@@ -115,6 +115,10 @@
 			<default>false</default>
 			<summary>Do not record clipboard history</summary>
 		</key>
+		<key name="capture-enabled" type="b">
+			<default>true</default>
+			<summary>Enable automatic clipboard capture</summary>
+		</key>
 		<key name="disable-gda-warning" type="b">
 			<default>false</default>
 			<summary>Disable Gda warning</summary>
@@ -150,6 +154,19 @@
 			<default>0</default>
 			<range min="0" max="1440" />
 			<summary>Number of minutes to keep unpinned and untagged items in the clipboard history. Set to 0 to disable the time limit</summary>
+		</key>
+		<key name="enable-deduplication" type="b">
+			<default>true</default>
+			<summary>Avoid creating duplicate entries when copying existing items</summary>
+		</key>
+		<key name="max-image-size-mb" type="i">
+			<default>10</default>
+			<range min="1" max="100" />
+			<summary>Maximum image size in MiB to store in history</summary>
+		</key>
+		<key name="enabled-content-types" type="as">
+			<default>['Text','Code','Image','File','Files','Link','Character','Color']</default>
+			<summary>Content types allowed in clipboard history</summary>
 		</key>
 
 		<!-- Behavior -->
@@ -230,7 +247,7 @@
 
 		<!-- App Exclusions -->
 		<key name="wmclass-exclusions" type="as">
-			<default>[]</default>
+			<default>['1password', 'keepassxc', 'keepass', 'bitwarden', 'org.gnome.World.Secrets', 'gnome-secrets', 'dashlane', 'lastpass', 'enpass']</default>
 			<summary>Apps that will be excluded from clipboard history</summary>
 		</key>
 
@@ -379,8 +396,16 @@
 
 		<!-- Shortcuts -->
 		<key name="open-clipboard-dialog-shortcut" type="as">
-			<default>['&lt;Super&gt;&lt;Shift&gt;v']</default>
+			<default>['&lt;Super&gt;v']</default>
 			<summary>Shortcut to open the clipboard dialog</summary>
+		</key>
+		<key name="open-emoji-picker-shortcut" type="as">
+			<default>['&lt;Super&gt;period']</default>
+			<summary>Shortcut to open the emoji picker</summary>
+		</key>
+		<key name="shortcut-conflict-approvals" type="as">
+			<default>[]</default>
+			<summary>Approved system shortcut conflict overrides</summary>
 		</key>
 		<key name="toggle-incognito-mode-shortcut" type="as">
 			<default>['&lt;Super&gt;&lt;Control&gt;&lt;Shift&gt;v']</default>

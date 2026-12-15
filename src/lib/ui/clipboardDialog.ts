@@ -18,7 +18,7 @@ import type CopyousExtension from '../../extension.js';
 import { ItemType } from '../common/constants.js';
 import { registerClass } from '../common/gjs.js';
 import { Icon, loadIcon } from '../common/icons.js';
-import { CardDensity, ClipboardHistory, OpenClipboardDialogBehavior } from '../common/settings.js';
+import { CardDensity, ClipboardHistory, OpenClipboardDialogBehavior, PopupPositionMode } from '../common/settings.js';
 import { ClipboardEntry } from '../database/database.js';
 import { VERSION } from '../misc/compatibility.js';
 import { Shortcut } from '../misc/shortcuts.js';
@@ -548,7 +548,8 @@ export class ClipboardDialog extends Clutter.Actor {
 		}
 
 		this._grab = grab;
-		this._monitorConstraint.index = global.display.get_current_monitor();
+		const [tx, ty] = this.getTargetCoordinates();
+		this._monitorConstraint.index = this.findMonitorForPoint(tx, ty);
 		Main.layoutManager.emit('system-modal-opened');
 
 		const animate = this.ext.settings.get_boolean('enable-animations');
@@ -612,6 +613,11 @@ export class ClipboardDialog extends Clutter.Actor {
 		this.opened = false;
 		this._updateCursor = true;
 		this._clipboardItemMenu.close();
+
+		const focus = global.stage.get_key_focus();
+		if (focus && (focus === this._dialog || this._dialog.contains(focus))) {
+			global.stage.set_key_focus(null);
+		}
 
 		const finishClose = () => {
 			if (this._grab) {
@@ -928,8 +934,29 @@ export class ClipboardDialog extends Clutter.Actor {
 		dialog.open();
 	}
 
+	private getTargetCoordinates(): [number, number] {
+		const mode = this.ext.settings.get_enum('popup-position-mode');
+		if (mode === PopupPositionMode.Cursor && this._cursor) {
+			return this._cursor;
+		}
+		const [px, py] = global.get_pointer();
+		return [px, py];
+	}
+
+	private findMonitorForPoint(x: number, y: number): number {
+		const monitors = Main.layoutManager.monitors;
+		for (let i = 0; i < monitors.length; i++) {
+			const m = monitors[i]!;
+			if (x >= m.x && x < m.x + m.width && y >= m.y && y < m.y + m.height) {
+				return i;
+			}
+		}
+		return global.display.get_current_monitor();
+	}
+
 	private updatePosition() {
-		const showAtPointer = this.ext.settings.get_boolean('show-at-pointer');
+		const mode = this.ext.settings.get_enum('popup-position-mode');
+		const isFixed = mode === PopupPositionMode.Fixed;
 		this._orientation = this.ext.settings.get_enum('clipboard-orientation');
 		const positionVertical = this.ext.settings.get_enum('clipboard-position-vertical');
 		const positionHorizontal = this.ext.settings.get_enum('clipboard-position-horizontal');
@@ -939,9 +966,9 @@ export class ClipboardDialog extends Clutter.Actor {
 		this._scrollView.orientation = this._orientation;
 		const vertical = this._orientation === Clutter.Orientation.VERTICAL;
 		this._widthConstraint.enabled = false;
-		this._fitConstraint.enabled = showAtPointer;
+		this._fitConstraint.enabled = !isFixed;
 
-		if (showAtPointer) {
+		if (!isFixed) {
 			this._dialog.x_align = Clutter.ActorAlign.CENTER;
 			this._dialog.y_align = Clutter.ActorAlign.CENTER;
 		} else {
@@ -991,19 +1018,27 @@ export class ClipboardDialog extends Clutter.Actor {
 
 	private updateFitConstraint() {
 		if (this._hasCustomDrag) return;
-		const showAtPointer = this.ext.settings.get_boolean('show-at-pointer');
-		if (!showAtPointer) return;
+		const mode = this.ext.settings.get_enum('popup-position-mode');
+		if (mode === PopupPositionMode.Fixed) return;
 
-		const showAtCursor = this.ext.settings.get_boolean('show-at-cursor');
-		const [x, y] = (showAtCursor ? this._cursor : null) ?? global.get_pointer();
+		const [tx, ty] = this.getTargetCoordinates();
+		const monitorIdx = this.findMonitorForPoint(tx, ty);
+		this._monitorConstraint.index = monitorIdx;
 
-		const ws = global.workspace_manager.get_active_workspace();
-		const rect = ws.get_work_area_for_monitor(this._monitorConstraint.index);
-
+		const rect = Main.layoutManager.getWorkAreaForMonitor(monitorIdx);
 		const node = this._dialog.get_theme_node();
+		const [dw, dh] = this._dialog.get_preferred_size();
+		const popupW = Math.max(dw, this._dialog.width);
+		const popupH = Math.max(dh, this._dialog.height);
 
-		this._fitConstraint.x = Math.max(0, x - rect.x - node.get_margin(St.Side.LEFT) + 1);
-		this._fitConstraint.y = Math.max(0, y - rect.y - node.get_margin(St.Side.TOP) + 1);
+		if (mode === PopupPositionMode.Center) {
+			this._fitConstraint.x = Math.max(8, Math.round((rect.width - popupW) / 2));
+			this._fitConstraint.y = Math.max(8, Math.round((rect.height - popupH) / 2));
+			return;
+		}
+
+		this._fitConstraint.x = Math.max(8, tx - rect.x - node.get_margin(St.Side.LEFT) + 1);
+		this._fitConstraint.y = Math.max(8, ty - rect.y - node.get_margin(St.Side.TOP) + 1);
 	}
 
 	private shouldTriggerSearch(keysym: number) {

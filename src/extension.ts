@@ -18,6 +18,7 @@ import { NotificationManager } from './lib/misc/notifications.js';
 import { ShortcutManager } from './lib/misc/shortcuts.js';
 import { ThemeManager } from './lib/misc/theme.js';
 import { ClipboardDialog } from './lib/ui/clipboardDialog.js';
+import { DialogTab } from './lib/ui/components/dialogTabBar.js';
 import { ClipboardIndicator } from './lib/ui/indicator.js';
 
 export default class CopyousExtension extends Extension {
@@ -43,7 +44,7 @@ export default class CopyousExtension extends Extension {
 
 	public shortcutsManager: ShortcutManager | undefined;
 
-	private entryTracker: ClipboardEntryTracker | undefined;
+	public entryTracker: ClipboardEntryTracker | undefined;
 	private historyTimeoutId: number = -1;
 	private updateHistory: boolean = false;
 
@@ -126,6 +127,8 @@ export default class CopyousExtension extends Extension {
 		this.shortcutsManager.connectObject(
 			'open-clipboard-dialog',
 			() => this.clipboardDialog?.dialogShortcut(),
+			'open-emoji-picker',
+			() => this.clipboardDialog?.openTab(DialogTab.Emoji),
 			'toggle-incognito-mode',
 			() => this.indicator?.toggleIncognito(),
 			this,

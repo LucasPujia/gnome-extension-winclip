@@ -3,6 +3,7 @@ import Gio from 'gi://Gio';
 
 export const Settings = {
 	Incognito: 'incognito',
+	CaptureEnabled: 'capture-enabled',
 	DisableGdaWarning: 'disable-gda-warning',
 	DisableHljsDialog: 'disable-hljs-dialog',
 
@@ -12,6 +13,9 @@ export const Settings = {
 	ClipboardHistory: 'clipboard-history',
 	HistoryLength: 'history-length',
 	HistoryTime: 'history-time',
+	EnableDeduplication: 'enable-deduplication',
+	MaxImageSizeMb: 'max-image-size-mb',
+	EnabledContentTypes: 'enabled-content-types',
 
 	RememberSearch: 'remember-search',
 	ExcludePinned: 'exclude-pinned',
@@ -114,6 +118,8 @@ export const Settings = {
 	},
 
 	OpenClipboardDialogShortcut: 'open-clipboard-dialog-shortcut',
+	OpenEmojiPickerShortcut: 'open-emoji-picker-shortcut',
+	ShortcutConflictApprovals: 'shortcut-conflict-approvals',
 	ToggleIncognitoModeShortcut: 'toggle-incognito-mode-shortcut',
 	OpenClipboardDialogBehavior: 'open-clipboard-dialog-behavior',
 
@@ -143,6 +149,7 @@ export type ValueTypes = 'boolean' | 'double' | 'enum' | 'flags' | 'int' | 'stri
 
 export const SettingsTypes = {
 	[Settings.Incognito]: 'boolean',
+	[Settings.CaptureEnabled]: 'boolean',
 	[Settings.DisableGdaWarning]: 'boolean',
 	[Settings.DisableHljsDialog]: 'boolean',
 
@@ -152,6 +159,9 @@ export const SettingsTypes = {
 	[Settings.ClipboardHistory]: 'enum',
 	[Settings.HistoryLength]: 'int',
 	[Settings.HistoryTime]: 'int',
+	[Settings.EnableDeduplication]: 'boolean',
+	[Settings.MaxImageSizeMb]: 'int',
+	[Settings.EnabledContentTypes]: 'strv',
 
 	[Settings.RememberSearch]: 'boolean',
 	[Settings.ExcludePinned]: 'boolean',
@@ -204,6 +214,8 @@ export const SettingsTypes = {
 	[Settings.ShowItemTitle]: 'boolean',
 
 	[Settings.OpenClipboardDialogShortcut]: 'strv',
+	[Settings.OpenEmojiPickerShortcut]: 'strv',
+	[Settings.ShortcutConflictApprovals]: 'strv',
 	[Settings.ToggleIncognitoModeShortcut]: 'strv',
 	[Settings.OpenClipboardDialogBehavior]: 'enum',
 

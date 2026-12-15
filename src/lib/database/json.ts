@@ -136,12 +136,21 @@ export class JsonDatabase extends MemoryDatabase {
 			};
 
 			const dir = this.file.get_parent();
-			if (dir && !dir.query_exists(null)) {
+			const dirPath = dir?.get_path();
+			if (dirPath) {
+				GLib.mkdir_with_parents(dirPath, 0o700);
+			} else if (dir && !dir.query_exists(null)) {
 				dir.make_directory_with_parents(null);
 			}
 
 			const bytes = new TextEncoder().encode(JSON.stringify(database));
-			await this.file.replace_contents_async(bytes, null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+			await this.file.replace_contents_async(
+				bytes,
+				null,
+				false,
+				Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION,
+				null,
+			);
 		} catch (error) {
 			this.ext.logger.error('Failed to save JSON database', error);
 		}

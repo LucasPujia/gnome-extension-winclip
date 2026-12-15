@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -18,6 +19,29 @@ import { TagsItem } from './tagsItem.js';
 
 function canEdit(entry: ClipboardEntry): boolean {
 	return entry.type === ItemType.Text || entry.type === ItemType.Code;
+}
+
+function canPastePlainText(entry: ClipboardEntry): boolean {
+	return (
+		entry.type === ItemType.Text ||
+		entry.type === ItemType.Code ||
+		entry.type === ItemType.Link ||
+		entry.type === ItemType.Character ||
+		entry.type === ItemType.Color
+	);
+}
+
+function getFileParentUri(entry: ClipboardEntry): string | null {
+	if (entry.type !== ItemType.File && entry.type !== ItemType.Files && entry.type !== ItemType.Image) {
+		return null;
+	}
+	const firstUri = entry.content.split('\n')[0]?.trim();
+	if (!firstUri) return null;
+	try {
+		return Gio.File.new_for_uri(firstUri).get_parent()?.get_uri() ?? null;
+	} catch {
+		return null;
+	}
 }
 
 @registerClass()
@@ -67,6 +91,8 @@ export class ClipboardItemMenu extends PopupMenu.PopupMenu<ActionPopupMenuSectio
 
 	private readonly _tagsItem: TagsItem;
 	private readonly _editSection: PopupMenu.PopupMenuSection;
+	private readonly _pastePlainItem: PopupMenu.PopupMenuItem;
+	private readonly _openLocationItem: PopupMenu.PopupMenuItem;
 	private readonly _actionMenuSection: ActionPopupMenuSection;
 
 	constructor(private ext: CopyousExtension) {
@@ -96,6 +122,25 @@ export class ClipboardItemMenu extends PopupMenu.PopupMenu<ActionPopupMenuSectio
 			if (this._entry) this.edit(this._entry);
 		});
 		this._editSection.addMenuItem(menuItem);
+
+		this._pastePlainItem = new PopupMenu.PopupMenuItem(_('Paste as Plain Text'));
+		this._pastePlainItem.connect('activate', () => {
+			if (this._entry) {
+				this.emit('paste', this._entry.content);
+				this.emit('activate', Clutter.get_current_event());
+			}
+		});
+		this.addMenuItem(this._pastePlainItem);
+
+		this._openLocationItem = new PopupMenu.PopupMenuItem(_('Open File Location'));
+		this._openLocationItem.connect('activate', () => {
+			const parentUri = this._entry ? getFileParentUri(this._entry) : null;
+			if (parentUri) {
+				Gio.AppInfo.launch_default_for_uri_async(parentUri, null, null, null);
+				this.emit('activate', Clutter.get_current_event());
+			}
+		});
+		this.addMenuItem(this._openLocationItem);
 
 		// Action menu
 		this._actionMenuSection = new ActionPopupMenuSection(ext);
@@ -154,6 +199,8 @@ export class ClipboardItemMenu extends PopupMenu.PopupMenu<ActionPopupMenuSectio
 
 		this._tagsItem.tag = entry.tag;
 		this._editSection.actor.visible = canEdit(entry);
+		this._pastePlainItem.visible = canPastePlainText(entry);
+		this._openLocationItem.visible = getFileParentUri(entry) !== null;
 	}
 
 	public edit(entry: ClipboardEntry) {

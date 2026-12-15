@@ -3,7 +3,13 @@ import type Gda from 'gi://Gda';
 import Gio from 'gi://Gio';
 
 import type CopyousExtension from '../../extension.js';
-import { ItemType, getDefaultDatabaseFile, getImagePreviewPath } from '../common/constants.js';
+import {
+	ItemType,
+	getCachePath,
+	getDefaultDatabaseFile,
+	getImagePreviewPath,
+	getImagesPath,
+} from '../common/constants.js';
 import { ClipboardHistory, DatabaseBackend } from '../common/settings.js';
 import { getLinkImagePath } from '../misc/link.js';
 import { ClipboardEntry, Database, Metadata } from './database.js';
@@ -200,13 +206,15 @@ export class ClipboardEntryTracker {
 		content: string,
 		metadata: Metadata | null = null,
 	): Promise<ClipboardEntry | null> {
-		const id = await this._database?.selectConflict({ type, content });
-		if (id) {
-			// Check if the entry is already tracked
-			const trackedEntry = this._entries.get(id);
-			if (trackedEntry) {
-				trackedEntry.datetime = GLib.DateTime.new_now_utc();
-				return null;
+		if (this.ext.settings.get_boolean('enable-deduplication')) {
+			const id = await this._database?.selectConflict({ type, content });
+			if (id) {
+				// Check if the entry is already tracked
+				const trackedEntry = this._entries.get(id);
+				if (trackedEntry) {
+					trackedEntry.datetime = GLib.DateTime.new_now_utc();
+					return null;
+				}
 			}
 		}
 
@@ -312,5 +320,62 @@ export class ClipboardEntryTracker {
 			this._entries.delete(id);
 			entry.emit('delete');
 		}
+	}
+
+	public cleanOrphanFiles(): number {
+		const keepImages = new Set<string>();
+		const keepPreviews = new Set<string>();
+		const keepLinkImages = new Set<string>();
+
+		for (const entry of this._entries.values()) {
+			if (entry.type === ItemType.Image) {
+				const file = Gio.File.new_for_uri(entry.content);
+				const name = file.get_basename();
+				if (name) keepImages.add(name);
+				const previewName = getImagePreviewPath(this.ext, file).get_basename();
+				if (previewName) keepPreviews.add(previewName);
+			} else if (entry.type === ItemType.Link && entry.metadata) {
+				const meta: { image?: string | null } = { image: null, ...entry.metadata };
+				if (meta.image) {
+					const linkName = getLinkImagePath(this.ext, meta.image)?.get_basename();
+					if (linkName) keepLinkImages.add(linkName);
+				}
+			}
+		}
+
+		let removed = 0;
+		removed += this.pruneDir(getImagesPath(this.ext), keepImages);
+		removed += this.pruneDir(getCachePath(this.ext).get_child('previews'), keepPreviews);
+		removed += this.pruneDir(getCachePath(this.ext).get_child('links'), keepLinkImages);
+		return removed;
+	}
+
+	private pruneDir(dir: Gio.File, keepNames: Set<string>): number {
+		if (!dir.query_exists(null)) return 0;
+
+		let removed = 0;
+		try {
+			const enumerator = dir.enumerate_children(
+				Gio.FILE_ATTRIBUTE_STANDARD_NAME,
+				Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS,
+				null,
+			);
+			let info: Gio.FileInfo | null;
+			while ((info = enumerator.next_file(null)) !== null) {
+				const name = info.get_name();
+				if (!keepNames.has(name)) {
+					try {
+						dir.get_child(name).delete(null);
+						removed++;
+					} catch {
+						// Ignore individual file errors
+					}
+				}
+			}
+			enumerator.close(null);
+		} catch {
+			// Ignore directory errors
+		}
+		return removed;
 	}
 }
