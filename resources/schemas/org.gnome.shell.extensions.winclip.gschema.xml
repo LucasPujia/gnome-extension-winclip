@@ -253,7 +253,7 @@
 
 		<!-- Dialog -->
 		<key name="popup-position-mode" enum="org.gnome.shell.extensions.winclip.PopupPositionMode">
-			<default>'cursor'</default>
+			<default>'pointer'</default>
 			<summary>Popup positioning mode</summary>
 		</key>
 		<key name="show-at-pointer" type="b">
@@ -261,7 +261,7 @@
 			<summary>Show the clipboard dialog at the pointer position</summary>
 		</key>
 		<key name="show-at-cursor" type="b">
-			<default>true</default>
+			<default>false</default>
 			<summary>Show the clipboard dialog at the text cursor position</summary>
 		</key>
 		<key name="clipboard-orientation" enum="org.gnome.shell.extensions.winclip.Orientation">

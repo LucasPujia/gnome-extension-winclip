@@ -31,7 +31,6 @@ $search_bg_color: $card_bg_color;
 
 		margin: 0;
 		padding: $base_padding - 2px;
-		max-width: 24em;
 		border: 1px solid $card_shadow_border_color;
 		border-radius: $forced_circular_radius;
 		box-shadow: 0 1px 2px 0 $card_shadow_color;
@@ -108,6 +107,12 @@ $search_bg_color: $card_bg_color;
 					&:active { @include button(active, $c: -st-accent-color, $tc: -st-accent-fg-color, $style: default); }
 				}
 			}
+		}
+	}
+
+	&.horizontal {
+		.clipboard-search-entry {
+			max-width: 24em;
 		}
 	}
 }

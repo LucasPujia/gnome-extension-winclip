@@ -285,6 +285,8 @@ export class SearchEntry extends St.Entry {
 
 	private readonly _icons: { [type in ItemType | 'search']: Gio.Icon };
 	private readonly _itemButton: St.Button;
+	private readonly _arrowIcon: St.Icon;
+	private readonly _pinButton: St.Button;
 	private readonly _menu: ItemPopupMenu;
 
 	constructor(private ext: CopyousExtension) {
@@ -292,7 +294,7 @@ export class SearchEntry extends St.Entry {
 			style_class: 'clipboard-search-entry',
 			hint_text: _('Type to search'),
 			can_focus: true,
-			x_align: Clutter.ActorAlign.CENTER,
+			x_align: Clutter.ActorAlign.FILL,
 			x_expand: true,
 		});
 
@@ -336,12 +338,11 @@ export class SearchEntry extends St.Entry {
 			gicon: this._icons.search,
 		});
 		itemButtonContent.add_child(searchIcon);
-		itemButtonContent.add_child(
-			new St.Icon({
-				style_class: 'arrow-icon',
-				icon_name: Icon.Down,
-			}),
-		);
+		this._arrowIcon = new St.Icon({
+			style_class: 'arrow-icon',
+			icon_name: Icon.Down,
+		});
+		itemButtonContent.add_child(this._arrowIcon);
 
 		// Menu
 		this._menu = new ItemPopupMenu(this._itemButton, 0.5, St.Side.TOP);
@@ -370,7 +371,7 @@ export class SearchEntry extends St.Entry {
 		right.connect('key-press-event', (_btn, event: Clutter.Event) => this._rightKeyPressEvent(event));
 
 		// Pin button
-		const pinButton = new St.Button({
+		this._pinButton = new St.Button({
 			style_class: 'search-entry-button pin-button',
 			toggle_mode: true,
 			child: new St.Bin({
@@ -381,10 +382,10 @@ export class SearchEntry extends St.Entry {
 				}),
 			}),
 		});
-		right.add_child(pinButton);
+		right.add_child(this._pinButton);
 
 		// Bind properties
-		pinButton.bind_property('checked', this, 'pinned', GObject.BindingFlags.BIDIRECTIONAL);
+		this._pinButton.bind_property('checked', this, 'pinned', GObject.BindingFlags.BIDIRECTIONAL);
 
 		this.ext.settings.connectObject(
 			'changed::exclude-pinned',
@@ -444,8 +445,10 @@ export class SearchEntry extends St.Entry {
 	}
 
 	public setFilterControlsVisible(visible: boolean) {
-		if (this.primary_icon) this.primary_icon.visible = visible;
-		if (this.secondary_icon) this.secondary_icon.visible = visible;
+		this._arrowIcon.visible = visible;
+		this._itemButton.reactive = visible;
+		this._itemButton.can_focus = visible;
+		this._pinButton.visible = visible;
 	}
 
 	public setHintText(text: string) {
@@ -456,6 +459,35 @@ export class SearchEntry extends St.Entry {
 		if (this._forcePinned === force) return;
 		this._forcePinned = force;
 		this.search();
+	}
+
+	public clearQuery(emit: boolean = false) {
+		if (this.text.length === 0) return;
+		if (!emit) this._searchSuspended = true;
+		this.text = '';
+		if (!emit) this._searchSuspended = false;
+	}
+
+	private buildQuery(change: SearchChange): SearchQuery {
+		const excludePinned = this._forcePinned ? false : this.ext.settings.get_boolean('exclude-pinned');
+		const excludeTagged = this._forcePinned ? false : this.ext.settings.get_boolean('exclude-tagged');
+		const effectivePinned = this._forcePinned || this.pinned;
+		return new SearchQuery(
+			change,
+			this.text,
+			effectivePinned,
+			excludePinned,
+			this.tag,
+			excludeTagged,
+			this.type,
+			this._collator!,
+		);
+	}
+
+	public getCurrentQuery(): SearchQuery {
+		const query = this.buildQuery(SearchChange.Different);
+		this._prevSearch = query;
+		return query;
 	}
 
 	get searchQuery(): SearchQuery {
@@ -521,16 +553,7 @@ export class SearchEntry extends St.Entry {
 				change = change === SearchChange.Same || change === typeChange ? typeChange : SearchChange.Different;
 		}
 
-		return new SearchQuery(
-			change,
-			query,
-			effectivePinned,
-			excludePinned,
-			this.tag,
-			excludeTagged,
-			this.type,
-			this._collator!,
-		);
+		return this.buildQuery(change);
 	}
 
 	private search() {

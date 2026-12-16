@@ -34,7 +34,7 @@ export class ClipboardScrollView extends St.ScrollView {
 			style_class: 'clipboard-scroll-view',
 			hscrollbar_policy: St.PolicyType.AUTOMATIC,
 			vscrollbar_policy: St.PolicyType.NEVER,
-			overlay_scrollbars: true,
+			overlay_scrollbars: false,
 			min_height: 0,
 			effect: new St.ScrollViewFade({
 				fade_margins: new Clutter.Margin({

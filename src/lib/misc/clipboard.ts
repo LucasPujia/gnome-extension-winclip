@@ -142,6 +142,10 @@ export class ClipboardManager extends GObject.Object {
 		this.pasteSignalId = -1;
 	}
 
+	public resetPrevClipboard() {
+		this.prevClipboard = null;
+	}
+
 	public copyContent(content: ClipboardContent) {
 		const checksum = contentChecksum(content);
 		if (!checksum) return;

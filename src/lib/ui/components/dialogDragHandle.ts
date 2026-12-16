@@ -19,6 +19,7 @@ const DRAG_POLL_INTERVAL_MS = 16;
 	},
 })
 export class DialogDragHandle extends St.BoxLayout {
+	public readonly closeButton: St.Button;
 	private _dragTimerId: number = -1;
 	private _lastPointerX: number = 0;
 	private _lastPointerY: number = 0;
@@ -28,7 +29,7 @@ export class DialogDragHandle extends St.BoxLayout {
 		super({
 			style_class: 'drag-bar',
 			x_expand: true,
-			reactive: true,
+			reactive: false,
 		});
 
 		const leftSpacer = new St.Widget({ width: 24, height: 1 });
@@ -36,22 +37,23 @@ export class DialogDragHandle extends St.BoxLayout {
 
 		const pillBin = new St.Bin({
 			x_expand: true,
+			reactive: true,
 			x_align: Clutter.ActorAlign.CENTER,
 			y_align: Clutter.ActorAlign.CENTER,
 			child: new St.Widget({ style_class: 'drag-pill' }),
 		});
 		this.add_child(pillBin);
 
-		const closeButton = new St.Button({
+		this.closeButton = new St.Button({
 			style_class: 'drag-close',
-			can_focus: false,
+			can_focus: true,
 			accessible_name: _('Close'),
 			child: new St.Icon({ gicon: loadIcon(ext, Icon.Close) }),
 		});
-		closeButton.connect('clicked', () => this.emit('close'));
-		this.add_child(closeButton);
+		this.closeButton.connect('clicked', () => this.emit('close'));
+		this.add_child(this.closeButton);
 
-		this.connect('button-press-event', (_actor, event: Clutter.Event) => {
+		pillBin.connect('button-press-event', (_actor, event: Clutter.Event) => {
 			if (event.get_button() !== Clutter.BUTTON_PRIMARY) return Clutter.EVENT_PROPAGATE;
 
 			const now = event.get_time();
@@ -71,7 +73,7 @@ export class DialogDragHandle extends St.BoxLayout {
 			return Clutter.EVENT_STOP;
 		});
 
-		this.connect('button-release-event', () => {
+		pillBin.connect('button-release-event', () => {
 			this.stopDrag();
 			return Clutter.EVENT_PROPAGATE;
 		});

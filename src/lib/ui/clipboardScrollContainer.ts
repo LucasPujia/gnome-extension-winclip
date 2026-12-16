@@ -139,6 +139,9 @@ export class ClipboardScrollContainer extends St.BoxLayout {
 			value = adjustment.get_upper() - adjustment.page_size - value;
 		}
 
+		const maxValue = Math.max(adjustment.lower, adjustment.get_upper() - adjustment.page_size);
+		value = Math.clamp(value, adjustment.lower, maxValue);
+
 		if (animate) {
 			adjustment.ease(value, { duration: 150, mode: Clutter.AnimationMode.EASE_OUT_QUAD });
 		} else {
@@ -333,7 +336,7 @@ export class ClipboardScrollContainer extends St.BoxLayout {
 			if (!this._lastFocus) return Clutter.EVENT_PROPAGATE;
 
 			this._lastFocus.grab_key_focus();
-			this.scrollToChild(this._lastFocus);
+			this.scrollToChild(this._lastFocus, from !== null);
 			return Clutter.EVENT_STOP;
 		}
 

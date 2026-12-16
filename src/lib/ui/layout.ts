@@ -235,9 +235,18 @@ export class CenterBox extends St.Widget {
 			: [0, 0];
 		const [endMin, endNat] = this._endWidget.get_preferred_width(height);
 
-		const centerWidth = Math.clamp(width - startMin - endMin, centerMin, centerNat);
-		const startWidth = Math.clamp(width - centerWidth - endNat, startMin, startNat);
-		const endWidth = Math.clamp(width - centerWidth - startWidth, endMin, endNat);
+		let startWidth: number;
+		let endWidth: number;
+		let centerWidth: number;
+		if (this.centerWidget?.visible && this.centerWidget.x_align === Clutter.ActorAlign.FILL) {
+			startWidth = Math.clamp(width - centerMin - endNat, startMin, startNat);
+			endWidth = Math.clamp(width - centerMin - startWidth, endMin, endNat);
+			centerWidth = Math.max(centerMin, width - startWidth - endWidth);
+		} else {
+			centerWidth = Math.clamp(width - startMin - endMin, centerMin, centerNat);
+			startWidth = Math.clamp(width - centerWidth - endNat, startMin, startNat);
+			endWidth = Math.clamp(width - centerWidth - startWidth, endMin, endNat);
+		}
 
 		const y1 = content.y1;
 		const y2 = content.y2;

@@ -141,16 +141,22 @@
 	}
 
 	StScrollBar {
+		> StBin#trough {
+			background-color: if($variant == 'light', rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06));
+		}
+
 		StButton#vhandle,
 		StButton#hhandle,
 		> .vhandle,
 		> .hhandle {
-			min-width: 6px;
-			border-radius: 3px;
-			background-color: if($variant == 'light', rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.22));
+			background-color: if($variant == 'light', rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.28));
 
 			&:hover {
-				background-color: if($variant == 'light', rgba(0, 0, 0, 0.36), rgba(255, 255, 255, 0.36));
+				background-color: if($variant == 'light', rgba(0, 0, 0, 0.44), rgba(255, 255, 255, 0.44));
+			}
+
+			&:active {
+				background-color: if($variant == 'light', rgba(0, 0, 0, 0.56), rgba(255, 255, 255, 0.56));
 			}
 		}
 	}

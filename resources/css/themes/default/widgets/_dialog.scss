@@ -132,10 +132,6 @@
 				height: auto !important;
 			}
 		}
-
-		StScrollBar {
-			padding: $base_padding * 3 $base_padding * 0.5 $base_padding * 0.5 $base_padding * 0.5;
-		}
 	}
 
 	// Vertical layout with header/search shown
@@ -149,25 +145,37 @@
 				margin-top: 0;
 			}
 		}
-
-		StScrollBar {
-			padding-top: $base_padding * 0.5;
-		}
 	}
 
 	// Scrollbar
 	StScrollBar {
+		padding: 2px;
+
+		StScrollView & {
+			min-width: 12px;
+			min-height: 12px;
+		}
+
+		> StBin#trough {
+			border-radius: 99px;
+			background-color: transparentize($fg_color, 0.94);
+		}
+
 		StButton#vhandle,
 		StButton#hhandle,
 		> .vhandle,
 		> .hhandle {
-			background-color: mix($fg_color, $bg_color, 30%);
+			min-width: 8px;
+			min-height: 8px;
+			border-radius: 99px;
+			border: 2px solid transparent;
+			background-color: mix($fg_color, $bg_color, 35%);
 
 			&:hover {
-				background-color: mix($fg_color, $bg_color, 50%);
+				background-color: mix($fg_color, $bg_color, 55%);
 			}
 			&:active {
-				background-color: mix($fg_color, $bg_color, 40%);
+				background-color: mix($fg_color, $bg_color, 45%);
 			}
 		}
 	}

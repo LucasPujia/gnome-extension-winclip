@@ -188,6 +188,7 @@ export class ClipboardEntryTracker {
 	public async clear(history: ClipboardHistory | null = null) {
 		if (!this._database) return;
 
+		this.ext.clipboardManager?.resetPrevClipboard();
 		history ??= this.ext.settings.get_enum('clipboard-history');
 		const deleted = await this._database.clear(history);
 		deleted.forEach((id) => this.deleteFromDatabase(id));
@@ -316,6 +317,7 @@ export class ClipboardEntryTracker {
 			await this._database?.delete(entry);
 			this._entries.delete(entry.id);
 		}
+		this.ext.clipboardManager?.resetPrevClipboard();
 	}
 
 	private deleteFromDatabase(id: number) {

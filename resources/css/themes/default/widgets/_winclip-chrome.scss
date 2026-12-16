@@ -53,11 +53,6 @@
 				-st-icon-style: symbolic;
 			}
 
-			.tab-sym {
-				font-size: 13pt;
-				font-weight: 600;
-			}
-
 			&:hover {
 				background-color: transparentize($fg_color, 0.92);
 				color: $fg_color;
@@ -170,13 +165,55 @@
 		}
 	}
 
+	.capture-banner {
+		margin: 4px 12px 2px 12px;
+		padding: 6px 10px;
+		spacing: 8px;
+		border-radius: 6px;
+		background-color: transparentize($fg_color, 0.92);
+		border-left: 3px solid -st-accent-color;
+
+		> .banner-label {
+			font-size: 9pt;
+			color: transparentize($fg_color, 0.15);
+		}
+
+		> .banner-btn {
+			padding: 2px 8px;
+			border-radius: 5px;
+			font-size: 8.5pt;
+			font-weight: 600;
+			background-color: -st-accent-color;
+			color: -st-accent-fg-color;
+
+			&:hover {
+				opacity: 0.9;
+			}
+
+			&:focus {
+				@include focus_ring();
+			}
+		}
+	}
+
 	.search-wrap {
 		padding: 4px 12px 6px 12px;
+		margin-bottom: 0;
+
+		> .dialog-header-box {
+			padding: 0;
+		}
+	}
+
+	&.vertical.show-header {
+		> .search-wrap {
+			margin-bottom: 2px;
+		}
 	}
 
 	&.vertical {
 		.clipboard-item-list {
-			margin: 0 12px;
+			margin: 0 6px 0 12px;
 			spacing: 8px;
 
 			.clipboard-item:first-child {

@@ -255,6 +255,8 @@ export class ClipboardDialog extends Clutter.Actor {
 	private readonly _subCount: St.Label;
 	private readonly _densityButton: St.Button;
 	private readonly _clearButton: St.Button;
+	private readonly _pauseBanner: St.BoxLayout;
+	private readonly _pauseLabel: St.Label;
 	private readonly _header: ClipboardDialogHeader;
 	private readonly _scrollView: ClipboardScrollView;
 	private readonly _pickerContainer: St.Bin;
@@ -366,6 +368,33 @@ export class ClipboardDialog extends Clutter.Actor {
 		this._clearButton.connect('clicked', this.confirmClearHistory.bind(this));
 		subActions.add_child(this._clearButton);
 
+		// Capture Paused / Incognito Banner
+		this._pauseBanner = new St.BoxLayout({
+			style_class: 'capture-banner',
+			x_expand: true,
+			visible: false,
+		});
+		this._dialog.add_child(this._pauseBanner);
+
+		this._pauseLabel = new St.Label({
+			style_class: 'banner-label',
+			text: _('Incognito mode active — capture paused'),
+			x_expand: true,
+			y_align: Clutter.ActorAlign.CENTER,
+		});
+		this._pauseBanner.add_child(this._pauseLabel);
+
+		const resumeButton = new St.Button({
+			style_class: 'banner-btn',
+			label: _('Resume'),
+			can_focus: true,
+		});
+		resumeButton.connect('clicked', () => {
+			this.ext.settings.set_boolean('incognito', false);
+			this.ext.settings.set_boolean('capture-enabled', true);
+		});
+		this._pauseBanner.add_child(resumeButton);
+
 		// Header / Search
 		this._header = new ClipboardDialogHeader(ext);
 		this._header.add_style_class_name('search-wrap');
@@ -463,15 +492,22 @@ export class ClipboardDialog extends Clutter.Actor {
 			'changed::clipboard-margin-bottom', this.updateMargins.bind(this),
 			'changed::clipboard-margin-left', this.updateMargins.bind(this),
 			'changed::clipboard-margin-right', this.updateMargins.bind(this),
+			'changed::incognito', this.updatePauseBanner.bind(this),
+			'changed::capture-enabled', this.updatePauseBanner.bind(this),
 			this);
 
 		this.updatePosition();
 		this.updateDensity();
 		this.updateMargins();
+		this.updatePauseBanner();
 		this.updateSubCount(this._scrollView.visibleItemCount);
 
-		// Update initial search for when exclude-pinned or exclude-tagged is enabled
-		this._scrollView.search(this._header.searchEntry.searchQuery);
+		// Sync initial tab & search state (for exclude-pinned/exclude-tagged or hidden clipboard tab)
+		if (this._tabBar.activeTab !== this._activeTab) {
+			this.onTabChanged(this._tabBar.activeTab);
+		} else {
+			this.syncHistoryFilter();
+		}
 	}
 
 	override destroy() {
@@ -506,13 +542,31 @@ export class ClipboardDialog extends Clutter.Actor {
 		this._pickerFactories.set(tab, factory);
 	}
 
+	private isHistoryTab(tab: DialogTab = this._activeTab): boolean {
+		return tab === DialogTab.Clipboard || tab === DialogTab.Pinned;
+	}
+
+	private getDefaultTab(): DialogTab {
+		return this._tabBar.isTabVisible(DialogTab.Clipboard) ? DialogTab.Clipboard : this._tabBar.getFirstVisibleTab();
+	}
+
+	public openDefaultTab(): void {
+		this._tabBar.activeTab = this.getDefaultTab();
+		if (!this.opened) {
+			this.open();
+		} else {
+			this.focusActiveTabContent();
+		}
+	}
+
 	public openTab(tab: DialogTab): void {
-		if (this.opened && this._activeTab === tab) {
+		const targetTab = this._tabBar.isTabVisible(tab) ? tab : this._tabBar.getFirstVisibleTab();
+		if (this.opened && this._activeTab === targetTab) {
 			this.close();
 			return;
 		}
 
-		this._tabBar.activeTab = tab;
+		this._tabBar.activeTab = targetTab;
 		if (!this.opened) {
 			this.open();
 		} else {
@@ -528,6 +582,14 @@ export class ClipboardDialog extends Clutter.Actor {
 	public open() {
 		if (this.opened || this._closing) return;
 		if ((Main.sessionMode as { isLocked?: boolean }).isLocked) return;
+
+		if (!this._tabBar.isTabVisible(this._activeTab)) {
+			this._tabBar.activeTab = this._tabBar.getFirstVisibleTab();
+		}
+
+		if (this.isHistoryTab()) {
+			this.syncHistoryFilter();
+		}
 
 		this._updateCursor = false;
 		this._nextCursor = this._cursor;
@@ -762,17 +824,21 @@ export class ClipboardDialog extends Clutter.Actor {
 	}
 
 	public dialogShortcut() {
+		const defaultTab = this.getDefaultTab();
 		const behavior = this.ext.settings.get_enum('open-clipboard-dialog-behavior');
 		if (behavior === OpenClipboardDialogBehavior.Toggle) {
-			if (this.opened && this._activeTab !== DialogTab.Clipboard) {
-				this._tabBar.activeTab = DialogTab.Clipboard;
+			if (!this.opened) {
+				this._tabBar.activeTab = defaultTab;
+				this.open();
+			} else if (this._activeTab !== defaultTab) {
+				this._tabBar.activeTab = defaultTab;
 				this.focusActiveTabContent();
 			} else {
-				this.toggle();
+				this.close();
 			}
 		} else if (behavior === OpenClipboardDialogBehavior.OpenOrSelectNext) {
 			if (!this.opened) {
-				this._tabBar.activeTab = DialogTab.Clipboard;
+				this._tabBar.activeTab = defaultTab;
 				this.open();
 			} else {
 				this._scrollView.selectNextItem();
@@ -784,20 +850,35 @@ export class ClipboardDialog extends Clutter.Actor {
 		this._scrollView.clearItems();
 	}
 
+	private syncHistoryFilter() {
+		this._scrollView.search(this._header.searchEntry.getCurrentQuery());
+	}
+
 	private onTabChanged(tab: DialogTab) {
+		const wasHistoryTab = this.isHistoryTab();
 		this._activeTab = tab;
 		if (this._pickerDebounceId >= 0) {
 			GLib.source_remove(this._pickerDebounceId);
 			this._pickerDebounceId = -1;
 		}
 
-		const isHistoryTab = tab === DialogTab.Clipboard || tab === DialogTab.Pinned;
+		const isHistoryTab = this.isHistoryTab(tab);
+		if (wasHistoryTab !== isHistoryTab) {
+			this._header.searchEntry.clearQuery(false);
+		}
+
 		this._subHeader.visible = isHistoryTab;
 		this._scrollView.visible = isHistoryTab;
 		this._pickerContainer.visible = !isHistoryTab;
+		this.updatePauseBanner();
 
 		this._header.searchEntry.setFilterControlsVisible(isHistoryTab);
 		this._header.searchEntry.setForcePinned(tab === DialogTab.Pinned);
+
+		if (isHistoryTab) {
+			this.syncHistoryFilter();
+			this._scrollView.vadjustment.value = 0;
+		}
 
 		if (tab === DialogTab.Clipboard) {
 			this._subTitle.text = _('Clipboard');
@@ -843,7 +924,7 @@ export class ClipboardDialog extends Clutter.Actor {
 	}
 
 	private handleSearch(query: SearchQuery) {
-		if (this._activeTab === DialogTab.Clipboard || this._activeTab === DialogTab.Pinned) {
+		if (this.isHistoryTab()) {
 			this._scrollView.search(query);
 			return;
 		}
@@ -870,7 +951,7 @@ export class ClipboardDialog extends Clutter.Actor {
 	}
 
 	private handleActivate() {
-		if (this._activeTab === DialogTab.Clipboard || this._activeTab === DialogTab.Pinned) {
+		if (this.isHistoryTab()) {
 			this._scrollView.activateFirst();
 			return;
 		}
@@ -880,7 +961,7 @@ export class ClipboardDialog extends Clutter.Actor {
 	}
 
 	private focusActiveTabContent() {
-		if (this._activeTab === DialogTab.Clipboard || this._activeTab === DialogTab.Pinned) {
+		if (this.isHistoryTab()) {
 			if (!this._scrollView.navigate_focus(null, St.DirectionType.DOWN, false)) {
 				this._header.updateHeader(true, false);
 				this._header.searchEntry.grab_key_focus();
@@ -892,6 +973,19 @@ export class ClipboardDialog extends Clutter.Actor {
 		if (!view?.focusFirst()) {
 			this._header.updateHeader(true, false);
 			this._header.searchEntry.grab_key_focus();
+		}
+	}
+
+	private updatePauseBanner() {
+		const isHistoryTab = this.isHistoryTab();
+		const incognito = this.ext.settings.get_boolean('incognito');
+		const captureEnabled = this.ext.settings.get_boolean('capture-enabled');
+
+		this._pauseBanner.visible = isHistoryTab && (incognito || !captureEnabled);
+		if (incognito) {
+			this._pauseLabel.text = _('Incognito mode active — capture paused');
+		} else if (!captureEnabled) {
+			this._pauseLabel.text = _('Clipboard capture paused');
 		}
 	}
 
@@ -993,9 +1087,9 @@ export class ClipboardDialog extends Clutter.Actor {
 		// Show compact Win11 chrome in vertical mode, preserve footer in horizontal mode
 		this._dragHandle.visible = vertical;
 		this._tabBar.visible = vertical;
-		this._subHeader.visible =
-			vertical && (this._activeTab === DialogTab.Clipboard || this._activeTab === DialogTab.Pinned);
+		this._subHeader.visible = vertical && this.isHistoryTab();
 		this._header.showButtons = !vertical;
+		this._header.searchEntry.x_align = vertical ? Clutter.ActorAlign.FILL : Clutter.ActorAlign.CENTER;
 		this._footer.visible = !vertical;
 	}
 
@@ -1063,7 +1157,7 @@ export class ClipboardDialog extends Clutter.Actor {
 		// Select item: ctrl + 0..9 (only on history tabs)
 		const isNum = key >= Clutter.KEY_0 && key <= Clutter.KEY_9;
 		if (
-			(this._activeTab === DialogTab.Clipboard || this._activeTab === DialogTab.Pinned) &&
+			this.isHistoryTab() &&
 			event.has_control_modifier() &&
 			(isNum || (key >= Clutter.KEY_KP_0 && key <= Clutter.KEY_KP_9))
 		) {
@@ -1177,7 +1271,7 @@ export class ClipboardDialog extends Clutter.Actor {
 			}
 		}
 
-		return super.vfunc_key_press_event(event);
+		return Clutter.EVENT_PROPAGATE;
 	}
 
 	override vfunc_button_press_event(event: Clutter.Event): boolean {
