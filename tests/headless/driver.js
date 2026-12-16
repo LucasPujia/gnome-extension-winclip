@@ -1,4 +1,5 @@
 // Headless GNOME Shell 50.1 integration test runner (winclip-test@local).
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Meta from 'gi://Meta';
@@ -333,21 +334,165 @@ export default class WinClipTestRunner extends Extension {
 
 			dialog.openTab(DialogTab.Kaomoji);
 			await wait(120);
-			check(dialog._pickerViews.get(DialogTab.Kaomoji) != null, 'Kaomoji view not initialized');
+			const kaomojiView = dialog._pickerViews.get(DialogTab.Kaomoji);
+			check(kaomojiView != null, 'Kaomoji view not initialized');
+			const kaomojiCatBox = kaomojiView.get_first_child()?.get_child?.();
+			const firstCatBtn = kaomojiCatBox?.get_first_child?.();
+			check(
+				firstCatBtn && firstCatBtn.child && firstCatBtn.child.get_width() > 10,
+				`Kaomoji category label collapsed (btnW=${firstCatBtn?.get_width?.()}, labelW=${firstCatBtn?.child?.get_width?.()})`,
+			);
+			const dialogWidth = dialog._dialog.get_width();
+			const searchWidth = dialog._header.searchEntry.get_width();
+			check(
+				searchWidth >= dialogWidth - 36,
+				`Search entry did not expand edge-to-edge (searchWidth=${searchWidth}, dialogWidth=${dialogWidth})`,
+			);
+
 			dialog.openTab(DialogTab.Symbols);
 			await wait(120);
-			check(dialog._pickerViews.get(DialogTab.Symbols) != null, 'Symbol view not initialized');
+			const symbolView = dialog._pickerViews.get(DialogTab.Symbols);
+			check(symbolView != null, 'Symbol view not initialized');
+			check(
+				emojiView._recentsSection.get_parent() === emojiView._grid._scrollBox &&
+					symbolView._recentsSection.get_parent() === symbolView._grid._scrollBox,
+				'Recently used sections must live inside the scrollable grid container',
+			);
 			dialog.close();
 			await waitUntil(() => !dialog.opened, 2000, 'Dialog did not close cleanly');
 			log('WINCLIP-TEST: PASS Emoji/Kaomoji/Symbols lazy views & ES search transient paste');
 
-			// 10. Search & Pinned filter on Dialog
+			// 9b. Verify default pointer positioning, dedicated non-overlay scrollbars, skin tone dots, visible-tabs & close button click
+			check(winclip.settings.get_enum('popup-position-mode') === 1, 'Default popup-position-mode must be Pointer (1)');
+			check(dialog._scrollView.overlay_scrollbars === false, 'ClipboardScrollView must disable overlay_scrollbars');
+			check(emojiView._grid.overlay_scrollbars === false, 'Picker grid must disable overlay_scrollbars');
+			check(
+				emojiView._toneButtons.length === 6 &&
+					emojiView._toneButtons.every((b, idx) => b.child?.has_style_class_name?.(`tone-${idx}`)),
+				'Emoji skin tone swatches must use styled .picker-tone-dot widgets',
+			);
+
+			// Test visible-tabs configuration hides disabled tabs and auto-switches away from hidden active tab
+			dialog.openTab(DialogTab.Symbols);
+			await wait(60);
+			winclip.settings.set_strv('visible-tabs', ['clipboard', 'emoji']);
+			await wait(60);
+			check(dialog._tabBar._buttons.get(DialogTab.Pinned).visible === false, 'Hidden Pinned tab button still visible');
+			check(dialog._tabBar._buttons.get(DialogTab.Symbols).visible === false, 'Hidden Symbols tab button still visible');
+			check(dialog._tabBar.activeTab === DialogTab.Clipboard, `Expected activeTab fallback to clipboard, got ${dialog._tabBar.activeTab}`);
+			winclip.settings.reset('visible-tabs');
+			await wait(60);
+			check(dialog._tabBar._buttons.get(DialogTab.Symbols).visible === true, 'Resetting visible-tabs did not restore Symbols tab');
+			dialog.close();
+			await waitUntil(() => !dialog.opened, 2000, 'Dialog did not close after visible-tabs test');
+
+			// Verify openOrFocusPreferences focuses an existing prefs window instead of silently failing
+			winclip.openOrFocusPreferences();
+			const prefsWin = await waitUntil(
+				() =>
+					global.display
+						.list_all_windows()
+						.find((w) => w.get_title() === 'WinClip' && w !== targetWin),
+				8000,
+				'Preferences window did not open',
+			);
+			await waitUntil(() => global.display.focus_window === prefsWin, 4000, 'Preferences window did not take initial focus');
+			await wait(120);
+			Main.activateWindow(targetWin);
+			await waitUntil(() => global.display.focus_window === targetWin, 3000, 'Target did not take focus before prefs refocus test');
+			await dbusCall('Show');
+			await waitUntil(() => dialog.opened, 2000, 'Dialog did not open before prefs refocus test');
+			dialog._tabBar.emit('open-settings');
+			await waitUntil(() => global.display.focus_window === prefsWin, 4000, 'Clicking Settings did not focus existing Preferences window');
+			prefsWin.delete(global.display.get_current_time_roundtrip());
+			await wait(120);
+
+			await dbusCall('Show');
+			await waitUntil(() => dialog.opened, 2000, 'Dialog did not reopen for close button click test');
+			await wait(80);
+			const closeBtn = dialog._dragHandle.closeButton;
+			const [bx, by] = closeBtn.get_transformed_position();
+			const [bw, bh] = closeBtn.get_transformed_size();
+			const px = bx + bw / 2;
+			const py = by + bh / 2;
+			const backend = global.stage.context?.get_backend() ?? Clutter.get_default_backend();
+			const pointer = backend.get_default_seat().create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+			try {
+				for (let attempt = 0; attempt < 4; attempt++) {
+					const [cx, cy] = global.get_pointer();
+					if (Math.abs(px - cx) < 2 && Math.abs(py - cy) < 2) break;
+					pointer.notify_relative_motion(GLib.get_monotonic_time(), px - cx, py - cy);
+					await wait(60);
+				}
+				pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+				await wait(40);
+				pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+				await waitUntil(() => !dialog.opened, 2000, 'Clicking DialogDragHandle closeButton did not close popup');
+			} finally {
+				pointer.run_dispose();
+			}
+			log('WINCLIP-TEST: PASS pointer position default, dedicated scrollbars & close button click');
+
+			// 10. Search, Pinned filter & 100% consistent history visibility across tabs/reopen
 			await dbusCall('Show');
 			await waitUntil(() => dialog.opened, 2000, 'Re-open dialog failed');
+			const baselineVisible = dialog._scrollView.visibleItemCount;
+			check(baselineVisible >= 2, `Expected >=2 clipboard items on open, got ${baselineVisible}`);
 			dialog.openTab(DialogTab.Pinned);
 			await wait(100);
 			check(dialog._scrollView.visibleItemCount >= 1, 'Pinned tab did not show pinned item');
+			// Reproduce stale-filter bug: Pinned -> Emoji -> close -> copy new text -> open -> Clipboard
+			dialog.openTab(DialogTab.Emoji);
+			await wait(80);
+			dialog.close(false);
+			await waitUntil(() => !dialog.opened && Main.modalCount === 0, 2000, 'Close from Emoji tab failed');
+			Main.activateWindow(targetWin);
+			await waitUntil(() => global.display.focus_window === targetWin, 3000, 'Target did not focus before copy');
+			await wait(120);
+			await targetCommand('copy', { text: 'Copied After Emoji' });
+			await waitUntil(
+				() => getEntries(tracker).some((e) => e.content === 'Copied After Emoji'),
+				3000,
+				'Copy after Emoji tab not captured',
+			);
+			await dbusCall('Show');
+			await waitUntil(() => dialog.opened, 2000, 'Re-open dialog on Emoji failed');
 			dialog.openTab(DialogTab.Clipboard);
+			await wait(100);
+			check(
+				dialog._scrollView.visibleItemCount >= baselineVisible + 1,
+				`Clipboard tab had stale filter after Pinned->Emoji->Clipboard (visible=${dialog._scrollView.visibleItemCount}, expected>=${baselineVisible + 1})`,
+			);
+			// Reproduce stale search bug: search 0-matches -> switch to Emoji -> close -> reopen via dialogShortcut
+			dialog._header.searchEntry.text = 'no-match-consistency-xyz';
+			await wait(80);
+			check(dialog._scrollView.visibleItemCount === 0, 'Non-matching query should hide items');
+			dialog.openTab(DialogTab.Emoji);
+			await wait(60);
+			dialog.close(false);
+			await waitUntil(() => !dialog.opened && Main.modalCount === 0, 2000, 'Close after search->Emoji failed');
+			dialog.dialogShortcut();
+			await waitUntil(() => dialog.opened, 2000, 'dialogShortcut reopen failed');
+			await wait(80);
+			check(dialog._tabBar.activeTab === DialogTab.Clipboard, `dialogShortcut reopened on wrong tab: ${dialog._tabBar.activeTab}`);
+			check(dialog._header.searchEntry.text === '', `Search entry not cleared on reopen: "${dialog._header.searchEntry.text}"`);
+			check(
+				dialog._scrollView.visibleItemCount >= baselineVisible + 1,
+				`Clipboard items missing after reopen from Emoji tab (visible=${dialog._scrollView.visibleItemCount})`,
+			);
+			// Indicator openDefaultTab from Pinned tab returns to Clipboard with full list
+			dialog.openTab(DialogTab.Pinned);
+			await wait(60);
+			dialog.close(false);
+			await waitUntil(() => !dialog.opened && Main.modalCount === 0, 2000, 'Close from Pinned failed');
+			dialog.openDefaultTab();
+			await waitUntil(() => dialog.opened, 2000, 'openDefaultTab failed');
+			await wait(80);
+			check(dialog._tabBar.activeTab === DialogTab.Clipboard, `openDefaultTab opened wrong tab: ${dialog._tabBar.activeTab}`);
+			check(
+				dialog._scrollView.visibleItemCount >= baselineVisible + 1,
+				`openDefaultTab did not show all items (visible=${dialog._scrollView.visibleItemCount})`,
+			);
 			dialog._header.searchEntry.text = 'AutoPaste';
 			await wait(100);
 			check(dialog._scrollView.visibleItemCount >= 1, 'Search query did not match AutoPaste entry');
