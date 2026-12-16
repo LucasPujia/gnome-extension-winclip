@@ -127,6 +127,13 @@
 	}
 
 	.picker-cat-btn {
+		color: $win11_text_muted;
+
+		&:hover {
+			background-color: $win11_tertiary;
+			color: $win11_text;
+		}
+
 		&.active {
 			background-color: $win11_accent;
 			color: $win11_accent_fg;

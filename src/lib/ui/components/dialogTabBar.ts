@@ -89,7 +89,7 @@ export class DialogTabBar extends St.BoxLayout {
 			[DialogTab.Pinned, Icon.Pin, _('Pinned')],
 			[DialogTab.Emoji, Icon.Smile, _('Emojis')],
 			[DialogTab.Kaomoji, Icon.Kaomoji, _('Kaomojis')],
-			[DialogTab.Symbols, Icon.Asterisk, _('Symbols')],
+			[DialogTab.Symbols, Icon.Symbols, _('Symbols')],
 		];
 
 		for (const [tab, icon, label] of specs) {

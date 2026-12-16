@@ -8,7 +8,13 @@ import type CopyousExtension from '../../../extension.js';
 import { registerClass } from '../../common/gjs.js';
 import type { PickerTabView } from '../clipboardDialog.js';
 import { RecentPickerStore, getIndexedSymbols } from './pickerData.js';
-import { CategoryOption, PaginatedPickerGrid, createCategoryStrip } from './pickerGrid.js';
+import {
+	CategoryOption,
+	PaginatedPickerGrid,
+	PickerRecentsSection,
+	createCategoryStrip,
+	createPickerFooter,
+} from './pickerGrid.js';
 import { IndexedRecord, SymbolRecord, filterIndexedRecords } from './pickerSearch.js';
 
 const SYMBOL_COLUMNS = 7;
@@ -22,11 +28,9 @@ const SYMBOL_PAGE_SIZE = 70;
 export class SymbolPickerView extends St.BoxLayout implements PickerTabView {
 	private readonly _records: IndexedRecord<SymbolRecord>[];
 	private readonly _recentsStore: RecentPickerStore;
-	private readonly _recentsSection: St.BoxLayout;
-	private readonly _recentsRow: St.BoxLayout;
+	private readonly _recentsSection: PickerRecentsSection;
 	private readonly _grid: PaginatedPickerGrid<SymbolRecord>;
-	private readonly _previewChar: St.Label;
-	private readonly _previewName: St.Label;
+	private readonly _setPreview: (char: string, name: string) => void;
 	private readonly _setActiveCategory: (id: string) => void;
 
 	private _category: string = 'all';
@@ -41,7 +45,7 @@ export class SymbolPickerView extends St.BoxLayout implements PickerTabView {
 		});
 
 		this._records = getIndexedSymbols();
-		this._recentsStore = new RecentPickerStore(ext, 'recent-symbols.json', 16);
+		this._recentsStore = new RecentPickerStore(ext, 'recent-symbols.json', 14);
 
 		const categories: CategoryOption[] = [
 			{ id: 'all', label: _('All') },
@@ -62,39 +66,15 @@ export class SymbolPickerView extends St.BoxLayout implements PickerTabView {
 		this._setActiveCategory('all');
 		this.add_child(strip.widget);
 
-		// Recents row
-		this._recentsSection = new St.BoxLayout({
-			style_class: 'picker-recents',
-			orientation: Clutter.Orientation.VERTICAL,
-			x_expand: true,
-			visible: false,
-		});
-		this._recentsSection.add_child(new St.Label({ style_class: 'picker-recents-label', text: _('Recently used') }));
-		this._recentsRow = new St.BoxLayout({ style_class: 'picker-recents-row' });
-		const recentsScroll = new St.ScrollView({
-			hscrollbar_policy: St.PolicyType.AUTOMATIC,
-			vscrollbar_policy: St.PolicyType.NEVER,
-			overlay_scrollbars: true,
-			x_expand: true,
-		});
-		recentsScroll.set_child(this._recentsRow);
-		this._recentsSection.add_child(recentsScroll);
-		this.add_child(this._recentsSection);
-
 		this._grid = new PaginatedPickerGrid<SymbolRecord>(SYMBOL_COLUMNS, SYMBOL_PAGE_SIZE, _('No symbols found'));
 		this.add_child(this._grid);
 
-		const footer = new St.BoxLayout({ style_class: 'picker-footer', x_expand: true });
-		this._previewChar = new St.Label({ style_class: 'picker-preview-char', text: '' });
-		this._previewName = new St.Label({
-			style_class: 'picker-preview-name',
-			text: _('Select a symbol to paste'),
-			y_align: Clutter.ActorAlign.CENTER,
-			x_expand: true,
-		});
-		footer.add_child(this._previewChar);
-		footer.add_child(this._previewName);
-		this.add_child(footer);
+		this._recentsSection = new PickerRecentsSection(SYMBOL_COLUMNS, _('Recently used'), _('All symbols'));
+		this._grid.setHeaderWidget(this._recentsSection);
+
+		const footer = createPickerFooter(_('Select a symbol to paste'));
+		this._setPreview = footer.setPreview;
+		this.add_child(footer.widget);
 
 		this._recentsStore
 			.load()
@@ -119,12 +99,8 @@ export class SymbolPickerView extends St.BoxLayout implements PickerTabView {
 	}
 
 	private updateRecentsRow(): void {
-		const show = this._query.trim().length === 0 && this._category === 'all' && this._recentsStore.items.length > 0;
-		this._recentsSection.visible = show;
-		if (!show) return;
-
-		this._recentsRow.destroy_all_children();
-		for (const char of this._recentsStore.items) {
+		const show = this._query.trim().length === 0 && this._category === 'all';
+		this._recentsSection.update(show, this._recentsStore.items, (char) => {
 			const btn = new St.Button({
 				style_class: 'picker-cell picker-symbol-cell',
 				label: char,
@@ -132,10 +108,11 @@ export class SymbolPickerView extends St.BoxLayout implements PickerTabView {
 			});
 			btn.connect('clicked', () => this.selectSymbol(char));
 			btn.connect('notify::hover', () => {
-				if (btn.hover) this.setPreview(char, _('Recent symbol'));
+				if (btn.hover) this._setPreview(char, _('Recent symbol'));
 			});
-			this._recentsRow.add_child(btn);
-		}
+			btn.connect('key-focus-in', () => this._setPreview(char, _('Recent symbol')));
+			return btn;
+		});
 	}
 
 	private refresh(): void {
@@ -155,22 +132,18 @@ export class SymbolPickerView extends St.BoxLayout implements PickerTabView {
 				});
 				btn.connect('clicked', () => this.selectSymbol(item.ch));
 				btn.connect('notify::hover', () => {
-					if (btn.hover) this.setPreview(item.ch, item.n);
+					if (btn.hover) this._setPreview(item.ch, item.n);
 				});
-				btn.connect('key-focus-in', () => this.setPreview(item.ch, item.n));
+				btn.connect('key-focus-in', () => this._setPreview(item.ch, item.n));
 				return btn;
 			},
 			(item) => this.selectSymbol(item.ch),
 		);
 	}
 
-	private setPreview(char: string, name: string): void {
-		this._previewChar.text = char;
-		this._previewName.text = name;
-	}
-
 	private selectSymbol(char: string): void {
 		this._recentsStore.record(char).catch(() => {});
+		this.updateRecentsRow();
 		this.emit('item-picked', char);
 	}
 

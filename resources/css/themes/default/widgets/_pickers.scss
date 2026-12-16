@@ -8,27 +8,36 @@
 
 	.picker-recents {
 		spacing: 4px;
-		padding: 2px 0;
+		padding: 2px 6px 4px 2px;
+
+		> .picker-recents-grid {
+			padding-bottom: 4px;
+		}
 	}
 
 	.picker-recents-label {
 		font-size: 8.5pt;
 		font-weight: 600;
-		color: transparentize($fg_color, 0.4);
+		color: transparentize($fg_color, 0.35);
+		padding: 2px 2px 2px 2px;
+	}
+
+	.picker-cats-scroll {
 		padding-bottom: 2px;
 	}
 
 	.picker-cats {
 		spacing: 4px;
-		padding: 2px 0 4px 0;
+		padding: 2px 0 6px 0;
 	}
 
 	.picker-cat-btn {
 		border-radius: 99px;
-		padding: 4px 9px;
+		padding: 4px 10px;
 		background-color: transparent;
-		color: transparentize($fg_color, 0.35);
+		color: transparentize($fg_color, 0.22);
 		font-size: 8.5pt;
+		font-weight: 500;
 
 		StIcon {
 			icon-size: 14px;
@@ -47,25 +56,56 @@
 	}
 
 	.picker-tones {
-		spacing: 4px;
+		spacing: 6px;
 		padding: 2px 0;
 	}
 
 	.picker-tone-btn {
 		border-radius: 99px;
-		padding: 3px 6px;
+		padding: 4px;
 		min-width: 26px;
 		min-height: 26px;
 		background-color: transparent;
-		font-size: 12pt;
+		border: 1px solid transparent;
 
 		&:hover {
 			background-color: transparentize($fg_color, 0.9);
 		}
 
 		&.active {
-			background-color: st-transparentize(-st-accent-color, 0.72);
-			border: 1px solid -st-accent-color;
+			background-color: st-transparentize(-st-accent-color, 0.78);
+			border-color: -st-accent-color;
+		}
+
+		> .picker-tone-dot {
+			width: 16px;
+			height: 16px;
+			border-radius: 99px;
+			border: 1px solid transparentize($fg_color, 0.78);
+
+			&.tone-0 {
+				background-color: #ffd24c;
+			}
+
+			&.tone-1 {
+				background-color: #f7d7c4;
+			}
+
+			&.tone-2 {
+				background-color: #d8b094;
+			}
+
+			&.tone-3 {
+				background-color: #bb9167;
+			}
+
+			&.tone-4 {
+				background-color: #8e562e;
+			}
+
+			&.tone-5 {
+				background-color: #613d30;
+			}
 		}
 	}
 
@@ -74,14 +114,14 @@
 	}
 
 	.picker-grid {
-		padding: 2px;
+		padding: 2px 6px 2px 2px;
 	}
 
 	.picker-cell {
 		border-radius: 6px;
 		padding: 4px;
-		min-width: 38px;
-		min-height: 38px;
+		min-width: 36px;
+		min-height: 36px;
 		background-color: transparent;
 		font-size: 17pt;
 

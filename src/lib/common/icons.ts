@@ -24,6 +24,7 @@ export const Icon = {
 	Settings: 'settings-symbolic',
 	Smile: 'smile-symbolic',
 	Kaomoji: 'kaomoji-symbolic',
+	Symbols: 'symbols-symbolic',
 	Close: 'close-symbolic',
 	Asterisk: 'asterisk-symbolic',
 	Bulb: 'bulb-symbolic',

@@ -7,7 +7,7 @@ import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.j
 import { registerClass } from '../../common/gjs.js';
 import type { PickerTabView } from '../clipboardDialog.js';
 import { getIndexedKaomojis } from './pickerData.js';
-import { CategoryOption, PaginatedPickerGrid, createCategoryStrip } from './pickerGrid.js';
+import { CategoryOption, PaginatedPickerGrid, createCategoryStrip, createPickerFooter } from './pickerGrid.js';
 import { IndexedRecord, KaomojiRecord, filterIndexedRecords } from './pickerSearch.js';
 
 const KAOMOJI_COLUMNS = 2;
@@ -21,8 +21,7 @@ const KAOMOJI_PAGE_SIZE = 40;
 export class KaomojiPickerView extends St.BoxLayout implements PickerTabView {
 	private readonly _records: IndexedRecord<KaomojiRecord>[];
 	private readonly _grid: PaginatedPickerGrid<KaomojiRecord>;
-	private readonly _previewChar: St.Label;
-	private readonly _previewName: St.Label;
+	private readonly _setPreview: (char: string, name: string) => void;
 	private readonly _setActiveCategory: (id: string) => void;
 
 	private _category: string = 'all';
@@ -56,17 +55,9 @@ export class KaomojiPickerView extends St.BoxLayout implements PickerTabView {
 		this._grid = new PaginatedPickerGrid<KaomojiRecord>(KAOMOJI_COLUMNS, KAOMOJI_PAGE_SIZE, _('No kaomojis found'));
 		this.add_child(this._grid);
 
-		const footer = new St.BoxLayout({ style_class: 'picker-footer', x_expand: true });
-		this._previewChar = new St.Label({ style_class: 'picker-preview-char', text: '' });
-		this._previewName = new St.Label({
-			style_class: 'picker-preview-name',
-			text: _('Select a kaomoji to paste'),
-			y_align: Clutter.ActorAlign.CENTER,
-			x_expand: true,
-		});
-		footer.add_child(this._previewChar);
-		footer.add_child(this._previewName);
-		this.add_child(footer);
+		const footer = createPickerFooter(_('Select a kaomoji to paste'));
+		this._setPreview = footer.setPreview;
+		this.add_child(footer.widget);
 
 		this.refresh();
 	}
@@ -102,17 +93,12 @@ export class KaomojiPickerView extends St.BoxLayout implements PickerTabView {
 				});
 				btn.connect('clicked', () => this.emit('item-picked', item.t));
 				btn.connect('notify::hover', () => {
-					if (btn.hover) this.setPreview(item.t, `${item.n} · ${item.c}`);
+					if (btn.hover) this._setPreview(item.t, `${item.n} · ${item.c}`);
 				});
-				btn.connect('key-focus-in', () => this.setPreview(item.t, `${item.n} · ${item.c}`));
+				btn.connect('key-focus-in', () => this._setPreview(item.t, `${item.n} · ${item.c}`));
 				return btn;
 			},
 			(item) => this.emit('item-picked', item.t),
 		);
-	}
-
-	private setPreview(text: string, name: string): void {
-		this._previewChar.text = text;
-		this._previewName.text = name;
 	}
 }

@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import { registerClass } from '../../common/gjs.js';
@@ -25,7 +26,12 @@ export function createCategoryStrip(
 		if (cat.icon) {
 			btn.set_child(cat.icon);
 		} else {
-			btn.set_label(cat.label);
+			const label = new St.Label({
+				text: cat.label,
+				y_align: Clutter.ActorAlign.CENTER,
+			});
+			label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+			btn.set_child(label);
 		}
 		btn.connect('clicked', () => onSelect(cat.id));
 		buttons.set(cat.id, btn);
@@ -33,9 +39,10 @@ export function createCategoryStrip(
 	}
 
 	const scroll = new St.ScrollView({
+		style_class: 'picker-cats-scroll',
 		hscrollbar_policy: St.PolicyType.AUTOMATIC,
 		vscrollbar_policy: St.PolicyType.NEVER,
-		overlay_scrollbars: true,
+		overlay_scrollbars: false,
 		x_expand: true,
 	});
 	scroll.set_child(box);
@@ -50,9 +57,79 @@ export function createCategoryStrip(
 	return { widget: scroll, setActive };
 }
 
+export function createPickerFooter(placeholder: string): {
+	widget: St.BoxLayout;
+	setPreview: (char: string, name: string) => void;
+} {
+	const widget = new St.BoxLayout({ style_class: 'picker-footer', x_expand: true });
+	const previewChar = new St.Label({ style_class: 'picker-preview-char', text: '' });
+	const previewName = new St.Label({
+		style_class: 'picker-preview-name',
+		text: placeholder,
+		y_align: Clutter.ActorAlign.CENTER,
+		x_expand: true,
+	});
+	widget.add_child(previewChar);
+	widget.add_child(previewName);
+
+	return {
+		widget,
+		setPreview: (char: string, name: string) => {
+			previewChar.text = char;
+			previewName.text = name;
+		},
+	};
+}
+
+@registerClass()
+export class PickerRecentsSection extends St.BoxLayout {
+	private readonly _gridLayout: Clutter.GridLayout;
+	private readonly _gridWidget: St.Widget;
+
+	constructor(
+		private readonly _columns: number,
+		recentsTitle: string,
+		allTitle: string,
+	) {
+		super({
+			style_class: 'picker-recents',
+			orientation: Clutter.Orientation.VERTICAL,
+			x_expand: true,
+			visible: false,
+		});
+
+		this.add_child(new St.Label({ style_class: 'picker-recents-label', text: recentsTitle }));
+
+		this._gridLayout = new Clutter.GridLayout({
+			column_spacing: 4,
+			row_spacing: 4,
+			column_homogeneous: true,
+		});
+		this._gridWidget = new St.Widget({
+			style_class: 'picker-recents-grid',
+			layout_manager: this._gridLayout,
+			x_expand: true,
+		});
+		this.add_child(this._gridWidget);
+		this.add_child(new St.Label({ style_class: 'picker-group-title', text: allTitle }));
+	}
+
+	public update(show: boolean, items: readonly string[], createButton: (char: string) => St.Button): void {
+		this.visible = show && items.length > 0;
+		if (!this.visible) return;
+
+		this._gridWidget.destroy_all_children();
+		items.forEach((char, idx) => {
+			const btn = createButton(char);
+			this._gridLayout.attach(btn, idx % this._columns, Math.floor(idx / this._columns), 1, 1);
+		});
+	}
+}
+
 @registerClass()
 export class PaginatedPickerGrid<T> extends St.ScrollView {
 	private readonly _scrollBox: St.BoxLayout;
+	private _headerWidget: Clutter.Actor | null = null;
 	private readonly _container: St.Widget;
 	private readonly _grid: Clutter.GridLayout;
 	private _items: T[] = [];
@@ -71,7 +148,7 @@ export class PaginatedPickerGrid<T> extends St.ScrollView {
 			style_class: 'picker-scroll',
 			hscrollbar_policy: St.PolicyType.NEVER,
 			vscrollbar_policy: St.PolicyType.AUTOMATIC,
-			overlay_scrollbars: true,
+			overlay_scrollbars: false,
 			x_expand: true,
 			y_expand: true,
 		});
@@ -107,6 +184,17 @@ export class PaginatedPickerGrid<T> extends St.ScrollView {
 
 	public get buttons(): readonly St.Button[] {
 		return this._buttons;
+	}
+
+	public setHeaderWidget(widget: Clutter.Actor | null): void {
+		if (this._headerWidget === widget) return;
+		if (this._headerWidget && this._headerWidget.get_parent() === this._scrollBox) {
+			this._scrollBox.remove_child(this._headerWidget);
+		}
+		this._headerWidget = widget;
+		if (widget) {
+			this._scrollBox.insert_child_at_index(widget, 0);
+		}
 	}
 
 	public setItems(
@@ -235,11 +323,14 @@ export class PaginatedPickerGrid<T> extends St.ScrollView {
 
 	private scrollToButton(btn: St.Button): void {
 		const box = btn.get_allocation_box();
+		const yOffset = btn.get_parent() === this._container ? this._container.get_allocation_box().y1 : 0;
+		const top = box.y1 + yOffset;
+		const bottom = box.y2 + yOffset;
 		const adj = this.vadjustment;
-		if (box.y1 < adj.value) {
-			adj.value = box.y1;
-		} else if (box.y2 > adj.value + adj.page_size) {
-			adj.value = box.y2 - adj.page_size;
+		if (top < adj.value) {
+			adj.value = top;
+		} else if (bottom > adj.value + adj.page_size) {
+			adj.value = bottom - adj.page_size;
 		}
 	}
 

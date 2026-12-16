@@ -9,12 +9,18 @@ import { registerClass } from '../../common/gjs.js';
 import { Icon, loadIcon } from '../../common/icons.js';
 import type { PickerTabView } from '../clipboardDialog.js';
 import { RecentPickerStore, getIndexedEmojis } from './pickerData.js';
-import { CategoryOption, PaginatedPickerGrid, createCategoryStrip } from './pickerGrid.js';
+import {
+	CategoryOption,
+	PaginatedPickerGrid,
+	PickerRecentsSection,
+	createCategoryStrip,
+	createPickerFooter,
+} from './pickerGrid.js';
 import { EmojiRecord, IndexedRecord, filterIndexedRecords, resolveEmoji } from './pickerSearch.js';
 
 const EMOJI_COLUMNS = 7;
 const EMOJI_PAGE_SIZE = 70;
-const SKIN_TONE_SWATCHES = ['🟡', '🏻', '🏼', '🏽', '🏾', '🏿'];
+const SKIN_TONE_LABELS = ['Default', 'Light', 'Medium-Light', 'Medium', 'Medium-Dark', 'Dark'] as const;
 
 @registerClass({
 	Signals: {
@@ -24,11 +30,9 @@ const SKIN_TONE_SWATCHES = ['🟡', '🏻', '🏼', '🏽', '🏾', '🏿'];
 export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 	private readonly _records: IndexedRecord<EmojiRecord>[];
 	private readonly _recentsStore: RecentPickerStore;
-	private readonly _recentsSection: St.BoxLayout;
-	private readonly _recentsRow: St.BoxLayout;
+	private readonly _recentsSection: PickerRecentsSection;
 	private readonly _grid: PaginatedPickerGrid<EmojiRecord>;
-	private readonly _previewChar: St.Label;
-	private readonly _previewName: St.Label;
+	private readonly _setPreview: (char: string, name: string) => void;
 	private readonly _toneButtons: St.Button[] = [];
 	private readonly _setActiveCategory: (id: string) => void;
 
@@ -47,7 +51,7 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 
 		this._records = getIndexedEmojis();
 		this._skinTone = this.ext.settings.get_int('emoji-skin-tone');
-		this._recentsStore = new RecentPickerStore(ext, 'recent-emojis.json', 16);
+		this._recentsStore = new RecentPickerStore(ext, 'recent-emojis.json', 14);
 
 		// Category bar
 		const categories: CategoryOption[] = [
@@ -73,12 +77,17 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 
 		// Skin tone bar
 		const tonesBox = new St.BoxLayout({ style_class: 'picker-tones', x_expand: true });
-		SKIN_TONE_SWATCHES.forEach((swatch, index) => {
+		SKIN_TONE_LABELS.forEach((label, index) => {
+			const dot = new St.Widget({
+				style_class: `picker-tone-dot tone-${index}`,
+				x_align: Clutter.ActorAlign.CENTER,
+				y_align: Clutter.ActorAlign.CENTER,
+			});
 			const btn = new St.Button({
 				style_class: 'picker-tone-btn',
-				label: swatch,
+				child: dot,
 				can_focus: true,
-				accessible_name: _('Skin tone %d').format(index),
+				accessible_name: _('Skin tone: %s').format(_(label)),
 			});
 			btn.connect('clicked', () => {
 				this.ext.settings.set_int('emoji-skin-tone', index);
@@ -89,41 +98,17 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 		this.add_child(tonesBox);
 		this.updateToneButtons();
 
-		// Recents row
-		this._recentsSection = new St.BoxLayout({
-			style_class: 'picker-recents',
-			orientation: Clutter.Orientation.VERTICAL,
-			x_expand: true,
-			visible: false,
-		});
-		this._recentsSection.add_child(new St.Label({ style_class: 'picker-recents-label', text: _('Recently used') }));
-		this._recentsRow = new St.BoxLayout({ style_class: 'picker-recents-row' });
-		const recentsScroll = new St.ScrollView({
-			hscrollbar_policy: St.PolicyType.AUTOMATIC,
-			vscrollbar_policy: St.PolicyType.NEVER,
-			overlay_scrollbars: true,
-			x_expand: true,
-		});
-		recentsScroll.set_child(this._recentsRow);
-		this._recentsSection.add_child(recentsScroll);
-		this.add_child(this._recentsSection);
-
-		// Grid
+		// Grid (recents live inside the scrollable container above the main grid)
 		this._grid = new PaginatedPickerGrid<EmojiRecord>(EMOJI_COLUMNS, EMOJI_PAGE_SIZE, _('No emojis found'));
 		this.add_child(this._grid);
 
+		this._recentsSection = new PickerRecentsSection(EMOJI_COLUMNS, _('Recently used'), _('All emojis'));
+		this._grid.setHeaderWidget(this._recentsSection);
+
 		// Footer preview
-		const footer = new St.BoxLayout({ style_class: 'picker-footer', x_expand: true });
-		this._previewChar = new St.Label({ style_class: 'picker-preview-char', text: '' });
-		this._previewName = new St.Label({
-			style_class: 'picker-preview-name',
-			text: _('Select an emoji to paste'),
-			y_align: Clutter.ActorAlign.CENTER,
-			x_expand: true,
-		});
-		footer.add_child(this._previewChar);
-		footer.add_child(this._previewName);
-		this.add_child(footer);
+		const footer = createPickerFooter(_('Select an emoji to paste'));
+		this._setPreview = footer.setPreview;
+		this.add_child(footer.widget);
 
 		this.ext.settings.connectObject('changed::emoji-skin-tone', this.onSkinToneChanged.bind(this), this);
 
@@ -168,12 +153,8 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 	}
 
 	private updateRecentsRow(): void {
-		const show = this._query.trim().length === 0 && this._category === 'all' && this._recentsStore.items.length > 0;
-		this._recentsSection.visible = show;
-		if (!show) return;
-
-		this._recentsRow.destroy_all_children();
-		for (const char of this._recentsStore.items) {
+		const show = this._query.trim().length === 0 && this._category === 'all';
+		this._recentsSection.update(show, this._recentsStore.items, (char) => {
 			const btn = new St.Button({
 				style_class: 'picker-cell',
 				label: char,
@@ -181,10 +162,11 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 			});
 			btn.connect('clicked', () => this.selectEmoji(char));
 			btn.connect('notify::hover', () => {
-				if (btn.hover) this.setPreview(char, _('Recent emoji'));
+				if (btn.hover) this._setPreview(char, _('Recent emoji'));
 			});
-			this._recentsRow.add_child(btn);
-		}
+			btn.connect('key-focus-in', () => this._setPreview(char, _('Recent emoji')));
+			return btn;
+		});
 	}
 
 	private refresh(): void {
@@ -205,22 +187,18 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 				});
 				btn.connect('clicked', () => this.selectEmoji(resolveEmoji(item, this._skinTone)));
 				btn.connect('notify::hover', () => {
-					if (btn.hover) this.setPreview(resolveEmoji(item, this._skinTone), item.n);
+					if (btn.hover) this._setPreview(resolveEmoji(item, this._skinTone), item.n);
 				});
-				btn.connect('key-focus-in', () => this.setPreview(resolveEmoji(item, this._skinTone), item.n));
+				btn.connect('key-focus-in', () => this._setPreview(resolveEmoji(item, this._skinTone), item.n));
 				return btn;
 			},
 			(item) => this.selectEmoji(resolveEmoji(item, this._skinTone)),
 		);
 	}
 
-	private setPreview(char: string, name: string): void {
-		this._previewChar.text = char;
-		this._previewName.text = name;
-	}
-
 	private selectEmoji(char: string): void {
 		this._recentsStore.record(char).catch(() => {});
+		this.updateRecentsRow();
 		this.emit('item-picked', char);
 	}
 
