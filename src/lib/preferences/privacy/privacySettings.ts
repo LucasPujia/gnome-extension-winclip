@@ -71,7 +71,7 @@ function cleanPreviewCacheDir(cacheDir: Gio.File): number {
 export class PrivacySettings extends Adw.PreferencesGroup {
 	constructor(prefs: Preferences) {
 		super({
-			title: _('Privacy & Security'),
+			title: GLib.markup_escape_text(_('Privacy & Security'), -1),
 		});
 
 		const incognito = new Adw.SwitchRow({
@@ -98,7 +98,7 @@ export class PrivacySettings extends Adw.PreferencesGroup {
 export class StorageManagementGroup extends Adw.PreferencesGroup {
 	constructor(prefs: Preferences, window: Adw.PreferencesWindow) {
 		super({
-			title: _('Storage & Cleanup'),
+			title: GLib.markup_escape_text(_('Storage & Cleanup'), -1),
 		});
 
 		const clearUnpinnedRow = new Adw.ActionRow({

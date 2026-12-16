@@ -2,6 +2,7 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 import { ConsoleLike, Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import type { HLJSApi } from 'highlight.js';
 import type { LanguageFn } from 'highlight.js';
@@ -298,6 +299,29 @@ export default class CopyousExtension extends Extension {
 
 		this.hljsCallbacks ??= [];
 		this.hljsCallbacks.push(fn);
+	}
+
+	public openOrFocusPreferences(): void {
+		const targetTitle = this.metadata.name;
+		const existing = global.display.list_all_windows().find((win) => {
+			if (win.get_title() !== targetTitle) return false;
+			const wmClass = (win.get_wm_class() ?? '').toLowerCase();
+			const appId = (win.get_gtk_application_id() ?? '').toLowerCase();
+			return (
+				appId.includes('extensions') ||
+				appId.includes('extensionmanager') ||
+				wmClass.includes('extensions') ||
+				wmClass.includes('extensionmanager') ||
+				wmClass === 'gjs'
+			);
+		});
+
+		if (existing) {
+			Main.activateWindow(existing);
+			return;
+		}
+
+		this.openPreferences();
 	}
 
 	private async initEntryTracker() {

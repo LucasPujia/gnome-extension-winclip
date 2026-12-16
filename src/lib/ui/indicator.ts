@@ -103,7 +103,7 @@ export class ClipboardIndicator extends PanelMenu.Button {
 		this.menu.addMenuItem(this._incognitoSwitch);
 		this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 		this.menu.addAction(_('Clear History'), () => this.confirmClearHistory());
-		this.menu.addAction(_('Settings'), () => ext.openPreferences());
+		this.menu.addAction(_('Settings'), () => ext.openOrFocusPreferences());
 
 		// Add to panel
 		Main.panel.addToStatusArea(ext.uuid, this, 1, 'right');
@@ -248,7 +248,7 @@ export class ClipboardIndicator extends PanelMenu.Button {
 		}
 
 		if (event.get_button() === Clutter.BUTTON_MIDDLE) {
-			this.ext.openPreferences();
+			this.ext.openOrFocusPreferences();
 			return Clutter.EVENT_STOP;
 		}
 

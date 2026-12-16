@@ -605,7 +605,7 @@ export class ClipboardDialog extends Clutter.Actor {
 		});
 	}
 
-	public close() {
+	public close(animate: boolean = true) {
 		if (!this.opened) return;
 
 		this._dragHandle.stopDrag();
@@ -629,7 +629,7 @@ export class ClipboardDialog extends Clutter.Actor {
 			global.compositor.enable_unredirect();
 		};
 
-		if (!this.ext.settings.get_boolean('enable-animations')) {
+		if (!animate || !this.ext.settings.get_boolean('enable-animations')) {
 			finishClose();
 			return;
 		}
@@ -919,8 +919,8 @@ export class ClipboardDialog extends Clutter.Actor {
 	}
 
 	private openSettings() {
-		this.ext.openPreferences();
-		this.close();
+		this.close(false);
+		this.ext.openOrFocusPreferences();
 	}
 
 	private confirmClearHistory() {

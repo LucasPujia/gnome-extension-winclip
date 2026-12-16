@@ -29,7 +29,7 @@ export async function checkGda(prefs: ExtensionPreferences): Promise<boolean> {
 
 		return true;
 	} catch (err) {
-		prefs.getLogger().error((err as Error).message);
+		prefs.getLogger().debug((err as Error).message);
 		return false;
 	}
 }
