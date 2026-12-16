@@ -86,6 +86,7 @@ for (const expectedTitle of [
 	'Font Size',
 	'Popup Position Mode',
 	'Popup Width',
+	'Visible Tabs',
 	'Card Density',
 	'Thumbnail Height',
 	'Open Emoji Picker',

@@ -6,18 +6,11 @@ import St from 'gi://St';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import type CopyousExtension from '../../../extension.js';
+import { DialogTab, DialogTabs, normalizeVisibleTabs } from '../../common/constants.js';
 import { registerClass } from '../../common/gjs.js';
 import { Icon, loadIcon } from '../../common/icons.js';
 
-export const DialogTab = {
-	Clipboard: 'clipboard',
-	Pinned: 'pinned',
-	Emoji: 'emoji',
-	Kaomoji: 'kaomoji',
-	Symbols: 'symbols',
-} as const;
-
-export type DialogTab = (typeof DialogTab)[keyof typeof DialogTab];
+export { DialogTab };
 
 @registerClass()
 export class IncognitoButton extends St.Button {
@@ -79,9 +72,10 @@ export class IncognitoButton extends St.Button {
 })
 export class DialogTabBar extends St.BoxLayout {
 	private _activeTab: DialogTab = DialogTab.Clipboard;
+	private _visibleTabs: Set<DialogTab> = new Set(DialogTabs);
 	private readonly _buttons = new Map<DialogTab, St.Button>();
 
-	constructor(ext: CopyousExtension) {
+	constructor(private ext: CopyousExtension) {
 		super({
 			style_class: 'tab-bar',
 			x_expand: true,
@@ -130,7 +124,32 @@ export class DialogTabBar extends St.BoxLayout {
 		settingsBtn.connect('clicked', () => this.emit('open-settings'));
 		utilsBox.add_child(settingsBtn);
 
+		this.ext.settings.connectObject('changed::visible-tabs', this.updateVisibleTabs.bind(this), this);
+		this.updateVisibleTabs();
 		this.updateActiveStyles();
+	}
+
+	override destroy() {
+		this.ext.settings.disconnectObject(this);
+		super.destroy();
+	}
+
+	public isTabVisible(tab: DialogTab): boolean {
+		return this._visibleTabs.has(tab);
+	}
+
+	public getFirstVisibleTab(): DialogTab {
+		return DialogTabs.find((tab) => this._visibleTabs.has(tab)) ?? DialogTab.Clipboard;
+	}
+
+	private updateVisibleTabs() {
+		this._visibleTabs = normalizeVisibleTabs(this.ext.settings.get_strv('visible-tabs'));
+		for (const [tab, btn] of this._buttons) {
+			btn.visible = this._visibleTabs.has(tab);
+		}
+		if (!this._visibleTabs.has(this._activeTab)) {
+			this.activeTab = this.getFirstVisibleTab();
+		}
 	}
 
 	get activeTab(): DialogTab {

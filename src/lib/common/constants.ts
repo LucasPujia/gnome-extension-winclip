@@ -66,6 +66,29 @@ export const ActiveState = {
 
 export type ActiveState = (typeof ActiveState)[keyof typeof ActiveState];
 
+export const DialogTab = {
+	Clipboard: 'clipboard',
+	Pinned: 'pinned',
+	Emoji: 'emoji',
+	Kaomoji: 'kaomoji',
+	Symbols: 'symbols',
+} as const;
+
+export type DialogTab = (typeof DialogTab)[keyof typeof DialogTab];
+
+export const DialogTabs = [
+	DialogTab.Clipboard,
+	DialogTab.Pinned,
+	DialogTab.Emoji,
+	DialogTab.Kaomoji,
+	DialogTab.Symbols,
+] as const;
+
+export function normalizeVisibleTabs(configured: readonly string[]): Set<DialogTab> {
+	const valid = configured.filter((tab): tab is DialogTab => DialogTabs.includes(tab as DialogTab));
+	return new Set(valid.length > 0 ? valid : [DialogTab.Clipboard]);
+}
+
 export const DefaultColors = {
 	'custom-bg-color': ['rgb(54,54,58)', 'rgb(250,250,251)'],
 	'custom-fg-color': ['rgb(255,255,255)', 'rgb(34,34,38)'],

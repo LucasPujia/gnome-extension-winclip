@@ -5,6 +5,7 @@ import Gtk from 'gi://Gtk';
 import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import Preferences from '../../../prefs.js';
+import { DialogTab, DialogTabs, normalizeVisibleTabs } from '../../common/constants.js';
 import { registerClass } from '../../common/gjs.js';
 import { CopyousSettings, PopupPositionMode, bind_enum } from '../../common/settings.js';
 import { makeResettable } from '../utils.js';
@@ -158,8 +159,55 @@ export class DialogCustomization extends Adw.PreferencesGroup {
 		});
 		this.add(confirmClearHistory);
 
-		// Bind properties
+		const visibleTabs = new Adw.ExpanderRow({
+			title: _('Visible Tabs'),
+			subtitle: _('Choose which navigation tabs appear in the popup bar'),
+		});
+		this.add(visibleTabs);
+
 		const settings: CopyousSettings = prefs.getSettings();
+		const tabLabels: Record<DialogTab, string> = {
+			[DialogTab.Clipboard]: _('Clipboard'),
+			[DialogTab.Pinned]: _('Pinned'),
+			[DialogTab.Emoji]: _('Emojis'),
+			[DialogTab.Kaomoji]: _('Kaomojis'),
+			[DialogTab.Symbols]: _('Symbols'),
+		};
+		const tabRows = new Map<DialogTab, Adw.SwitchRow>();
+		let syncingTabs = false;
+
+		const syncTabRows = () => {
+			syncingTabs = true;
+			const activeSet = normalizeVisibleTabs(settings.get_strv('visible-tabs'));
+			for (const [id, row] of tabRows) {
+				const isOn = activeSet.has(id);
+				row.active = isOn;
+				row.sensitive = !(isOn && activeSet.size <= 1);
+			}
+			syncingTabs = false;
+		};
+
+		const onTabToggled = () => {
+			if (syncingTabs) return;
+			const next = DialogTabs.filter((id) => tabRows.get(id)?.active);
+			if (next.length === 0) {
+				syncTabRows();
+				return;
+			}
+			settings.set_strv('visible-tabs', next);
+		};
+
+		for (const id of DialogTabs) {
+			const row = new Adw.SwitchRow({ title: tabLabels[id] });
+			visibleTabs.add_row(row);
+			tabRows.set(id, row);
+			row.connect('notify::active', onTabToggled);
+		}
+		syncTabRows();
+		settings.connect('changed::visible-tabs', syncTabRows);
+		makeResettable(visibleTabs, settings, 'visible-tabs');
+
+		// Bind properties
 		bind_enum(settings, 'popup-position-mode', this._positionMode, 'selected');
 		settings.bind('show-at-pointer', this._showAtPointer, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('show-at-cursor', this._showAtCursor, 'active', Gio.SettingsBindFlags.DEFAULT);
