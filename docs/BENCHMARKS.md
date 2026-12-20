@@ -34,7 +34,7 @@ Verified inside dual-virtual-monitor (`1280x900` + `1920x1080`) Wayland session:
 
 ### Linting & Packaging
 - `make lint` (`eslint` + `prettier --check`): exit `0`
-- `make build RELEASE=1`: builds clean stripped `dist/winclip@clipboard-history.dev.zip` (`188` files, debug blocks removed, sourcemaps excluded from release ZIP).
+- `make build RELEASE=1`: builds clean stripped `dist/winclip@lucaspujia.github.io.zip` (`188` files, debug blocks removed, sourcemaps excluded from release ZIP).
 
 ## 3. Implemented vs Pending / Known Limitations
 

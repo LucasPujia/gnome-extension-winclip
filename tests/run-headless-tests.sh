@@ -27,7 +27,7 @@ export XDG_CURRENT_DESKTOP=GNOME
 export LIBGL_ALWAYS_SOFTWARE=1
 export SHELL_DEBUG=backtrace-warnings
 
-uuid='winclip@clipboard-history.dev'
+uuid='winclip@lucaspujia.github.io'
 runner='winclip-test@local'
 zip_path="dist/${uuid}.zip"
 test -f "$zip_path" || { echo "Missing $zip_path; run make build first" >&2; exit 1; }

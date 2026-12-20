@@ -1,6 +1,6 @@
 # Constants
 NAME := winclip
-UUID := winclip@clipboard-history.dev
+UUID := winclip@lucaspujia.github.io
 TOOLBOX_NAME ?= winclip-devel
 
 # Directories

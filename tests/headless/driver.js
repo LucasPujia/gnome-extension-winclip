@@ -7,14 +7,14 @@ import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import { DialogTab } from '../winclip@clipboard-history.dev/lib/ui/components/dialogTabBar.js';
+import { DialogTab } from '../winclip@lucaspujia.github.io/lib/ui/components/dialogTabBar.js';
 import {
 	KeybindConflictResolver,
 	acceleratorId,
 	formatAccelerator,
-} from '../winclip@clipboard-history.dev/lib/misc/keybindConflict.js';
+} from '../winclip@lucaspujia.github.io/lib/misc/keybindConflict.js';
 
-const UUID = 'winclip@clipboard-history.dev';
+const UUID = 'winclip@lucaspujia.github.io';
 const DBUS_NAME = 'org.gnome.Shell.Extensions.WinClip';
 const DBUS_PATH = '/org/gnome/Shell/Extensions/WinClip';
 

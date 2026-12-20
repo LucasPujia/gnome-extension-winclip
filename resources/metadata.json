@@ -1,9 +1,9 @@
 {
 	"name": "WinClip",
 	"description": "Windows 11-style Clipboard History, Emoji, Kaomoji and Symbols Manager for GNOME Shell",
-	"uuid": "winclip@clipboard-history.dev",
+	"uuid": "winclip@lucaspujia.github.io",
 	"shell-version": ["48", "49", "50", "51"],
 	"settings-schema": "org.gnome.shell.extensions.winclip",
-	"gettext-domain": "winclip@clipboard-history.dev",
-	"url": "https://github.com/boerdereinar/copyous"
+	"gettext-domain": "winclip@lucaspujia.github.io",
+	"url": "https://github.com/LucasPujia/gnome-extension-winclip"
 }

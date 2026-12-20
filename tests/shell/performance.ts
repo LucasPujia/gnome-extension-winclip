@@ -17,7 +17,7 @@ export const METRICS = {
 	},
 };
 
-const UUID = 'winclip@clipboard-history.dev';
+const UUID = 'winclip@lucaspujia.github.io';
 
 async function waitForExtensionState(): Promise<CopyousExtension> {
 	for (let i = 0; i < 50; i++) {

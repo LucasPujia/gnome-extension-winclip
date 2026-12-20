@@ -74,7 +74,7 @@ run_bench_case() {
 
 run_bench_case empty "" ""
 run_bench_case copyous "/home/lucaspujia/.gemini/antigravity/brain/4f5789ba-e4cd-4393-9324-b8cb3c7a79fc/scratch/baseline-copyous.zip" "copyous@boerdereinar.dev"
-run_bench_case winclip "dist/winclip@clipboard-history.dev.zip" "winclip@clipboard-history.dev"
+run_bench_case winclip "dist/winclip@lucaspujia.github.io.zip" "winclip@lucaspujia.github.io"
 if command -v win11-clipboard-history >/dev/null 2>&1; then
     run_bench_case win11 "" ""
 fi

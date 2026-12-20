@@ -2,7 +2,7 @@
 
 set -u -o pipefail
 
-UUID="winclip@clipboard-history.dev"
+UUID="winclip@lucaspujia.github.io"
 
 DIST_DIR="dist"
 DIST_ZIP="$DIST_DIR/$UUID.zip"

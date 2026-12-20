@@ -1,6 +1,6 @@
 # WinClip — Windows 11-Style Clipboard & Emoji Manager for GNOME Shell
 
-WinClip (`winclip@clipboard-history.dev`) is a native GNOME Shell 48–51 extension (verified on **GNOME Shell 50.1 / Wayland**) forked from [Copyous](https://github.com/boerdereinar/copyous). It pairs Copyous's event-driven clipboard core, rich content types, tags, and custom actions with a compact vertical Windows 11 Fluent popup, reversible `Super+V` / `Super+.` shortcut conflict resolution, terminal-aware guarded auto-paste, and lazy-loaded ES/EN emoji, kaomoji, and symbol pickers.
+WinClip (`winclip@lucaspujia.github.io`) is a native GNOME Shell 48–51 extension (verified on **GNOME Shell 50.1 / Wayland**) forked from [Copyous](https://github.com/boerdereinar/copyous). It pairs Copyous's event-driven clipboard core, rich content types, tags, and custom actions with a compact vertical Windows 11 Fluent popup, reversible `Super+V` / `Super+.` shortcut conflict resolution, terminal-aware guarded auto-paste, and lazy-loaded ES/EN emoji, kaomoji, and symbol pickers.
 
 ## Features
 
@@ -35,37 +35,37 @@ sudo apt install gir1.2-gda-5.0 gir1.2-gsound-1.0
 ## Installation
 
 ### From Release ZIP (recommended)
-Build or obtain `dist/winclip@clipboard-history.dev.zip` and install without overwriting Copyous:
+Build or obtain `dist/winclip@lucaspujia.github.io.zip` and install without overwriting Copyous:
 
 ```bash
-gnome-extensions install -f dist/winclip@clipboard-history.dev.zip
+gnome-extensions install -f dist/winclip@lucaspujia.github.io.zip
 ```
 
 Log out and back in on Wayland so GNOME Shell discovers the newly installed extension, then enable it:
 
 ```bash
-gnome-extensions enable winclip@clipboard-history.dev
+gnome-extensions enable winclip@lucaspujia.github.io
 ```
 
 ### From Source
 
 ```bash
-git clone --recurse-submodules <repo-url>
-cd clipboard-history
+git clone --recurse-submodules https://github.com/LucasPujia/gnome-extension-winclip.git
+cd gnome-extension-winclip
 pnpm install
 make build RELEASE=1
-gnome-extensions install -f dist/winclip@clipboard-history.dev.zip
+gnome-extensions install -f dist/winclip@lucaspujia.github.io.zip
 ```
 
 ### Updating & Uninstalling
 
-- **Update**: Rebuild and reinstall with `gnome-extensions install -f dist/winclip@clipboard-history.dev.zip`, then restart your GNOME session.
+- **Update**: Rebuild and reinstall with `gnome-extensions install -f dist/winclip@lucaspujia.github.io.zip`, then restart your GNOME session.
 - **Uninstall**:
   ```bash
-  gnome-extensions disable winclip@clipboard-history.dev
-  gnome-extensions uninstall winclip@clipboard-history.dev
+  gnome-extensions disable winclip@lucaspujia.github.io
+  gnome-extensions uninstall winclip@lucaspujia.github.io
   ```
-  User history/cache under `~/.local/share/winclip@clipboard-history.dev`, `~/.cache/winclip@clipboard-history.dev`, and `~/.config/winclip@clipboard-history.dev` can be removed manually if you want a full purge.
+  User history/cache under `~/.local/share/winclip@lucaspujia.github.io`, `~/.cache/winclip@lucaspujia.github.io`, and `~/.config/winclip@lucaspujia.github.io` can be removed manually if you want a full purge.
 
 ## Default Shortcuts & D-Bus
 
