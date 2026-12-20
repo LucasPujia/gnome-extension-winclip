@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Copyous\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 13:53+0000\n"
+"POT-Creation-Date: 2026-12-20 02:38+0000\n"
 "PO-Revision-Date: 2025-12-19 18:30+0800\n"
 "Last-Translator: everyx <lunt.luo@gmail.com>\n"
 "Language-Team: Chinese (China)\n"
@@ -19,70 +19,37 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Gtranslator 49.0\n"
 
-#: src/lib/common/actions.ts:182
-msgid "Open"
-msgstr "打开"
-
-#: src/lib/common/actions.ts:187
-msgid "Open with Default"
-msgstr "用默认程序打开"
-
-#: src/lib/common/actions.ts:197
-msgid "Open with Files"
-msgstr "用文件管理器打开"
-
-#: src/lib/common/actions.ts:207
-msgid "Open with Browser"
-msgstr "用浏览器打开"
-
-#: src/lib/common/actions.ts:219
-msgid "Paste as Path"
-msgstr "粘贴为路径"
-
-#: src/lib/common/actions.ts:227
-msgid "Convert"
-msgstr "转换"
-
-#: src/lib/common/actions.ts:229
-#: src/lib/preferences/actions/actionDialog.ts:533
-msgid "Rgb"
-msgstr "Rgb"
-
-#: src/lib/common/actions.ts:230
-#: src/lib/preferences/actions/actionDialog.ts:534
-msgid "Hex"
-msgstr "Hex"
-
-#: src/lib/common/actions.ts:231
-#: src/lib/preferences/actions/actionDialog.ts:535
-msgid "Hsl"
-msgstr "Hsl"
-
-#: src/lib/common/actions.ts:238
-#: src/lib/preferences/actions/actionDialog.ts:542
-msgid "Oklch"
-msgstr "Oklch"
-
-#: src/lib/common/actions.ts:244
-#: src/lib/preferences/actions/actionDialog.ts:257
-msgid "QR Code"
-msgstr "二维码"
-
-#: src/lib/database/entryTracker.ts:133 src/lib/database/entryTracker.ts:148
-msgid "Failed to load Gda"
-msgstr "加载 Gda 失败"
-
-#: src/lib/database/entryTracker.ts:134 src/lib/database/entryTracker.ts:148
-#: src/lib/database/entryTracker.ts:164
+#: src/lib/database/entryTracker.ts:162
 msgid "Clipboard history will be disabled"
 msgstr "剪贴板历史将被禁用"
 
-#: src/lib/database/entryTracker.ts:135
-msgid "Disable Warning"
-msgstr "禁用警告"
-
-#: src/lib/database/entryTracker.ts:164
+#: src/lib/database/entryTracker.ts:162
 msgid "Failed to load JSON"
+msgstr ""
+
+#: src/lib/misc/keybindConflict.ts:101
+msgid "Space"
+msgstr ""
+
+#: src/lib/misc/keybindConflict.ts:274
+msgid "GNOME Notifications"
+msgstr ""
+
+#: src/lib/misc/keybindConflict.ts:275
+#, javascript-format
+msgid "GNOME: %s"
+msgstr ""
+
+#: src/lib/misc/keybindConflict.ts:286
+msgid "IBus Emoji Picker"
+msgstr ""
+
+#: src/lib/misc/keybindConflict.ts:287
+msgid "IBus Unicode Input"
+msgstr ""
+
+#: src/lib/misc/keybindConflict.ts:309
+msgid "Custom shortcut"
 msgstr ""
 
 #: src/lib/misc/notifications.ts:63 src/lib/misc/notifications.ts:114
@@ -120,466 +87,272 @@ msgstr "已复制字符"
 msgid "Copied Color"
 msgstr "已复制颜色"
 
-#: src/lib/preferences/actions/actionDefaults.ts:72
-#: src/lib/preferences/general/feedbackSettings.ts:157
-#: src/lib/preferences/general/feedbackSettings.ts:259
-#: src/lib/preferences/general/feedbackSettings.ts:308
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:39
-#: src/lib/ui/components/editDialog.ts:220
-#: src/lib/ui/components/editDialog.ts:247
-msgid "None"
-msgstr "无"
-
-#: src/lib/preferences/actions/actionDefaults.ts:113
-#: src/lib/preferences/actions/actionDefaults.ts:128
-#: src/lib/preferences/actions/actionsPage.ts:69
-msgid "Default Actions"
-msgstr "默认动作"
-
-#: src/lib/preferences/actions/actionDefaults.ts:132
-#: src/lib/preferences/actions/actionDialog.ts:175
-#: src/lib/preferences/actions/actionDialog.ts:364
-#: src/lib/preferences/customization/items/fileItemCustomization.ts:69
-#: src/lib/ui/items/textItem.ts:24
-msgid "Text"
-msgstr "文本"
-
-#: src/lib/preferences/actions/actionDefaults.ts:136
-#: src/lib/preferences/actions/actionDialog.ts:176
-#: src/lib/preferences/actions/actionDialog.ts:367
-#: src/lib/ui/items/codeItem.ts:23
-msgid "Code"
-msgstr "代码"
-
-#: src/lib/preferences/actions/actionDefaults.ts:140
-#: src/lib/preferences/actions/actionDialog.ts:177
-#: src/lib/preferences/actions/actionDialog.ts:370
-#: src/lib/preferences/customization/items/fileItemCustomization.ts:79
-#: src/lib/ui/items/imageItem.ts:38
-msgid "Image"
-msgstr "图片"
-
-#: src/lib/preferences/actions/actionDefaults.ts:144
-#: src/lib/preferences/actions/actionDialog.ts:178
-#: src/lib/preferences/actions/actionDialog.ts:373
-#: src/lib/ui/items/fileItem.ts:52
-msgid "File"
-msgstr "文件"
-
-#: src/lib/preferences/actions/actionDefaults.ts:148
-#: src/lib/preferences/actions/actionDialog.ts:179
-#: src/lib/preferences/actions/actionDialog.ts:376
-#: src/lib/ui/items/filesItem.ts:140
-msgid "Files"
-msgstr "多文件"
-
-#: src/lib/preferences/actions/actionDefaults.ts:152
-#: src/lib/preferences/actions/actionDialog.ts:180
-#: src/lib/preferences/actions/actionDialog.ts:379
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:45
-#: src/lib/ui/items/linkItem.ts:308
-msgid "Link"
-msgstr "链接"
-
-#: src/lib/preferences/actions/actionDefaults.ts:158
-#: src/lib/preferences/actions/actionDialog.ts:181
-#: src/lib/preferences/actions/actionDialog.ts:382
-msgid "Character"
-msgstr "字符"
-
-#: src/lib/preferences/actions/actionDefaults.ts:165
-#: src/lib/preferences/actions/actionDialog.ts:182
-#: src/lib/preferences/actions/actionDialog.ts:257
-#: src/lib/preferences/actions/actionDialog.ts:385
-#: src/lib/ui/items/colorItem.ts:71
-msgid "Color"
-msgstr "颜色"
-
-#: src/lib/preferences/actions/actionDialog.ts:38
-msgid "All"
-msgstr "所有"
-
-#: src/lib/preferences/actions/actionDialog.ts:131
-msgid "Types"
-msgstr "类型"
-
-#: src/lib/preferences/actions/actionDialog.ts:132
-msgid "Select which types are allowed"
-msgstr "选择哪些类型被允许"
-
-#: src/lib/preferences/actions/actionDialog.ts:234
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:34
-#: src/lib/preferences/actions/actionsGroup.ts:33
-#: src/lib/preferences/actions/actionsPage.ts:21
-#: src/lib/preferences/actions/actionsPage.ts:34
-#: src/lib/preferences/customization/items/exclusions.ts:90
-#: src/lib/preferences/dependencies/dependencies.ts:224
-#: src/lib/preferences/general/appExclusionSettings.ts:171
-#: src/lib/preferences/shortcuts/shortcutRow.ts:131
-#: src/lib/ui/components/editDialog.ts:309 src/lib/ui/indicator.ts:47
-msgid "Cancel"
-msgstr "取消"
-
-#: src/lib/preferences/actions/actionDialog.ts:256
-msgid "Kind"
-msgstr "类型"
-
-#: src/lib/preferences/actions/actionDialog.ts:257
-#: src/lib/preferences/actions/actionDialog.ts:401
-msgid "Command"
-msgstr "命令"
-
-#: src/lib/preferences/actions/actionDialog.ts:347
+#: src/lib/misc/shortcuts.ts:262
+#, javascript-format
 msgid ""
-"The regular expression does not use any flags for matching. Leaving this "
-"empty will match everything."
-msgstr "该正则表达式不使用任何标志进行匹配。留空将匹配所有内容。"
-
-#: src/lib/preferences/actions/actionDialog.ts:361
-msgid "Type"
-msgstr "类型"
-
-#: src/lib/preferences/actions/actionDialog.ts:362
-msgid "Example"
-msgstr "示例"
-
-#: src/lib/preferences/actions/actionDialog.ts:393
-msgid "Regular Expression"
-msgstr "正则表达式"
-
-#: src/lib/preferences/actions/actionDialog.ts:406
-msgid ""
-"Clipboard content will be provided via stdin. Capture groups of the regular "
-"expression will be passed as positional parameters $1, $2, $3, ..."
+"The following system shortcuts conflict with WinClip:\n"
+"\n"
+"%s\n"
+"\n"
+"WinClip can temporarily override them and restore your original system "
+"shortcuts automatically when disabled."
 msgstr ""
-"剪贴板内容将通过 stdin 提供。正则表达式的捕获组将作为位置参数 $1, $2, "
-"$3, ... 进行传递。"
 
-#: src/lib/preferences/actions/actionDialog.ts:441
-#: src/lib/preferences/actions/actionDialog.ts:523
-#: src/lib/preferences/actions/actionDialog.ts:611
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:47
-msgid "Name"
-msgstr "名称"
+#: src/lib/misc/shortcuts.ts:271
+msgid "WinClip Shortcut Conflict"
+msgstr ""
 
-#: src/lib/preferences/actions/actionDialog.ts:459
-#: src/lib/preferences/actions/actionDialog.ts:550
-msgid "Output"
-msgstr "输出"
+#: src/lib/misc/shortcuts.ts:273
+msgid "Use WinClip Shortcuts"
+msgstr ""
 
-#: src/lib/preferences/actions/actionDialog.ts:460
-#: src/lib/preferences/actions/actionDialog.ts:551
-msgid "Select how to handle the output"
-msgstr "选择如何处理输出"
+#: src/lib/misc/shortcuts.ts:274
+msgid "Keep System Shortcuts"
+msgstr ""
 
-#: src/lib/preferences/actions/actionDialog.ts:461
-#: src/lib/preferences/actions/actionDialog.ts:552
-#: src/lib/ui/components/qrCodeDialog.ts:154
-msgid "Copy"
-msgstr "复制"
+#: src/lib/misc/shortcuts.ts:327
+msgid "WinClip"
+msgstr ""
 
-#: src/lib/preferences/actions/actionDialog.ts:461
-msgid "Ignore"
-msgstr "忽略"
-
-#: src/lib/preferences/actions/actionDialog.ts:461
-#: src/lib/preferences/actions/actionDialog.ts:552
-msgid "Paste"
-msgstr "粘贴"
-
-#: src/lib/preferences/actions/actionDialog.ts:466
-#: src/lib/preferences/actions/actionDialog.ts:557
-#: src/lib/preferences/actions/actionDialog.ts:621
-msgid "Shortcut"
-msgstr "快捷键"
-
-#: src/lib/preferences/actions/actionDialog.ts:530
-msgid "Color Space"
-msgstr "颜色空间"
-
-#: src/lib/preferences/actions/actionDialog.ts:531
-msgid "Select which color space to convert to"
-msgstr "选择转换为何种颜色空间"
-
-#: src/lib/preferences/actions/actionDialog.ts:536
-msgid "Hwb"
-msgstr "Hwb"
-
-#: src/lib/preferences/actions/actionDialog.ts:537
-msgid "Linear Rgb"
-msgstr "线性 Rgb"
-
-#: src/lib/preferences/actions/actionDialog.ts:538
-msgid "Xyz"
-msgstr "Xyz"
-
-#: src/lib/preferences/actions/actionDialog.ts:539
-msgid "Lab"
-msgstr "Lab"
-
-#: src/lib/preferences/actions/actionDialog.ts:540
-msgid "Lch"
-msgstr "Lch"
-
-#: src/lib/preferences/actions/actionDialog.ts:541
-msgid "Oklab"
-msgstr "Oklab"
-
-#: src/lib/preferences/actions/actionDialog.ts:655
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:73
-#: src/lib/preferences/actions/actionsGroup.ts:550
-#: src/lib/preferences/customization/items/exclusions.ts:92
-#: src/lib/preferences/general/appExclusionSettings.ts:173
-msgid "Add"
-msgstr "添加"
-
-#: src/lib/preferences/actions/actionDialog.ts:655
-#: src/lib/preferences/actions/actionsGroup.ts:100
-#: src/lib/preferences/actions/actionsGroup.ts:568
-msgid "Add Action"
-msgstr "增加动作"
-
-#: src/lib/preferences/actions/actionDialog.ts:662
-msgid "Edit Action"
-msgstr "编辑动作"
-
-#: src/lib/preferences/actions/actionDialog.ts:662
-#: src/lib/ui/components/editDialog.ts:316
-msgid "Save"
-msgstr "保存"
-
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:73
-#: src/lib/preferences/actions/actionsGroup.ts:569
-msgid "Add Submenu"
-msgstr "添加子菜单"
-
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:80
-#: src/lib/preferences/actions/actionsGroup.ts:125
-#: src/lib/preferences/actions/actionsGroup.ts:423
-#: src/lib/ui/components/clipboardItemMenu.ts:94
-msgid "Edit"
-msgstr "编辑"
-
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:80
-msgid "Edit Submenu"
-msgstr "编辑子菜单"
-
-#: src/lib/preferences/actions/actionsGroup.ts:34
-#: src/lib/preferences/actions/actionsGroup.ts:126
-#: src/lib/preferences/actions/actionsGroup.ts:424
-msgid "Delete"
-msgstr "删除"
-
-#: src/lib/preferences/actions/actionsGroup.ts:91
-#: src/lib/preferences/actions/actionsGroup.ts:529
-msgid "No Actions"
-msgstr "无动作"
-
-#: src/lib/preferences/actions/actionsGroup.ts:180
-msgid "Delete Submenu?"
-msgstr "删除子菜单吗？"
-
-#: src/lib/preferences/actions/actionsGroup.ts:181
-msgid "Deleting the submenu will delete all actions in the submenu"
-msgstr "删除子菜单将删除该子菜单下的所有动作"
-
-#: src/lib/preferences/actions/actionsGroup.ts:446
-msgid "Delete Action?"
-msgstr "删除动作？"
-
-#: src/lib/preferences/actions/actionsGroup.ts:518
-#: src/lib/preferences/actions/actionsPage.ts:57
-msgid "Actions"
-msgstr "动作"
-
-#: src/lib/preferences/actions/actionsPage.ts:22
-msgid "Reset"
-msgstr "重置"
-
-#: src/lib/preferences/actions/actionsPage.ts:35
-msgid "Restore"
-msgstr "恢复"
-
-#: src/lib/preferences/actions/actionsPage.ts:70
-msgid "Set default actions that trigger when holding control"
-msgstr "设置按住 Control 键时触发的默认操作"
-
-#: src/lib/preferences/actions/actionsPage.ts:87
-msgid "Restore Built-In Actions"
-msgstr "恢复内置动作"
-
-#: src/lib/preferences/actions/actionsPage.ts:96
-msgid "Reset Actions"
-msgstr "重置动作"
-
-#: src/lib/preferences/actions/actionsPage.ts:116
-msgid "Restore Built-In Actions?"
-msgstr "恢复内置动作吗？"
-
-#: src/lib/preferences/actions/actionsPage.ts:118
+#: src/lib/misc/shortcuts.ts:329
 msgid ""
-"Restoring the built-in actions will restore built-in actions that were "
-"removed. Custom actions will remain unchanged"
-msgstr "恢复内置操作将还原已删除的内置操作。自定义操作将保持不变。"
+"System shortcuts were kept. WinClip switched conflicting shortcuts to "
+"Shift+Super fallback."
+msgstr ""
 
-#: src/lib/preferences/actions/actionsPage.ts:135
-msgid "Reset Actions?"
-msgstr "重置动作"
+#: src/lib/misc/shortcuts.ts:330
+msgid ""
+"System shortcuts were kept. You can customize WinClip shortcuts in "
+"Preferences."
+msgstr ""
 
-#: src/lib/preferences/actions/actionsPage.ts:136
-msgid "Resetting the actions will delete all custom actions"
-msgstr "重置动作将删除所有自定义动作"
-
-#: src/lib/preferences/customization/dialogCustomization.ts:25
+#: src/lib/preferences/customization/dialogCustomization.ts:28
 #: src/lib/preferences/shortcuts/dialogShortcuts.ts:17
 msgid "Dialog"
 msgstr "对话框"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:29
+#: src/lib/preferences/customization/dialogCustomization.ts:32
 msgid "Position"
 msgstr "位置"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:30
+#: src/lib/preferences/customization/dialogCustomization.ts:33
 msgid "Change the position of the clipboard dialog"
 msgstr "更改剪贴板对话框位置"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:35
+#: src/lib/preferences/customization/dialogCustomization.ts:38
+msgid "Popup Position Mode"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:39
+msgid "Choose where the floating popup opens by default"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:40
+#: src/lib/preferences/customization/dialogCustomization.ts:68
+#: src/lib/preferences/customization/dialogCustomization.ts:77
+msgid "Center"
+msgstr "中间"
+
+#: src/lib/preferences/customization/dialogCustomization.ts:40
+msgid "Fixed Position"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:40
+msgid "Pointer"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:40
+msgid "Text Cursor"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:46
 msgid "Show at Pointer"
 msgstr "在指针位置显示"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:36
+#: src/lib/preferences/customization/dialogCustomization.ts:47
 msgid "Show the clipboard dialog at the pointer position"
 msgstr "在指针位置显示剪贴板对话框"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:42
+#: src/lib/preferences/customization/dialogCustomization.ts:53
 msgid "Show at Text Cursor"
 msgstr "在文本光标处显示"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:44
+#: src/lib/preferences/customization/dialogCustomization.ts:55
 msgid ""
 "Show the clipboard dialog at the text cursor position whenever possible, "
 "otherwise at the pointer position"
 msgstr "尽可能在文本光标位置显示剪贴板对话框，否则在鼠标指针位置显示。"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:50
+#: src/lib/preferences/customization/dialogCustomization.ts:61
 msgid "Orientation"
 msgstr "方向"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:51
+#: src/lib/preferences/customization/dialogCustomization.ts:62
 msgid "Select the orientation of the clipboard dialog"
 msgstr "选择剪贴板对话框的方向"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:52
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:92
+#: src/lib/preferences/customization/dialogCustomization.ts:63
 msgid "Horizontal"
 msgstr "水平"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:52
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:92
+#: src/lib/preferences/customization/dialogCustomization.ts:63
 msgid "Vertical"
 msgstr "垂直"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:57
-#: src/lib/preferences/customization/dialogCustomization.ts:101
+#: src/lib/preferences/customization/dialogCustomization.ts:68
+#: src/lib/preferences/customization/dialogCustomization.ts:125
 msgid "Bottom"
 msgstr "底部"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:57
-#: src/lib/preferences/customization/dialogCustomization.ts:66
-msgid "Center"
-msgstr "中间"
-
-#: src/lib/preferences/customization/dialogCustomization.ts:57
-#: src/lib/preferences/customization/dialogCustomization.ts:66
-#: src/lib/preferences/customization/dialogCustomization.ts:188
-#: src/lib/preferences/customization/dialogCustomization.ts:192
+#: src/lib/preferences/customization/dialogCustomization.ts:68
+#: src/lib/preferences/customization/dialogCustomization.ts:77
+#: src/lib/preferences/customization/dialogCustomization.ts:290
+#: src/lib/preferences/customization/dialogCustomization.ts:294
 msgid "Fill"
 msgstr "填充"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:57
-#: src/lib/preferences/customization/dialogCustomization.ts:87
+#: src/lib/preferences/customization/dialogCustomization.ts:68
+#: src/lib/preferences/customization/dialogCustomization.ts:111
 msgid "Top"
 msgstr "顶部"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:59
+#: src/lib/preferences/customization/dialogCustomization.ts:70
 msgid "Vertical Position"
 msgstr "垂直位置"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:60
+#: src/lib/preferences/customization/dialogCustomization.ts:71
 msgid "Select the vertical position of the clipboard dialog"
 msgstr "选择剪贴板对话框的垂直位置"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:66
-#: src/lib/preferences/customization/dialogCustomization.ts:108
+#: src/lib/preferences/customization/dialogCustomization.ts:77
+#: src/lib/preferences/customization/dialogCustomization.ts:132
 msgid "Left"
 msgstr "左侧"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:66
-#: src/lib/preferences/customization/dialogCustomization.ts:94
+#: src/lib/preferences/customization/dialogCustomization.ts:77
+#: src/lib/preferences/customization/dialogCustomization.ts:118
 msgid "Right"
 msgstr "右侧"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:68
+#: src/lib/preferences/customization/dialogCustomization.ts:79
 msgid "Horizontal Position"
 msgstr "水平位置"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:69
+#: src/lib/preferences/customization/dialogCustomization.ts:80
 msgid "Select the horizontal position of the clipboard dialog"
 msgstr "选择剪贴板对话框的水平位置"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:81
+#: src/lib/preferences/customization/dialogCustomization.ts:87
+msgid "Popup Width"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:88
+msgid "Width of the vertical popup in logical pixels"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:105
 msgid "Margins"
 msgstr "边距"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:82
+#: src/lib/preferences/customization/dialogCustomization.ts:106
 msgid "Change the distance of the dialog from the screen edges"
 msgstr "更改对话框与屏幕边缘的距离"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:88
+#: src/lib/preferences/customization/dialogCustomization.ts:112
 msgid "Distance from the top of the screen"
 msgstr "距屏幕顶部的距离"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:95
+#: src/lib/preferences/customization/dialogCustomization.ts:119
 msgid "Distance from the right of the screen"
 msgstr "距屏幕右侧的距离"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:102
+#: src/lib/preferences/customization/dialogCustomization.ts:126
 msgid "Distance from the bottom of the screen"
 msgstr "距屏幕底部的距离"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:109
+#: src/lib/preferences/customization/dialogCustomization.ts:133
 msgid "Distance from the left of the screen"
 msgstr "距屏幕左侧的距离"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:115
+#: src/lib/preferences/customization/dialogCustomization.ts:139
 msgid "Auto Hide Search"
 msgstr "自动隐藏搜索栏"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:116
+#: src/lib/preferences/customization/dialogCustomization.ts:140
 msgid "Automatically hide the search bar when not focused"
 msgstr "在未聚焦时自动隐藏搜索栏"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:121
+#: src/lib/preferences/customization/dialogCustomization.ts:145
 msgid "Show Scrollbar"
 msgstr "显示滚动条"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:122
+#: src/lib/preferences/customization/dialogCustomization.ts:146
 msgid "Show a scrollbar when items overflow"
 msgstr "内容溢出时显示滚动条"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:206
+#: src/lib/preferences/customization/dialogCustomization.ts:151
+msgid "Enable Animations"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:152
+msgid "Animate opening and closing the clipboard popup"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:157
+msgid "Confirm Before Clearing History"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:158
+msgid "Ask for confirmation before clearing all clipboard items"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:163
+msgid "Visible Tabs"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:164
+msgid "Choose which navigation tabs appear in the popup bar"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:170
+#: src/lib/ui/components/dialogTabBar.ts:92
+msgid "Clipboard"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:171
+#: src/lib/ui/components/dialogTabBar.ts:93
+msgid "Pinned"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:172
+#: src/lib/ui/components/dialogTabBar.ts:94
+msgid "Emojis"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:173
+#: src/lib/ui/components/dialogTabBar.ts:95
+msgid "Kaomojis"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:174
+#: src/lib/ui/components/dialogTabBar.ts:96
+#: src/lib/ui/pickers/emojiPickerView.ts:68
+msgid "Symbols"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:308
 msgid "Width"
 msgstr "宽度"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:207
+#: src/lib/preferences/customization/dialogCustomization.ts:309
 msgid "Change the width of the clipboard dialog"
 msgstr "更改剪贴板对话框的宽度"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:209
+#: src/lib/preferences/customization/dialogCustomization.ts:311
 msgid "Height"
 msgstr "高度"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:210
+#: src/lib/preferences/customization/dialogCustomization.ts:312
 msgid "Change the height of the clipboard dialog"
 msgstr "更改剪贴板对话框的高度"
 
@@ -626,41 +399,66 @@ msgid "Visible on Hover"
 msgstr "悬停时可见"
 
 #: src/lib/preferences/customization/itemCustomization.ts:16
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:17
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:31
 msgid "Item"
 msgstr "剪贴项"
 
 #: src/lib/preferences/customization/itemCustomization.ts:20
+msgid "Card Density"
+msgstr ""
+
+#: src/lib/preferences/customization/itemCustomization.ts:21
+msgid "Choose spacing and padding inside clipboard cards"
+msgstr ""
+
+#: src/lib/preferences/customization/itemCustomization.ts:22
+msgid "Comfortable"
+msgstr ""
+
+#: src/lib/preferences/customization/itemCustomization.ts:22
+#: src/lib/preferences/customization/profiles.ts:219
+msgid "Compact"
+msgstr "紧凑"
+
+#: src/lib/preferences/customization/itemCustomization.ts:27
+msgid "Thumbnail Height"
+msgstr ""
+
+#: src/lib/preferences/customization/itemCustomization.ts:28
+msgid "Maximum height of image thumbnails in pixels"
+msgstr ""
+
+#: src/lib/preferences/customization/itemCustomization.ts:40
 msgid "Item Width"
 msgstr "剪贴项宽度"
 
-#: src/lib/preferences/customization/itemCustomization.ts:21
+#: src/lib/preferences/customization/itemCustomization.ts:41
 msgid "Change the width of the clipboard items"
 msgstr "调整剪贴项的宽度"
 
-#: src/lib/preferences/customization/itemCustomization.ts:33
+#: src/lib/preferences/customization/itemCustomization.ts:53
 msgid "Item Height"
 msgstr "剪贴项高度"
 
-#: src/lib/preferences/customization/itemCustomization.ts:34
+#: src/lib/preferences/customization/itemCustomization.ts:54
 msgid "Change the height of the clipboard items"
 msgstr "调整剪贴项的高度"
 
-#: src/lib/preferences/customization/itemCustomization.ts:46
+#: src/lib/preferences/customization/itemCustomization.ts:66
 msgid "Dynamic Item Height"
 msgstr "动态剪贴项高度"
 
-#: src/lib/preferences/customization/itemCustomization.ts:48
+#: src/lib/preferences/customization/itemCustomization.ts:68
 msgid ""
 "Dynamically adjust the height of the clipboard items based on their content. "
 "Only works in vertical orientation"
 msgstr "根据内容动态调整剪贴项的高度，仅适用于纵向。"
 
-#: src/lib/preferences/customization/itemCustomization.ts:55
+#: src/lib/preferences/customization/itemCustomization.ts:75
 msgid "Tab Width"
 msgstr "制表符宽度"
 
-#: src/lib/preferences/customization/itemCustomization.ts:56
+#: src/lib/preferences/customization/itemCustomization.ts:76
 msgid "Change the width of a tab character in the clipboard items"
 msgstr "修改剪贴板项中制表符的宽度"
 
@@ -734,6 +532,7 @@ msgstr "显示字符数、单词数或行数"
 
 #: src/lib/preferences/customization/items/codeItemCustomization.ts:42
 #: src/lib/preferences/customization/items/textItemCustomization.ts:30
+#: src/lib/preferences/general/historySettings.ts:178
 msgid "Characters"
 msgstr "字符数"
 
@@ -771,6 +570,19 @@ msgstr "范围"
 msgid "Not in Range"
 msgstr "范围之外"
 
+#: src/lib/preferences/customization/items/exclusions.ts:90
+#: src/lib/preferences/dependencies/dependencies.ts:191
+#: src/lib/preferences/general/appExclusionSettings.ts:171
+#: src/lib/preferences/privacy/privacySettings.ts:145
+#: src/lib/preferences/shortcuts/shortcutRow.ts:131 src/lib/ui/indicator.ts:47
+msgid "Cancel"
+msgstr "取消"
+
+#: src/lib/preferences/customization/items/exclusions.ts:92
+#: src/lib/preferences/general/appExclusionSettings.ts:173
+msgid "Add"
+msgstr "添加"
+
 #: src/lib/preferences/customization/items/exclusions.ts:107
 msgid "Pattern"
 msgstr "模式"
@@ -804,9 +616,19 @@ msgstr "文件排除项"
 msgid "File Preview Type"
 msgstr "文件预览类型"
 
+#: src/lib/preferences/customization/items/fileItemCustomization.ts:69
+#: src/lib/ui/items/textItem.ts:24
+msgid "Text"
+msgstr "文本"
+
 #: src/lib/preferences/customization/items/fileItemCustomization.ts:70
 msgid "Enable file previews for all text files"
 msgstr "为所有文本文件启用文件预览"
+
+#: src/lib/preferences/customization/items/fileItemCustomization.ts:79
+#: src/lib/ui/items/imageItem.ts:38
+msgid "Image"
+msgstr "图片"
 
 #: src/lib/preferences/customization/items/fileItemCustomization.ts:80
 msgid "Enable file previews for all image files"
@@ -888,13 +710,13 @@ msgstr "图片预览的背景大小"
 
 #: src/lib/preferences/customization/items/fileItemCustomization.ts:174
 #: src/lib/preferences/customization/items/imageItemCustomization.ts:29
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:85
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:91
 msgid "Contain"
 msgstr "包含"
 
 #: src/lib/preferences/customization/items/fileItemCustomization.ts:174
 #: src/lib/preferences/customization/items/imageItemCustomization.ts:29
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:85
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:91
 msgid "Cover"
 msgstr "覆盖"
 
@@ -931,7 +753,7 @@ msgid "Background size of the image"
 msgstr "图片的背景缩放比例"
 
 #: src/lib/preferences/customization/items/linkItemCustomization.ts:30
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:99
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:98
 msgid "Link Exclusions"
 msgstr "链接排除项"
 
@@ -939,6 +761,11 @@ msgstr "链接排除项"
 msgid ""
 "Enter a regular expression to exclude links that should not have a preview."
 msgstr "输入正则表达式以排除那些不应生成预览的链接。"
+
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:45
+#: src/lib/ui/items/linkItem.ts:305
+msgid "Link"
+msgstr "链接"
 
 #: src/lib/preferences/customization/items/linkItemCustomization.ts:48
 msgid "Link Exclusion Patterns"
@@ -965,30 +792,30 @@ msgid "Show link preview in the link item"
 msgstr "在链接项目中显示链接预览"
 
 #: src/lib/preferences/customization/items/linkItemCustomization.ts:77
+msgid "Show Link Title"
+msgstr ""
+
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:78
+msgid "Show the page title in the link item"
+msgstr ""
+
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:83
 msgid "Show Link Preview Image"
 msgstr "显示链接预览图"
 
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:78
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:84
 msgid "Show link preview image in the link item"
 msgstr "在链接项目中显示链接预览图片"
 
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:83
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:89
 msgid "Link Preview Image Background Size"
 msgstr "链接预览图背景尺寸"
 
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:84
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:90
 msgid "Background size of the link preview image"
 msgstr "链接预览图的显示背景显示大小"
 
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:90
-msgid "Link Preview Orientation"
-msgstr "链接预览方向"
-
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:91
-msgid "Orientation of the link preview"
-msgstr "链接预览的方向"
-
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:100
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:99
 msgid "Configure link exclusions for link previews"
 msgstr "为链接预览配置排除规则"
 
@@ -1012,161 +839,161 @@ msgstr "在文本项目中显示额外信息"
 msgid "Items"
 msgstr "剪贴项"
 
-#: src/lib/preferences/customization/profiles.ts:208
+#: src/lib/preferences/customization/profiles.ts:204
 msgid "Profiles"
 msgstr "配置文件"
 
-#: src/lib/preferences/customization/profiles.ts:209
+#: src/lib/preferences/customization/profiles.ts:205
 msgid "Choose between pre-defined profiles"
 msgstr "在预定义的配置文件之间选择"
 
-#: src/lib/preferences/customization/profiles.ts:217
-#: src/lib/preferences/customization/themeCustomization.ts:75
+#: src/lib/preferences/customization/profiles.ts:213
+#: src/lib/preferences/customization/themeCustomization.ts:76
+#: src/lib/preferences/general/behaviorSettings.ts:201
 msgid "Default"
 msgstr "默认"
 
-#: src/lib/preferences/customization/profiles.ts:223
-msgid "Compact"
-msgstr "紧凑"
-
-#: src/lib/preferences/customization/profiles.ts:229
-#: src/lib/preferences/customization/themeCustomization.ts:75
+#: src/lib/preferences/customization/profiles.ts:225
+#: src/lib/preferences/customization/themeCustomization.ts:76
 msgid "Custom"
 msgstr "自定义"
 
-#: src/lib/preferences/customization/themeCustomization.ts:69
-#: src/lib/preferences/customization/themeCustomization.ts:73
+#: src/lib/preferences/customization/themeCustomization.ts:70
+#: src/lib/preferences/customization/themeCustomization.ts:74
 msgid "Theme"
 msgstr "主题"
 
-#: src/lib/preferences/customization/themeCustomization.ts:74
+#: src/lib/preferences/customization/themeCustomization.ts:75
 msgid "Set the preferred theme"
 msgstr "设置偏好主题"
 
-#: src/lib/preferences/customization/themeCustomization.ts:75
+#: src/lib/preferences/customization/themeCustomization.ts:76
 msgid "Automatic"
 msgstr ""
 
-#: src/lib/preferences/customization/themeCustomization.ts:75
+#: src/lib/preferences/customization/themeCustomization.ts:76
+msgid "Win11"
+msgstr ""
+
+#: src/lib/preferences/customization/themeCustomization.ts:76
 msgid "Yaru"
 msgstr ""
 
-#: src/lib/preferences/customization/themeCustomization.ts:91
+#: src/lib/preferences/customization/themeCustomization.ts:92
+msgid "Accent Color"
+msgstr ""
+
+#: src/lib/preferences/customization/themeCustomization.ts:93
+msgid "Custom accent color override (reset for system/theme default)"
+msgstr ""
+
 #: src/lib/preferences/customization/themeCustomization.ts:98
+msgid "Font Size"
+msgstr ""
+
+#: src/lib/preferences/customization/themeCustomization.ts:99
+msgid "Override popup font size in points (0 uses theme default)"
+msgstr ""
+
+#: src/lib/preferences/customization/themeCustomization.ts:105
+#: src/lib/preferences/customization/themeCustomization.ts:112
 msgid "Color Scheme"
 msgstr "配色方案"
 
-#: src/lib/preferences/customization/themeCustomization.ts:92
-#: src/lib/preferences/customization/themeCustomization.ts:99
+#: src/lib/preferences/customization/themeCustomization.ts:106
+#: src/lib/preferences/customization/themeCustomization.ts:113
 msgid "Set the color scheme of the theme"
 msgstr ""
 
-#: src/lib/preferences/customization/themeCustomization.ts:93
-#: src/lib/preferences/customization/themeCustomization.ts:100
+#: src/lib/preferences/customization/themeCustomization.ts:107
+#: src/lib/preferences/customization/themeCustomization.ts:114
 msgid "Dark"
 msgstr "暗色"
 
-#: src/lib/preferences/customization/themeCustomization.ts:93
+#: src/lib/preferences/customization/themeCustomization.ts:107
 msgid "High Contrast"
 msgstr ""
 
-#: src/lib/preferences/customization/themeCustomization.ts:93
-#: src/lib/preferences/customization/themeCustomization.ts:100
+#: src/lib/preferences/customization/themeCustomization.ts:107
+#: src/lib/preferences/customization/themeCustomization.ts:114
 msgid "Light"
 msgstr "亮色"
 
-#: src/lib/preferences/customization/themeCustomization.ts:93
+#: src/lib/preferences/customization/themeCustomization.ts:107
+#: src/lib/preferences/general/behaviorSettings.ts:111
 msgid "System"
 msgstr "跟随系统"
 
-#: src/lib/preferences/customization/themeCustomization.ts:106
+#: src/lib/preferences/customization/themeCustomization.ts:120
 msgid "Background Color"
 msgstr "背景色"
 
-#: src/lib/preferences/customization/themeCustomization.ts:107
+#: src/lib/preferences/customization/themeCustomization.ts:121
 msgid "Set the background color of the clipboard dialog"
 msgstr "设置剪贴板对话框的背景颜色"
 
-#: src/lib/preferences/customization/themeCustomization.ts:113
+#: src/lib/preferences/customization/themeCustomization.ts:127
 msgid "Text Color"
 msgstr "文本颜色"
 
-#: src/lib/preferences/customization/themeCustomization.ts:114
+#: src/lib/preferences/customization/themeCustomization.ts:128
 msgid "Set the text color of the clipboard dialog"
 msgstr "设置剪贴板对话框的文本颜色"
 
-#: src/lib/preferences/customization/themeCustomization.ts:120
+#: src/lib/preferences/customization/themeCustomization.ts:134
 msgid "Item Color"
 msgstr "项目颜色"
 
-#: src/lib/preferences/customization/themeCustomization.ts:121
+#: src/lib/preferences/customization/themeCustomization.ts:135
 msgid "Set the background color of clipboard items"
 msgstr "设置剪贴板项目的背景颜色"
 
-#: src/lib/preferences/customization/themeCustomization.ts:127
+#: src/lib/preferences/customization/themeCustomization.ts:141
 msgid "Search Color"
 msgstr "搜索框颜色"
 
-#: src/lib/preferences/customization/themeCustomization.ts:128
+#: src/lib/preferences/customization/themeCustomization.ts:142
 msgid "Set the background color of the search bar"
 msgstr "设置搜索栏的背景颜色"
 
-#: src/lib/preferences/dependencies/dependencies.ts:153
-#: src/lib/preferences/dependencies/dependencies.ts:440
-msgid "Libgda Not Installed"
-msgstr "Libgda 未安装"
-
-#: src/lib/preferences/dependencies/dependencies.ts:155
-msgid ""
-"Libgda is required to store clipboard history between sessions. Install "
-"either libgda 5.0 or 6.0 with SQLite support to use this feature. After "
-"installing libgda you will need to log out or restart your system."
-msgstr ""
-"跨会话存储剪贴板历史记录需要 libgda。请安装支持 SQLite 的 libgda 5.0 或 6.0 "
-"以使用此功能。安装 libgda 后，您需要注销或重启系统。"
-
-#: src/lib/preferences/dependencies/dependencies.ts:159
-msgid "Install Libgda"
-msgstr "安装 Libgda"
-
-#: src/lib/preferences/dependencies/dependencies.ts:172
-#: src/lib/preferences/dependencies/dependencies.ts:442
+#: src/lib/preferences/dependencies/dependencies.ts:139
+#: src/lib/preferences/dependencies/dependencies.ts:400
 msgid "Highlight.js Not Installed"
 msgstr "Highlight.js 未安装"
 
-#: src/lib/preferences/dependencies/dependencies.ts:173
+#: src/lib/preferences/dependencies/dependencies.ts:140
 msgid "Highlight.js is required to display syntax highlighted code."
 msgstr "需要 Highlight.js 来显示代码语法高亮。"
 
-#: src/lib/preferences/dependencies/dependencies.ts:177
+#: src/lib/preferences/dependencies/dependencies.ts:144
 msgid "Manual Installation"
 msgstr "手动安装"
 
-#: src/lib/preferences/dependencies/dependencies.ts:191
+#: src/lib/preferences/dependencies/dependencies.ts:158
 msgid ""
 "You can manually install highlight.js by downloading highlight.min.js from "
 "\"Url\" to \"Install Location\"."
 msgstr ""
 "您可以从“网址”下载 highlight.min.js 到“安装位置”来手动安装 highlight.js。"
 
-#: src/lib/preferences/dependencies/dependencies.ts:208
+#: src/lib/preferences/dependencies/dependencies.ts:175
 msgid "Url"
 msgstr "网址"
 
-#: src/lib/preferences/dependencies/dependencies.ts:217
+#: src/lib/preferences/dependencies/dependencies.ts:184
 msgid "Install Location"
 msgstr "安装位置"
 
-#: src/lib/preferences/dependencies/dependencies.ts:226
+#: src/lib/preferences/dependencies/dependencies.ts:193
 msgid "Install"
 msgstr "安装"
 
-#: src/lib/preferences/dependencies/dependencies.ts:355
-#: src/lib/preferences/dependencies/dependencies.ts:441
+#: src/lib/preferences/dependencies/dependencies.ts:318
+#: src/lib/preferences/dependencies/dependencies.ts:399
 msgid "GSound Not Installed"
 msgstr "GSound 未安装"
 
-#: src/lib/preferences/dependencies/dependencies.ts:357
+#: src/lib/preferences/dependencies/dependencies.ts:320
 msgid ""
 "GSound is required to play sound effects. Install GSound to use this "
 "feature. After installing GSound you will need to log out or restart your "
@@ -1175,19 +1002,19 @@ msgstr ""
 "播放音效需要安装 GSound。请安装 GSound 以使用此功能。安装完成后，您需要注销或"
 "重启系统。"
 
-#: src/lib/preferences/dependencies/dependencies.ts:360
+#: src/lib/preferences/dependencies/dependencies.ts:323
 msgid "Install GSound"
 msgstr "安装 GSound"
 
-#: src/lib/preferences/dependencies/dependencies.ts:373
+#: src/lib/preferences/dependencies/dependencies.ts:336
 msgid "Starting Highlight.js Download"
 msgstr "开始下载 Highlight.js"
 
-#: src/lib/preferences/dependencies/dependencies.ts:393
+#: src/lib/preferences/dependencies/dependencies.ts:356
 msgid "Error Installing Highlight.js"
 msgstr "安装 Highlight.js 时出错"
 
-#: src/lib/preferences/dependencies/dependencies.ts:393
+#: src/lib/preferences/dependencies/dependencies.ts:356
 msgid "Successfully Installed Highlight.js"
 msgstr "安装 Highlight.js 成功"
 
@@ -1221,7 +1048,7 @@ msgid "Languages"
 msgstr "语言"
 
 #: src/lib/preferences/dependencies/dependenciesSettings.ts:321
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:51
+#: src/lib/preferences/shortcuts/searchShortcuts.ts:24
 msgid "Search"
 msgstr "搜索"
 
@@ -1274,73 +1101,88 @@ msgstr "管理排除的应用"
 msgid "Manage apps that will be excluded from clipboard history"
 msgstr "管理将被排除，不记录剪贴板历史的应用"
 
-#: src/lib/preferences/general/behaviorSettings.ts:14
+#: src/lib/preferences/general/behaviorSettings.ts:26
+#: src/lib/preferences/general/behaviorSettings.ts:190
+msgid "Emoji Search Languages"
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:33
+msgid "Reset to System + English"
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:44
+msgid "Filter languages..."
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:51
+msgid "Search Languages"
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:53
+msgid ""
+"Select the languages used to search emojis. The first active language is "
+"used for emoji names."
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:141
 msgid "Behavior"
 msgstr "行为"
 
-#: src/lib/preferences/general/behaviorSettings.ts:18
+#: src/lib/preferences/general/behaviorSettings.ts:145
+msgid "Enable Clipboard Capture"
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:146
+msgid "Automatically record newly copied items to clipboard history"
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:151
 msgid "Paste on Copy"
 msgstr "复制时粘贴"
 
-#: src/lib/preferences/general/behaviorSettings.ts:19
+#: src/lib/preferences/general/behaviorSettings.ts:152
 msgid ""
 "Automatically paste clipboard items when selected from clipboard history"
 msgstr "从剪贴板历史记录中选择项目时自动粘贴"
 
-#: src/lib/preferences/general/behaviorSettings.ts:24
+#: src/lib/preferences/general/behaviorSettings.ts:157
 msgid "Remember Search Query"
 msgstr "记住搜索查询"
 
-#: src/lib/preferences/general/behaviorSettings.ts:25
+#: src/lib/preferences/general/behaviorSettings.ts:158
 msgid ""
 "Remember the search query when closing and reopening the clipboard dialog"
 msgstr "关闭并重新打开剪贴板对话框时记住搜索查询"
 
-#: src/lib/preferences/general/behaviorSettings.ts:30
+#: src/lib/preferences/general/behaviorSettings.ts:163
 msgid "Exclude Pinned Items from Main View"
 msgstr "从主视图中排除已固定项"
 
-#: src/lib/preferences/general/behaviorSettings.ts:31
+#: src/lib/preferences/general/behaviorSettings.ts:164
 msgid "Pinned items appear only when searching for pinned items"
 msgstr "已固定项仅在搜索已固定项时出现"
 
-#: src/lib/preferences/general/behaviorSettings.ts:36
-msgid "Exclude Tagged Items from Main View"
-msgstr "从主视图中排除已标记项"
-
-#: src/lib/preferences/general/behaviorSettings.ts:37
-msgid "Tagged items appear only when searching for tagged items"
-msgstr "已标记项仅在搜索已标记项时出现"
-
-#: src/lib/preferences/general/behaviorSettings.ts:42
+#: src/lib/preferences/general/behaviorSettings.ts:169
 msgid "Protect Pinned Items"
 msgstr "保护已固定项"
 
-#: src/lib/preferences/general/behaviorSettings.ts:43
+#: src/lib/preferences/general/behaviorSettings.ts:170
 msgid "Prevents pinned clipboard items from being deleted"
 msgstr "防止已固定的剪贴板项目被删除"
 
-#: src/lib/preferences/general/behaviorSettings.ts:48
-msgid "Protect Tagged Items"
-msgstr "保护已标记项"
-
-#: src/lib/preferences/general/behaviorSettings.ts:49
-msgid "Prevents tagged clipboard items from being deleted"
-msgstr "防止带标签的剪贴板项目被删除"
-
-#: src/lib/preferences/general/behaviorSettings.ts:54
+#: src/lib/preferences/general/behaviorSettings.ts:175
 msgid "Sync Primary Clipboard"
 msgstr "同步主剪贴板"
 
-#: src/lib/preferences/general/behaviorSettings.ts:55
+#: src/lib/preferences/general/behaviorSettings.ts:176
 msgid "Also copy clipboard items to the primary clipboard"
 msgstr "同时将剪贴板项目复制到主剪贴板"
 
-#: src/lib/preferences/general/behaviorSettings.ts:60
+#: src/lib/preferences/general/behaviorSettings.ts:181
 msgid "Update Date on Copy"
 msgstr "复制时更新日期"
 
-#: src/lib/preferences/general/behaviorSettings.ts:61
+#: src/lib/preferences/general/behaviorSettings.ts:182
 msgid ""
 "Update the copied date of clipboard items when selected from clipboard "
 "history"
@@ -1351,8 +1193,16 @@ msgstr "从剪贴板历史记录中选择项目时更新其复制日期"
 msgid "Sound"
 msgstr "提示音"
 
+#: src/lib/preferences/general/feedbackSettings.ts:157
+#: src/lib/preferences/general/feedbackSettings.ts:259
+#: src/lib/preferences/general/feedbackSettings.ts:308
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:43
+msgid "None"
+msgstr "无"
+
 #: src/lib/preferences/general/feedbackSettings.ts:162
 #: src/lib/preferences/general/feedbackSettings.ts:310
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:82
 msgid "Click"
 msgstr "点击"
 
@@ -1435,79 +1285,130 @@ msgstr "复制剪贴板项时发送通知"
 msgid "Sound to play when a clipboard item is copied"
 msgstr "复制剪贴板项时播放的声音"
 
-#: src/lib/preferences/general/historySettings.ts:64
+#: src/lib/preferences/general/historySettings.ts:60 src/prefs.ts:88
 msgid "History"
 msgstr "历史"
 
-#: src/lib/preferences/general/historySettings.ts:70
-msgid "Memory"
-msgstr ""
-
-#: src/lib/preferences/general/historySettings.ts:71
+#: src/lib/preferences/general/historySettings.ts:66
 msgid "(recommended)"
 msgstr ""
 
-#: src/lib/preferences/general/historySettings.ts:71
-msgid "SQLite"
-msgstr ""
-
-#: src/lib/preferences/general/historySettings.ts:72
+#: src/lib/preferences/general/historySettings.ts:66
 msgid "JSON"
 msgstr ""
 
-#: src/lib/preferences/general/historySettings.ts:99
+#: src/lib/preferences/general/historySettings.ts:67
+msgid "Memory"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:94
 msgid "Database"
 msgstr ""
 
-#: src/lib/preferences/general/historySettings.ts:100
+#: src/lib/preferences/general/historySettings.ts:95
 msgid "Select which database type to use for storing your clipboard"
 msgstr ""
 
-#: src/lib/preferences/general/historySettings.ts:125
+#: src/lib/preferences/general/historySettings.ts:119
 msgid "Database Location"
 msgstr "数据库位置"
 
-#: src/lib/preferences/general/historySettings.ts:133
+#: src/lib/preferences/general/historySettings.ts:127
 msgid "Clipboard History"
 msgstr "剪贴板历史"
 
-#: src/lib/preferences/general/historySettings.ts:135
+#: src/lib/preferences/general/historySettings.ts:129
 msgid ""
 "Choose what to do with your clipboard history when you restart, log out, or "
 "shut down your system"
 msgstr "选择系统重启、注销或关机时对剪贴板历史记录的操作"
 
-#: src/lib/preferences/general/historySettings.ts:137
-#: src/lib/ui/clipboardDialog.ts:131 src/lib/ui/clipboardDialog.ts:239
+#: src/lib/preferences/general/historySettings.ts:131
+#: src/lib/preferences/privacy/privacySettings.ts:109
+#: src/lib/ui/clipboardDialog.ts:99 src/lib/ui/clipboardDialog.ts:207
 #: src/lib/ui/indicator.ts:54
 msgid "Clear"
 msgstr "清除"
 
-#: src/lib/preferences/general/historySettings.ts:137
+#: src/lib/preferences/general/historySettings.ts:131
 msgid "Keep All"
 msgstr "保留全部"
 
-#: src/lib/preferences/general/historySettings.ts:137
-msgid "Keep Pinned/Tagged"
-msgstr "保留已固定/有标签项"
+#: src/lib/preferences/general/historySettings.ts:131
+msgid "Keep Pinned"
+msgstr ""
 
-#: src/lib/preferences/general/historySettings.ts:143
+#: src/lib/preferences/general/historySettings.ts:137
 msgid "History Length"
 msgstr "历史记录长度"
 
-#: src/lib/preferences/general/historySettings.ts:144
+#: src/lib/preferences/general/historySettings.ts:138
 msgid "Select how many items to keep in the clipboard history"
 msgstr "选择剪贴板历史记录的保留条数"
 
-#: src/lib/preferences/general/historySettings.ts:150
+#: src/lib/preferences/general/historySettings.ts:144
 msgid "History Time Limit"
 msgstr "历史记录时长限制"
 
-#: src/lib/preferences/general/historySettings.ts:152
+#: src/lib/preferences/general/historySettings.ts:146
 msgid ""
 "Select how many minutes to keep items in the clipboard history. Set to 0 to "
 "disable the time limit"
 msgstr "选择剪贴板项目的保留分钟数，设置为 0 则不限制时长。"
+
+#: src/lib/preferences/general/historySettings.ts:153
+msgid "Deduplicate Copied Items"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:154
+msgid ""
+"Update existing entries instead of adding duplicates when the same content "
+"is copied"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:159
+msgid "Maximum Image Size (MiB)"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:160
+msgid "Skip storing images larger than this size in clipboard history"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:166
+msgid "Enabled Content Types"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:167
+msgid "Choose which detected clipboard formats are saved to history"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:172
+msgid "Plain Text"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:173
+msgid "Code Snippets"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:174
+msgid "Images"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:175
+msgid "Single File"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:176
+msgid "Multiple Files"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:177
+msgid "Links / URLs"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:179
+msgid "Colors"
+msgstr ""
 
 #: src/lib/preferences/general/locationsGroup.ts:13
 msgid "Locations"
@@ -1545,163 +1446,235 @@ msgstr ""
 msgid "Copied to clipboard"
 msgstr ""
 
+#: src/lib/preferences/privacy/privacySettings.ts:74
+msgid "Privacy & Security"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:78
+#: src/lib/ui/components/dialogTabBar.ts:29 src/lib/ui/indicator.ts:102
+msgid "Incognito Mode"
+msgstr "隐私模式"
+
+#: src/lib/preferences/privacy/privacySettings.ts:79
+msgid "Temporarily pause recording new clipboard entries"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:84
+msgid "Sensitive Content Detection"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:86
+msgid ""
+"Wayland does not guarantee a universal secret-MIME flag across all apps. "
+"WinClip excludes known password managers by WM_CLASS, pauses capture while "
+"locked, and stores data with private (0700/0600) permissions."
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:101
+msgid "Storage & Cleanup"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:105
+msgid "Clear Unpinned History"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:106
+msgid "Remove regular clipboard items while keeping pinned entries"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:120
+msgid "Cleared unpinned clipboard items"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:121
+#: src/lib/preferences/privacy/privacySettings.ts:157
+msgid "Enable the WinClip extension to clear active history"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:127
+msgid "Clear All History"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:128
+msgid "Delete every clipboard entry including pinned items"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:131
+#: src/lib/preferences/privacy/privacySettings.ts:146
+msgid "Clear All"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:140
+msgid "Clear All Clipboard History?"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:141
+msgid "This permanently deletes all saved items, including pinned items."
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:156
+msgid "Cleared all clipboard history"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:167
+msgid "Clean Cached Previews"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:168
+msgid "Remove temporary cached thumbnails and preview files from disk"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:171
+msgid "Clean"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:184
+#, javascript-format
+msgid "Removed %d cached preview files"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:185
+msgid "No cached previews to clean"
+msgstr ""
+
 #: src/lib/preferences/shortcuts/dialogShortcuts.ts:20
 msgid "Open Clipboard Dialog"
 msgstr "打开剪贴板对话框"
 
 #: src/lib/preferences/shortcuts/dialogShortcuts.ts:23
+msgid "Open Emoji Picker"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:26
 msgid "Toggle Incognito Mode"
 msgstr "切换隐私模式"
 
-#: src/lib/preferences/shortcuts/dialogShortcuts.ts:27
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:30
 msgid "Open Clipboard Dialog Behavior"
 msgstr ""
 
-#: src/lib/preferences/shortcuts/dialogShortcuts.ts:28
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:31
 msgid "Open / Select Next Item"
 msgstr ""
 
-#: src/lib/preferences/shortcuts/dialogShortcuts.ts:28
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:31
 msgid "Toggle Dialog"
 msgstr ""
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:20
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:39
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:36
+msgid "Approved Shortcut Conflict Overrides"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:37
+msgid ""
+"Reset previously approved temporary overrides of conflicting system shortcuts"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:40
+msgid "Reset"
+msgstr "重置"
+
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:34
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:43
 msgid "Pin Item"
 msgstr "固定项目"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:23
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:39
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:37
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:43
 msgid "Delete Item"
 msgstr "删除项目"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:24
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:38
 msgid "Holding shift force deletes"
 msgstr "按住 Shift 键可强制删除"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:27
-msgid "Edit Item"
-msgstr "编辑项目"
-
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:28
-msgid "Only supported for text and code items"
-msgstr "仅支持文本和代码项目"
-
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:31
-msgid "Edit Title"
-msgstr ""
-
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:34
-msgid "Open Menu"
-msgstr "打开菜单"
-
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:38
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:42
 msgid "Middle Click Action"
 msgstr "中键单击操作"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:73
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:72
 msgid "Swap Copy Shortcut"
 msgstr ""
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:74
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:73
 msgid "Swap copy and paste shortcuts"
 msgstr ""
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:79
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:78
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:103
 msgid "Paste Item"
 msgstr ""
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:81
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:80
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:82
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:98
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:108
 msgid "Copy Item"
 msgstr "复制项目"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:83
-msgid "Activate Default Action"
-msgstr "激活默认操作"
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:82
+msgid "Alternative click action"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:82
+msgid "Shift"
+msgstr ""
 
 #: src/lib/preferences/shortcuts/navigationShortcuts.ts:12
 msgid "Navigation"
 msgstr "导航"
 
 #: src/lib/preferences/shortcuts/navigationShortcuts.ts:15
-msgid "Navigate"
-msgstr "导航"
+msgid "Close Dialog"
+msgstr ""
 
 #: src/lib/preferences/shortcuts/navigationShortcuts.ts:16
+msgid "Next Tab"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:17
+msgid "Previous Tab"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:18
+msgid "Navigate Items"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:19
+msgid "Navigate Controls"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:20
 msgid "Jump to Item"
 msgstr "跳转到项目"
 
-#: src/lib/preferences/shortcuts/navigationShortcuts.ts:17
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:21
 msgid "Jump to Start"
 msgstr "跳转到开头"
 
-#: src/lib/preferences/shortcuts/navigationShortcuts.ts:18
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:22
 msgid "Jump to End"
 msgstr "跳转到结尾"
 
-#: src/lib/preferences/shortcuts/navigationShortcuts.ts:19
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:23
 msgid "Jump to Search"
 msgstr "跳转到搜索"
 
-#: src/lib/preferences/shortcuts/popupMenuShortcuts.ts:11
-msgid "Popup Menu"
-msgstr "弹出菜单"
-
-#: src/lib/preferences/shortcuts/popupMenuShortcuts.ts:13
-msgid "Select Item Type"
-msgstr "选择项目类型"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:35
+#: src/lib/preferences/shortcuts/searchShortcuts.ts:16
 msgid "Scroll"
 msgstr "滚动"
 
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:53
-msgid "Toggle Pinned Search"
-msgstr "切换固定项搜索"
+#: src/lib/preferences/shortcuts/searchShortcuts.ts:26
+msgid "Clear Item Type Filter"
+msgstr ""
 
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:55
-msgid "Clear Item Tag/Type"
-msgstr "清除项目标签/类型"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:56
+#: src/lib/preferences/shortcuts/searchShortcuts.ts:27
 msgid "Activate First Item"
 msgstr "激活第一项"
 
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:69
-msgid "Next Item Type"
-msgstr "下一个项目类型"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:70
-msgid "Previous Item Type"
-msgstr "上一个项目类型"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:71
-msgid "Next Item Tag"
-msgstr "下一个项目标签"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:72
-msgid "Previous Item Tag"
-msgstr "上一个项目标签"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:73
-msgid "Select Item Tag"
-msgstr "选择项目标签"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:83
-msgid "Swap Scroll Shortcut"
-msgstr "交换滚动快捷键"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:84
-msgid "Swaps scroll shortcuts of cycling item types and item tags"
-msgstr "交换用于循环项目类型和项目标签的滚动快捷键"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:88
+#: src/lib/preferences/shortcuts/searchShortcuts.ts:28
 msgid "Cycle Item Type"
 msgstr "循环项目类型"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:90
-msgid "Cycle Item Tag"
-msgstr "循环项目标签"
 
 #: src/lib/preferences/shortcuts/shortcutRow.ts:78
 msgid "Set Shortcut"
@@ -1714,6 +1687,56 @@ msgstr "禁用快捷键"
 #: src/lib/preferences/shortcuts/shortcutRow.ts:219
 msgid "Disabled"
 msgstr "已禁用"
+
+#: src/lib/ui/clipboardDialog.ts:319 src/lib/ui/clipboardDialog.ts:868
+msgid "Incognito mode active — capture paused"
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:327
+msgid "Resume"
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:773
+msgid "Search emojis..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:774
+msgid "Search kaomojis..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:775
+msgid "Search symbols..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:777 src/lib/ui/searchEntry.ts:229
+msgid "Type to search"
+msgstr "输入以搜索"
+
+#: src/lib/ui/clipboardDialog.ts:795
+msgid "Loading..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:870
+msgid "Clipboard capture paused"
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:885
+#, javascript-format
+msgid "Search %d items..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:886
+msgid "Search clipboard history..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:890
+#, javascript-format
+msgid "Search %d pinned..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:890
+msgid "Search pinned items..."
+msgstr ""
 
 #: src/lib/ui/components/contentInfo.ts:31
 #, javascript-format
@@ -1756,11 +1779,15 @@ msgstr "文件丢失"
 msgid "Error"
 msgstr "错误"
 
-#: src/lib/ui/components/editDialog.ts:272
-msgid "Edit Clipboard Item"
-msgstr "编辑剪贴板项目"
+#: src/lib/ui/components/dialogTabBar.ts:123 src/lib/ui/indicator.ts:105
+msgid "Clear History"
+msgstr "清理历史"
 
-#: src/lib/ui/components/qrCodeDialog.ts:146
+#: src/lib/ui/components/dialogTabBar.ts:134 src/lib/ui/indicator.ts:106
+msgid "Settings"
+msgstr "设置"
+
+#: src/lib/ui/components/dialogTabBar.ts:143
 msgid "Close"
 msgstr "关闭"
 
@@ -1773,20 +1800,8 @@ msgid "Are you sure you want to clear your clipboard history?"
 msgstr "您确定要清除剪贴板历史记录吗？"
 
 #: src/lib/ui/indicator.ts:43
-msgid "Clear Pinned/Tagged Items"
-msgstr "清除已固定/已标记的项目"
-
-#: src/lib/ui/indicator.ts:102
-msgid "Incognito Mode"
-msgstr "隐私模式"
-
-#: src/lib/ui/indicator.ts:105
-msgid "Clear History"
-msgstr "清理历史"
-
-#: src/lib/ui/indicator.ts:106
-msgid "Settings"
-msgstr "设置"
+msgid "Clear Pinned Items"
+msgstr ""
 
 #: src/lib/ui/indicator.ts:195
 #, javascript-format
@@ -1797,6 +1812,22 @@ msgstr[0] "%d 个文件"
 #: src/lib/ui/items/characterItem.ts:22
 msgid "Char"
 msgstr "字符"
+
+#: src/lib/ui/items/clipboardItemHeader.ts:18
+msgid "Now"
+msgstr ""
+
+#: src/lib/ui/items/codeItem.ts:23
+msgid "Code"
+msgstr "代码"
+
+#: src/lib/ui/items/colorItem.ts:71
+msgid "Color"
+msgstr "颜色"
+
+#: src/lib/ui/items/fileItem.ts:52
+msgid "File"
+msgstr "文件"
 
 #: src/lib/ui/items/filesItem.ts:120
 #, javascript-format
@@ -1810,13 +1841,9 @@ msgid "%d file"
 msgid_plural "%d files"
 msgstr[0] "%d 个文件"
 
-#: src/lib/ui/items/linkItem.ts:95
-msgid "No Title"
-msgstr "无标题"
-
-#: src/lib/ui/items/linkItem.ts:97
-msgid "No Description"
-msgstr "无描述"
+#: src/lib/ui/items/filesItem.ts:140
+msgid "Files"
+msgstr "多文件"
 
 #: src/lib/ui/items/statusItem.ts:70 src/lib/ui/items/statusItem.ts:104
 msgid "Clipboard is Empty"
@@ -1826,63 +1853,440 @@ msgstr "剪贴板是空的"
 msgid "No Items Found"
 msgstr "未找到项目"
 
-#: src/lib/ui/searchEntry.ts:164
+#: src/lib/ui/pickers/emojiPickerView.ts:60
+#: src/lib/ui/pickers/kaomojiPickerView.ts:42
+#: src/lib/ui/pickers/symbolPickerView.ts:51
+msgid "All"
+msgstr "所有"
+
+#: src/lib/ui/pickers/emojiPickerView.ts:61
+msgid "Smileys"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:62
+msgid "People"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:63
+msgid "Animals"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:64
+msgid "Food"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:65
+msgid "Travel"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:66
+msgid "Activities"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:67
+msgid "Objects"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:69
+msgid "Flags"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:92
+#, javascript-format
+msgid "Skin tone: %s"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:104
+msgid "No emojis found"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:107
+msgid "All emojis"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:107
+#: src/lib/ui/pickers/symbolPickerView.ts:72
+msgid "Recently used"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:111
+msgid "Select an emoji to paste"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:189
+msgid "Recent emoji"
+msgstr ""
+
+#: src/lib/ui/pickers/kaomojiPickerView.ts:55
+msgid "No kaomojis found"
+msgstr ""
+
+#: src/lib/ui/pickers/kaomojiPickerView.ts:58
+msgid "Select a kaomoji to paste"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:52
+msgid "Math"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:53
+msgid "Currency"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:54
+msgid "Arrows"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:55
+msgid "Punctuation"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:56
+msgid "Shapes"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:57
+msgid "Greek"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:58
+msgid "Latin"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:69
+msgid "No symbols found"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:72
+msgid "All symbols"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:75
+msgid "Select a symbol to paste"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:111
+#: src/lib/ui/pickers/symbolPickerView.ts:113
+msgid "Recent symbol"
+msgstr ""
+
+#: src/lib/ui/searchEntry.ts:131
 msgid "__All"
 msgstr "全部(_A)"
 
-#: src/lib/ui/searchEntry.ts:168
+#: src/lib/ui/searchEntry.ts:135
 msgid "__Text"
 msgstr "文本(_T)"
 
-#: src/lib/ui/searchEntry.ts:169
+#: src/lib/ui/searchEntry.ts:136
 msgid "__Code"
 msgstr "代码(_C)"
 
-#: src/lib/ui/searchEntry.ts:170
+#: src/lib/ui/searchEntry.ts:137
 msgid "__Image"
 msgstr "图片(_I)"
 
-#: src/lib/ui/searchEntry.ts:171
+#: src/lib/ui/searchEntry.ts:138
 msgid "__File"
 msgstr "文件(_F)"
 
-#: src/lib/ui/searchEntry.ts:172
+#: src/lib/ui/searchEntry.ts:139
 msgid "File__s"
 msgstr "文件(_S)"
 
-#: src/lib/ui/searchEntry.ts:173
+#: src/lib/ui/searchEntry.ts:140
 msgid "__Link"
 msgstr "链接(_L)"
 
-#: src/lib/ui/searchEntry.ts:174
+#: src/lib/ui/searchEntry.ts:141
 msgid "C__haracter"
 msgstr "字符(_H)"
 
-#: src/lib/ui/searchEntry.ts:175
+#: src/lib/ui/searchEntry.ts:142
 msgid "Colo__r"
 msgstr "颜色(_R)"
 
-#: src/lib/ui/searchEntry.ts:290
-msgid "Type to search"
-msgstr "输入以搜索"
-
-#: src/prefs.ts:76
+#: src/prefs.ts:70
 msgid "General"
 msgstr "通用"
 
-#: src/prefs.ts:97
-msgid "Customization"
-msgstr "自定义"
+#: src/prefs.ts:99
+msgid "Appearance"
+msgstr ""
 
-#: src/prefs.ts:114
+#: src/prefs.ts:116
 msgid "Shortcuts"
 msgstr "快捷键"
+
+#: src/prefs.ts:130
+msgid "Privacy"
+msgstr ""
+
+#~ msgid "Actions"
+#~ msgstr "动作"
+
+#~ msgid "Activate Default Action"
+#~ msgstr "激活默认操作"
+
+#~ msgid "Add Action"
+#~ msgstr "增加动作"
+
+#~ msgid "Add Submenu"
+#~ msgstr "添加子菜单"
+
+#~ msgid "Character"
+#~ msgstr "字符"
+
+#~ msgid "Clear Item Tag/Type"
+#~ msgstr "清除项目标签/类型"
+
+#~ msgid "Clear Pinned/Tagged Items"
+#~ msgstr "清除已固定/已标记的项目"
+
+#~ msgid ""
+#~ "Clipboard content will be provided via stdin. Capture groups of the "
+#~ "regular expression will be passed as positional parameters $1, $2, $3, ..."
+#~ msgstr ""
+#~ "剪贴板内容将通过 stdin 提供。正则表达式的捕获组将作为位置参数 $1, $2, "
+#~ "$3, ... 进行传递。"
+
+#~ msgid "Color Space"
+#~ msgstr "颜色空间"
+
+#~ msgid "Command"
+#~ msgstr "命令"
+
+#~ msgid "Convert"
+#~ msgstr "转换"
+
+#~ msgid "Copy"
+#~ msgstr "复制"
+
+#~ msgid "Customization"
+#~ msgstr "自定义"
+
+#~ msgid "Cycle Item Tag"
+#~ msgstr "循环项目标签"
+
+#~ msgid "Default Actions"
+#~ msgstr "默认动作"
+
+#~ msgid "Delete"
+#~ msgstr "删除"
+
+#~ msgid "Delete Action?"
+#~ msgstr "删除动作？"
+
+#~ msgid "Delete Submenu?"
+#~ msgstr "删除子菜单吗？"
+
+#~ msgid "Deleting the submenu will delete all actions in the submenu"
+#~ msgstr "删除子菜单将删除该子菜单下的所有动作"
+
+#~ msgid "Disable Warning"
+#~ msgstr "禁用警告"
+
+#~ msgid "Edit"
+#~ msgstr "编辑"
+
+#~ msgid "Edit Action"
+#~ msgstr "编辑动作"
+
+#~ msgid "Edit Clipboard Item"
+#~ msgstr "编辑剪贴板项目"
+
+#~ msgid "Edit Item"
+#~ msgstr "编辑项目"
+
+#~ msgid "Edit Submenu"
+#~ msgstr "编辑子菜单"
+
+#~ msgid "Example"
+#~ msgstr "示例"
+
+#~ msgid "Exclude Tagged Items from Main View"
+#~ msgstr "从主视图中排除已标记项"
+
+#~ msgid "Failed to load Gda"
+#~ msgstr "加载 Gda 失败"
 
 #~ msgid "Failed to load database"
 #~ msgstr "加载数据库失败"
 
+#~ msgid "Hex"
+#~ msgstr "Hex"
+
+#~ msgid "Hsl"
+#~ msgstr "Hsl"
+
+#~ msgid "Hwb"
+#~ msgstr "Hwb"
+
+#~ msgid "Ignore"
+#~ msgstr "忽略"
+
+#~ msgid "Install Libgda"
+#~ msgstr "安装 Libgda"
+
+#~ msgid "Keep Pinned/Tagged"
+#~ msgstr "保留已固定/有标签项"
+
+#~ msgid "Kind"
+#~ msgstr "类型"
+
+#~ msgid "Lab"
+#~ msgstr "Lab"
+
+#~ msgid "Lch"
+#~ msgstr "Lch"
+
+#~ msgid "Libgda Not Installed"
+#~ msgstr "Libgda 未安装"
+
+#~ msgid ""
+#~ "Libgda is required to store clipboard history between sessions. Install "
+#~ "either libgda 5.0 or 6.0 with SQLite support to use this feature. After "
+#~ "installing libgda you will need to log out or restart your system."
+#~ msgstr ""
+#~ "跨会话存储剪贴板历史记录需要 libgda。请安装支持 SQLite 的 libgda 5.0 或 "
+#~ "6.0 以使用此功能。安装 libgda 后，您需要注销或重启系统。"
+
+#~ msgid "Linear Rgb"
+#~ msgstr "线性 Rgb"
+
+#~ msgid "Link Preview Orientation"
+#~ msgstr "链接预览方向"
+
+#~ msgid "Name"
+#~ msgstr "名称"
+
+#~ msgid "Navigate"
+#~ msgstr "导航"
+
+#~ msgid "Next Item Tag"
+#~ msgstr "下一个项目标签"
+
+#~ msgid "Next Item Type"
+#~ msgstr "下一个项目类型"
+
+#~ msgid "No Actions"
+#~ msgstr "无动作"
+
+#~ msgid "No Description"
+#~ msgstr "无描述"
+
+#~ msgid "No Title"
+#~ msgstr "无标题"
+
+#~ msgid "Oklab"
+#~ msgstr "Oklab"
+
+#~ msgid "Oklch"
+#~ msgstr "Oklch"
+
+#~ msgid "Only supported for text and code items"
+#~ msgstr "仅支持文本和代码项目"
+
+#~ msgid "Open"
+#~ msgstr "打开"
+
+#~ msgid "Open Menu"
+#~ msgstr "打开菜单"
+
+#~ msgid "Open with Browser"
+#~ msgstr "用浏览器打开"
+
+#~ msgid "Open with Default"
+#~ msgstr "用默认程序打开"
+
+#~ msgid "Open with Files"
+#~ msgstr "用文件管理器打开"
+
+#~ msgid "Orientation of the link preview"
+#~ msgstr "链接预览的方向"
+
+#~ msgid "Output"
+#~ msgstr "输出"
+
+#~ msgid "Paste"
+#~ msgstr "粘贴"
+
+#~ msgid "Paste as Path"
+#~ msgstr "粘贴为路径"
+
+#~ msgid "Popup Menu"
+#~ msgstr "弹出菜单"
+
+#~ msgid "Prevents tagged clipboard items from being deleted"
+#~ msgstr "防止带标签的剪贴板项目被删除"
+
+#~ msgid "Previous Item Tag"
+#~ msgstr "上一个项目标签"
+
+#~ msgid "Previous Item Type"
+#~ msgstr "上一个项目类型"
+
+#~ msgid "Protect Tagged Items"
+#~ msgstr "保护已标记项"
+
+#~ msgid "QR Code"
+#~ msgstr "二维码"
+
+#~ msgid "Regular Expression"
+#~ msgstr "正则表达式"
+
+#~ msgid "Reset Actions"
+#~ msgstr "重置动作"
+
+#~ msgid "Reset Actions?"
+#~ msgstr "重置动作"
+
+#~ msgid "Resetting the actions will delete all custom actions"
+#~ msgstr "重置动作将删除所有自定义动作"
+
+#~ msgid "Restore"
+#~ msgstr "恢复"
+
+#~ msgid "Restore Built-In Actions"
+#~ msgstr "恢复内置动作"
+
+#~ msgid "Restore Built-In Actions?"
+#~ msgstr "恢复内置动作吗？"
+
+#~ msgid ""
+#~ "Restoring the built-in actions will restore built-in actions that were "
+#~ "removed. Custom actions will remain unchanged"
+#~ msgstr "恢复内置操作将还原已删除的内置操作。自定义操作将保持不变。"
+
+#~ msgid "Rgb"
+#~ msgstr "Rgb"
+
+#~ msgid "Save"
+#~ msgstr "保存"
+
+#~ msgid "Select Item Tag"
+#~ msgstr "选择项目标签"
+
+#~ msgid "Select Item Type"
+#~ msgstr "选择项目类型"
+
+#~ msgid "Select how to handle the output"
+#~ msgstr "选择如何处理输出"
+
+#~ msgid "Select which color space to convert to"
+#~ msgstr "选择转换为何种颜色空间"
+
+#~ msgid "Select which types are allowed"
+#~ msgstr "选择哪些类型被允许"
+
+#~ msgid "Set default actions that trigger when holding control"
+#~ msgstr "设置按住 Control 键时触发的默认操作"
+
 #~ msgid "Set the color scheme of the custom theme"
 #~ msgstr "设置自定义主题的配色方案"
+
+#~ msgid "Shortcut"
+#~ msgstr "快捷键"
 
 #~ msgid "Show Clipboard Content in Indicator"
 #~ msgstr "在指示器中显示剪贴板内容"
@@ -1899,5 +2303,31 @@ msgstr "快捷键"
 #~ msgid "Store clipboard history in memory instead of on disk"
 #~ msgstr "将剪贴板历史记录存储在内存而非磁盘中"
 
+#~ msgid "Swap Scroll Shortcut"
+#~ msgstr "交换滚动快捷键"
+
+#~ msgid "Swaps scroll shortcuts of cycling item types and item tags"
+#~ msgstr "交换用于循环项目类型和项目标签的滚动快捷键"
+
+#~ msgid "Tagged items appear only when searching for tagged items"
+#~ msgstr "已标记项仅在搜索已标记项时出现"
+
+#~ msgid ""
+#~ "The regular expression does not use any flags for matching. Leaving this "
+#~ "empty will match everything."
+#~ msgstr "该正则表达式不使用任何标志进行匹配。留空将匹配所有内容。"
+
+#~ msgid "Toggle Pinned Search"
+#~ msgstr "切换固定项搜索"
+
+#~ msgid "Type"
+#~ msgstr "类型"
+
+#~ msgid "Types"
+#~ msgstr "类型"
+
 #~ msgid "Use In-Memory Database"
 #~ msgstr "使用内存数据库"
+
+#~ msgid "Xyz"
+#~ msgstr "Xyz"

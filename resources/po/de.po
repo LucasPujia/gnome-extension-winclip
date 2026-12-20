@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Copyous\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 13:53+0000\n"
+"POT-Creation-Date: 2026-12-20 02:38+0000\n"
 "PO-Revision-Date: 2026-03-26 22:19+0100\n"
 "Last-Translator: Christian Lauinger <christian@lauinger-clan.de>\n"
 "Language-Team: \n"
@@ -19,71 +19,38 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.9\n"
 
-#: src/lib/common/actions.ts:182
-msgid "Open"
-msgstr "Öffnen"
-
-#: src/lib/common/actions.ts:187
-msgid "Open with Default"
-msgstr "Mit Standard öffnen"
-
-#: src/lib/common/actions.ts:197
-msgid "Open with Files"
-msgstr "Mit Dateien öffnen"
-
-#: src/lib/common/actions.ts:207
-msgid "Open with Browser"
-msgstr "Mit Browser öffnen"
-
-#: src/lib/common/actions.ts:219
-msgid "Paste as Path"
-msgstr "Als Pfad einfügen"
-
-#: src/lib/common/actions.ts:227
-msgid "Convert"
-msgstr "Konvertieren"
-
-#: src/lib/common/actions.ts:229
-#: src/lib/preferences/actions/actionDialog.ts:533
-msgid "Rgb"
-msgstr "Rgb"
-
-#: src/lib/common/actions.ts:230
-#: src/lib/preferences/actions/actionDialog.ts:534
-msgid "Hex"
-msgstr "Hex"
-
-#: src/lib/common/actions.ts:231
-#: src/lib/preferences/actions/actionDialog.ts:535
-msgid "Hsl"
-msgstr "Hsl"
-
-#: src/lib/common/actions.ts:238
-#: src/lib/preferences/actions/actionDialog.ts:542
-msgid "Oklch"
-msgstr "Oklch"
-
-#: src/lib/common/actions.ts:244
-#: src/lib/preferences/actions/actionDialog.ts:257
-msgid "QR Code"
-msgstr "QR Code"
-
-#: src/lib/database/entryTracker.ts:133 src/lib/database/entryTracker.ts:148
-msgid "Failed to load Gda"
-msgstr "Gda konnte nicht geladen werden"
-
-#: src/lib/database/entryTracker.ts:134 src/lib/database/entryTracker.ts:148
-#: src/lib/database/entryTracker.ts:164
+#: src/lib/database/entryTracker.ts:162
 msgid "Clipboard history will be disabled"
 msgstr "Der Verlauf der Zwischenablage wird deaktiviert"
 
-#: src/lib/database/entryTracker.ts:135
-msgid "Disable Warning"
-msgstr "Warnung deaktivieren"
-
-#: src/lib/database/entryTracker.ts:164
+#: src/lib/database/entryTracker.ts:162
 msgid "Failed to load JSON"
 msgstr "JSON konnte nicht geladen werden"
+
+#: src/lib/misc/keybindConflict.ts:101
+msgid "Space"
+msgstr ""
+
+#: src/lib/misc/keybindConflict.ts:274
+msgid "GNOME Notifications"
+msgstr ""
+
+#: src/lib/misc/keybindConflict.ts:275
+#, javascript-format
+msgid "GNOME: %s"
+msgstr ""
+
+#: src/lib/misc/keybindConflict.ts:286
+msgid "IBus Emoji Picker"
+msgstr ""
+
+#: src/lib/misc/keybindConflict.ts:287
+msgid "IBus Unicode Input"
+msgstr ""
+
+#: src/lib/misc/keybindConflict.ts:309
+msgid "Custom shortcut"
+msgstr ""
 
 #: src/lib/misc/notifications.ts:63 src/lib/misc/notifications.ts:114
 msgid "Copied Text"
@@ -121,352 +88,97 @@ msgstr "Kopiertes Zeichen"
 msgid "Copied Color"
 msgstr "Kopierte Farbe"
 
-#: src/lib/preferences/actions/actionDefaults.ts:72
-#: src/lib/preferences/general/feedbackSettings.ts:157
-#: src/lib/preferences/general/feedbackSettings.ts:259
-#: src/lib/preferences/general/feedbackSettings.ts:308
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:39
-#: src/lib/ui/components/editDialog.ts:220
-#: src/lib/ui/components/editDialog.ts:247
-msgid "None"
-msgstr "Keine"
-
-#: src/lib/preferences/actions/actionDefaults.ts:113
-#: src/lib/preferences/actions/actionDefaults.ts:128
-#: src/lib/preferences/actions/actionsPage.ts:69
-msgid "Default Actions"
-msgstr "Standardaktionen"
-
-#: src/lib/preferences/actions/actionDefaults.ts:132
-#: src/lib/preferences/actions/actionDialog.ts:175
-#: src/lib/preferences/actions/actionDialog.ts:364
-#: src/lib/preferences/customization/items/fileItemCustomization.ts:69
-#: src/lib/ui/items/textItem.ts:24
-msgid "Text"
-msgstr "Text"
-
-#: src/lib/preferences/actions/actionDefaults.ts:136
-#: src/lib/preferences/actions/actionDialog.ts:176
-#: src/lib/preferences/actions/actionDialog.ts:367
-#: src/lib/ui/items/codeItem.ts:23
-msgid "Code"
-msgstr "Code"
-
-#: src/lib/preferences/actions/actionDefaults.ts:140
-#: src/lib/preferences/actions/actionDialog.ts:177
-#: src/lib/preferences/actions/actionDialog.ts:370
-#: src/lib/preferences/customization/items/fileItemCustomization.ts:79
-#: src/lib/ui/items/imageItem.ts:38
-msgid "Image"
-msgstr "Bild"
-
-#: src/lib/preferences/actions/actionDefaults.ts:144
-#: src/lib/preferences/actions/actionDialog.ts:178
-#: src/lib/preferences/actions/actionDialog.ts:373
-#: src/lib/ui/items/fileItem.ts:52
-msgid "File"
-msgstr "Datei"
-
-#: src/lib/preferences/actions/actionDefaults.ts:148
-#: src/lib/preferences/actions/actionDialog.ts:179
-#: src/lib/preferences/actions/actionDialog.ts:376
-#: src/lib/ui/items/filesItem.ts:140
-msgid "Files"
-msgstr "Dateien"
-
-#: src/lib/preferences/actions/actionDefaults.ts:152
-#: src/lib/preferences/actions/actionDialog.ts:180
-#: src/lib/preferences/actions/actionDialog.ts:379
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:45
-#: src/lib/ui/items/linkItem.ts:308
-msgid "Link"
-msgstr "Link"
-
-#: src/lib/preferences/actions/actionDefaults.ts:158
-#: src/lib/preferences/actions/actionDialog.ts:181
-#: src/lib/preferences/actions/actionDialog.ts:382
-msgid "Character"
-msgstr "Zeichen"
-
-#: src/lib/preferences/actions/actionDefaults.ts:165
-#: src/lib/preferences/actions/actionDialog.ts:182
-#: src/lib/preferences/actions/actionDialog.ts:257
-#: src/lib/preferences/actions/actionDialog.ts:385
-#: src/lib/ui/items/colorItem.ts:71
-msgid "Color"
-msgstr "Farbe"
-
-#: src/lib/preferences/actions/actionDialog.ts:38
-msgid "All"
-msgstr "Alle"
-
-#: src/lib/preferences/actions/actionDialog.ts:131
-msgid "Types"
-msgstr "Typen"
-
-#: src/lib/preferences/actions/actionDialog.ts:132
-msgid "Select which types are allowed"
-msgstr "Wählen Sie aus, welche Typen zulässig sind"
-
-#: src/lib/preferences/actions/actionDialog.ts:234
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:34
-#: src/lib/preferences/actions/actionsGroup.ts:33
-#: src/lib/preferences/actions/actionsPage.ts:21
-#: src/lib/preferences/actions/actionsPage.ts:34
-#: src/lib/preferences/customization/items/exclusions.ts:90
-#: src/lib/preferences/dependencies/dependencies.ts:224
-#: src/lib/preferences/general/appExclusionSettings.ts:171
-#: src/lib/preferences/shortcuts/shortcutRow.ts:131
-#: src/lib/ui/components/editDialog.ts:309 src/lib/ui/indicator.ts:47
-msgid "Cancel"
-msgstr "Abbrechen"
-
-#: src/lib/preferences/actions/actionDialog.ts:256
-msgid "Kind"
-msgstr "Art"
-
-#: src/lib/preferences/actions/actionDialog.ts:257
-#: src/lib/preferences/actions/actionDialog.ts:401
-msgid "Command"
-msgstr "Kommando"
-
-#: src/lib/preferences/actions/actionDialog.ts:347
+#: src/lib/misc/shortcuts.ts:262
+#, javascript-format
 msgid ""
-"The regular expression does not use any flags for matching. Leaving this "
-"empty will match everything."
+"The following system shortcuts conflict with WinClip:\n"
+"\n"
+"%s\n"
+"\n"
+"WinClip can temporarily override them and restore your original system "
+"shortcuts automatically when disabled."
 msgstr ""
-"Der reguläre Ausdruck verwendet keine Flags für die Übereinstimmung. Wenn "
-"dieses Feld leer bleibt, wird alles abgeglichen."
 
-#: src/lib/preferences/actions/actionDialog.ts:361
-msgid "Type"
-msgstr "Typ"
+#: src/lib/misc/shortcuts.ts:271
+msgid "WinClip Shortcut Conflict"
+msgstr ""
 
-#: src/lib/preferences/actions/actionDialog.ts:362
-msgid "Example"
-msgstr "Beispiel"
+#: src/lib/misc/shortcuts.ts:273
+msgid "Use WinClip Shortcuts"
+msgstr ""
 
-#: src/lib/preferences/actions/actionDialog.ts:393
-msgid "Regular Expression"
-msgstr "Regulärer Ausdruck"
+#: src/lib/misc/shortcuts.ts:274
+msgid "Keep System Shortcuts"
+msgstr ""
 
-#: src/lib/preferences/actions/actionDialog.ts:406
+#: src/lib/misc/shortcuts.ts:327
+msgid "WinClip"
+msgstr ""
+
+#: src/lib/misc/shortcuts.ts:329
 msgid ""
-"Clipboard content will be provided via stdin. Capture groups of the regular "
-"expression will be passed as positional parameters $1, $2, $3, ..."
+"System shortcuts were kept. WinClip switched conflicting shortcuts to "
+"Shift+Super fallback."
 msgstr ""
-"Der Inhalt der Zwischenablage wird über stdin bereitgestellt. "
-"Erfassungsgruppen des regulären Ausdrucks werden übergeben als "
-"Positionsparameter $1, $2, $3, ..."
 
-#: src/lib/preferences/actions/actionDialog.ts:441
-#: src/lib/preferences/actions/actionDialog.ts:523
-#: src/lib/preferences/actions/actionDialog.ts:611
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:47
-msgid "Name"
-msgstr "Name"
-
-#: src/lib/preferences/actions/actionDialog.ts:459
-#: src/lib/preferences/actions/actionDialog.ts:550
-msgid "Output"
-msgstr "Ausgabe"
-
-#: src/lib/preferences/actions/actionDialog.ts:460
-#: src/lib/preferences/actions/actionDialog.ts:551
-msgid "Select how to handle the output"
-msgstr "Wählen Sie aus, wie die Ausgabe behandelt werden soll"
-
-#: src/lib/preferences/actions/actionDialog.ts:461
-#: src/lib/preferences/actions/actionDialog.ts:552
-#: src/lib/ui/components/qrCodeDialog.ts:154
-msgid "Copy"
-msgstr "Kopieren"
-
-#: src/lib/preferences/actions/actionDialog.ts:461
-msgid "Ignore"
-msgstr "Ignorieren"
-
-#: src/lib/preferences/actions/actionDialog.ts:461
-#: src/lib/preferences/actions/actionDialog.ts:552
-msgid "Paste"
-msgstr "Einfügen"
-
-#: src/lib/preferences/actions/actionDialog.ts:466
-#: src/lib/preferences/actions/actionDialog.ts:557
-#: src/lib/preferences/actions/actionDialog.ts:621
-msgid "Shortcut"
-msgstr "Tastenkürzel"
-
-#: src/lib/preferences/actions/actionDialog.ts:530
-msgid "Color Space"
-msgstr "Farbraum"
-
-#: src/lib/preferences/actions/actionDialog.ts:531
-msgid "Select which color space to convert to"
-msgstr "Wählen Sie den Farbraum aus, in den konvertiert werden soll"
-
-#: src/lib/preferences/actions/actionDialog.ts:536
-msgid "Hwb"
-msgstr "Hwb"
-
-#: src/lib/preferences/actions/actionDialog.ts:537
-msgid "Linear Rgb"
-msgstr "Lineares RGB"
-
-#: src/lib/preferences/actions/actionDialog.ts:538
-msgid "Xyz"
-msgstr "Xyz"
-
-#: src/lib/preferences/actions/actionDialog.ts:539
-msgid "Lab"
-msgstr "Lab"
-
-#: src/lib/preferences/actions/actionDialog.ts:540
-msgid "Lch"
-msgstr "Lch"
-
-#: src/lib/preferences/actions/actionDialog.ts:541
-msgid "Oklab"
-msgstr "Oklab"
-
-#: src/lib/preferences/actions/actionDialog.ts:655
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:73
-#: src/lib/preferences/actions/actionsGroup.ts:550
-#: src/lib/preferences/customization/items/exclusions.ts:92
-#: src/lib/preferences/general/appExclusionSettings.ts:173
-msgid "Add"
-msgstr "Hinzufügen"
-
-#: src/lib/preferences/actions/actionDialog.ts:655
-#: src/lib/preferences/actions/actionsGroup.ts:100
-#: src/lib/preferences/actions/actionsGroup.ts:568
-msgid "Add Action"
-msgstr "Aktion hinzufügen"
-
-#: src/lib/preferences/actions/actionDialog.ts:662
-msgid "Edit Action"
-msgstr "Aktion editieren"
-
-#: src/lib/preferences/actions/actionDialog.ts:662
-#: src/lib/ui/components/editDialog.ts:316
-msgid "Save"
-msgstr "Speichern"
-
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:73
-#: src/lib/preferences/actions/actionsGroup.ts:569
-msgid "Add Submenu"
-msgstr "Untermenü hinzufügen"
-
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:80
-#: src/lib/preferences/actions/actionsGroup.ts:125
-#: src/lib/preferences/actions/actionsGroup.ts:423
-#: src/lib/ui/components/clipboardItemMenu.ts:94
-msgid "Edit"
-msgstr "Bearbeiten"
-
-#: src/lib/preferences/actions/actionSubMenuDialog.ts:80
-msgid "Edit Submenu"
-msgstr "Untermenü bearbeiten"
-
-#: src/lib/preferences/actions/actionsGroup.ts:34
-#: src/lib/preferences/actions/actionsGroup.ts:126
-#: src/lib/preferences/actions/actionsGroup.ts:424
-msgid "Delete"
-msgstr "Löschen"
-
-#: src/lib/preferences/actions/actionsGroup.ts:91
-#: src/lib/preferences/actions/actionsGroup.ts:529
-msgid "No Actions"
-msgstr "Keine Aktionen"
-
-#: src/lib/preferences/actions/actionsGroup.ts:180
-msgid "Delete Submenu?"
-msgstr "Untermenü löschen?"
-
-#: src/lib/preferences/actions/actionsGroup.ts:181
-msgid "Deleting the submenu will delete all actions in the submenu"
-msgstr ""
-"Durch das Löschen des Untermenüs werden alle Aktionen im Untermenü gelöscht"
-
-#: src/lib/preferences/actions/actionsGroup.ts:446
-msgid "Delete Action?"
-msgstr "Aktion löschen?"
-
-#: src/lib/preferences/actions/actionsGroup.ts:518
-#: src/lib/preferences/actions/actionsPage.ts:57
-msgid "Actions"
-msgstr "Aktionen"
-
-#: src/lib/preferences/actions/actionsPage.ts:22
-msgid "Reset"
-msgstr "Zurücksetzen"
-
-#: src/lib/preferences/actions/actionsPage.ts:35
-msgid "Restore"
-msgstr "Wiederherstellen"
-
-#: src/lib/preferences/actions/actionsPage.ts:70
-msgid "Set default actions that trigger when holding control"
-msgstr ""
-"Standardaktionen festlegen, die beim Halten der Strg-Taste ausgelöst werden"
-
-#: src/lib/preferences/actions/actionsPage.ts:87
-msgid "Restore Built-In Actions"
-msgstr "Integrierte Aktionen wiederherstellen"
-
-#: src/lib/preferences/actions/actionsPage.ts:96
-msgid "Reset Actions"
-msgstr "Aktionen zurücksetzen"
-
-#: src/lib/preferences/actions/actionsPage.ts:116
-msgid "Restore Built-In Actions?"
-msgstr "Integrierte Aktionen wiederherstellen?"
-
-#: src/lib/preferences/actions/actionsPage.ts:118
+#: src/lib/misc/shortcuts.ts:330
 msgid ""
-"Restoring the built-in actions will restore built-in actions that were "
-"removed. Custom actions will remain unchanged"
+"System shortcuts were kept. You can customize WinClip shortcuts in "
+"Preferences."
 msgstr ""
-"Durch das Wiederherstellen der integrierten Aktionen werden entfernte "
-"integrierte Aktionen wiederhergestellt. Benutzerdefinierte Aktionen bleiben "
-"unverändert"
 
-#: src/lib/preferences/actions/actionsPage.ts:135
-msgid "Reset Actions?"
-msgstr "Aktionen zurücksetzen?"
-
-#: src/lib/preferences/actions/actionsPage.ts:136
-msgid "Resetting the actions will delete all custom actions"
-msgstr ""
-"Durch das Zurücksetzen der Aktionen werden alle benutzerdefinierten Aktionen "
-"gelöscht"
-
-#: src/lib/preferences/customization/dialogCustomization.ts:25
+#: src/lib/preferences/customization/dialogCustomization.ts:28
 #: src/lib/preferences/shortcuts/dialogShortcuts.ts:17
 msgid "Dialog"
 msgstr "Anzeige bei Pointer"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:29
+#: src/lib/preferences/customization/dialogCustomization.ts:32
 msgid "Position"
 msgstr "Position"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:30
+#: src/lib/preferences/customization/dialogCustomization.ts:33
 msgid "Change the position of the clipboard dialog"
 msgstr "Ändert die Position des Zwischenablage-Dialogs"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:35
+#: src/lib/preferences/customization/dialogCustomization.ts:38
+msgid "Popup Position Mode"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:39
+msgid "Choose where the floating popup opens by default"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:40
+#: src/lib/preferences/customization/dialogCustomization.ts:68
+#: src/lib/preferences/customization/dialogCustomization.ts:77
+msgid "Center"
+msgstr "Mitte"
+
+#: src/lib/preferences/customization/dialogCustomization.ts:40
+msgid "Fixed Position"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:40
+msgid "Pointer"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:40
+msgid "Text Cursor"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:46
 msgid "Show at Pointer"
 msgstr "Einblenden bei Mauszeiger"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:36
+#: src/lib/preferences/customization/dialogCustomization.ts:47
 msgid "Show the clipboard dialog at the pointer position"
 msgstr "Zeige den Zwischenablage-Dialog bei der Mauszeiger-Position"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:42
+#: src/lib/preferences/customization/dialogCustomization.ts:53
 msgid "Show at Text Cursor"
 msgstr "Einblenden beim Text-Cursor"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:44
+#: src/lib/preferences/customization/dialogCustomization.ts:55
 msgid ""
 "Show the clipboard dialog at the text cursor position whenever possible, "
 "otherwise at the pointer position"
@@ -474,125 +186,176 @@ msgstr ""
 "Zeige den Zwischenablage-Dialog beim Text-Cursor wenn möglich, ansonsten "
 "beim der Mauszeiger-Position"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:50
+#: src/lib/preferences/customization/dialogCustomization.ts:61
 msgid "Orientation"
 msgstr "Ausrichtung"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:51
+#: src/lib/preferences/customization/dialogCustomization.ts:62
 msgid "Select the orientation of the clipboard dialog"
 msgstr "Wählen Sie die Ausrichtung des Zwischenablage-Dialogs aus"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:52
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:92
+#: src/lib/preferences/customization/dialogCustomization.ts:63
 msgid "Horizontal"
 msgstr "Horizontal"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:52
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:92
+#: src/lib/preferences/customization/dialogCustomization.ts:63
 msgid "Vertical"
 msgstr "Vertikal"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:57
-#: src/lib/preferences/customization/dialogCustomization.ts:101
+#: src/lib/preferences/customization/dialogCustomization.ts:68
+#: src/lib/preferences/customization/dialogCustomization.ts:125
 msgid "Bottom"
 msgstr "Unten"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:57
-#: src/lib/preferences/customization/dialogCustomization.ts:66
-msgid "Center"
-msgstr "Mitte"
-
-#: src/lib/preferences/customization/dialogCustomization.ts:57
-#: src/lib/preferences/customization/dialogCustomization.ts:66
-#: src/lib/preferences/customization/dialogCustomization.ts:188
-#: src/lib/preferences/customization/dialogCustomization.ts:192
+#: src/lib/preferences/customization/dialogCustomization.ts:68
+#: src/lib/preferences/customization/dialogCustomization.ts:77
+#: src/lib/preferences/customization/dialogCustomization.ts:290
+#: src/lib/preferences/customization/dialogCustomization.ts:294
 msgid "Fill"
 msgstr "Füllen"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:57
-#: src/lib/preferences/customization/dialogCustomization.ts:87
+#: src/lib/preferences/customization/dialogCustomization.ts:68
+#: src/lib/preferences/customization/dialogCustomization.ts:111
 msgid "Top"
 msgstr "Oben"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:59
+#: src/lib/preferences/customization/dialogCustomization.ts:70
 msgid "Vertical Position"
 msgstr "Vertikale Position"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:60
+#: src/lib/preferences/customization/dialogCustomization.ts:71
 msgid "Select the vertical position of the clipboard dialog"
 msgstr "Wählen Sie die vertikale Position des Zwischenablage-Dialogs aus"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:66
-#: src/lib/preferences/customization/dialogCustomization.ts:108
+#: src/lib/preferences/customization/dialogCustomization.ts:77
+#: src/lib/preferences/customization/dialogCustomization.ts:132
 msgid "Left"
 msgstr "Links"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:66
-#: src/lib/preferences/customization/dialogCustomization.ts:94
+#: src/lib/preferences/customization/dialogCustomization.ts:77
+#: src/lib/preferences/customization/dialogCustomization.ts:118
 msgid "Right"
 msgstr "Rechts"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:68
+#: src/lib/preferences/customization/dialogCustomization.ts:79
 msgid "Horizontal Position"
 msgstr "Horizontale Position"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:69
+#: src/lib/preferences/customization/dialogCustomization.ts:80
 msgid "Select the horizontal position of the clipboard dialog"
 msgstr "Wählen Sie die horizontale Position des Zwischenablage-Dialogs aus"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:81
+#: src/lib/preferences/customization/dialogCustomization.ts:87
+msgid "Popup Width"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:88
+msgid "Width of the vertical popup in logical pixels"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:105
 msgid "Margins"
 msgstr "Ränder"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:82
+#: src/lib/preferences/customization/dialogCustomization.ts:106
 msgid "Change the distance of the dialog from the screen edges"
 msgstr "Ändern Sie den Abstand des Dialogfelds zu den Bildschirmrändern"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:88
+#: src/lib/preferences/customization/dialogCustomization.ts:112
 msgid "Distance from the top of the screen"
 msgstr "Abstand vom oberen Bildschirmrand"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:95
+#: src/lib/preferences/customization/dialogCustomization.ts:119
 msgid "Distance from the right of the screen"
 msgstr "Abstand vom rechten Bildschirmrand"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:102
+#: src/lib/preferences/customization/dialogCustomization.ts:126
 msgid "Distance from the bottom of the screen"
 msgstr "Abstand vom unteren Bildschirmrand"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:109
+#: src/lib/preferences/customization/dialogCustomization.ts:133
 msgid "Distance from the left of the screen"
 msgstr "Abstand vom linken Bildschirmrand"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:115
+#: src/lib/preferences/customization/dialogCustomization.ts:139
 msgid "Auto Hide Search"
 msgstr "Suche automatisch ausblenden"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:116
+#: src/lib/preferences/customization/dialogCustomization.ts:140
 msgid "Automatically hide the search bar when not focused"
 msgstr "Die Suchleiste automatisch ausblenden, wenn sie nicht im Fokus ist"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:121
+#: src/lib/preferences/customization/dialogCustomization.ts:145
 msgid "Show Scrollbar"
 msgstr "Bildlaufleiste anzeigen"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:122
+#: src/lib/preferences/customization/dialogCustomization.ts:146
 msgid "Show a scrollbar when items overflow"
 msgstr "Zeige eine Bildlaufleiste an, wenn Elemente überlaufen"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:206
+#: src/lib/preferences/customization/dialogCustomization.ts:151
+msgid "Enable Animations"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:152
+msgid "Animate opening and closing the clipboard popup"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:157
+msgid "Confirm Before Clearing History"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:158
+msgid "Ask for confirmation before clearing all clipboard items"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:163
+msgid "Visible Tabs"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:164
+msgid "Choose which navigation tabs appear in the popup bar"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:170
+#: src/lib/ui/components/dialogTabBar.ts:92
+msgid "Clipboard"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:171
+#: src/lib/ui/components/dialogTabBar.ts:93
+msgid "Pinned"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:172
+#: src/lib/ui/components/dialogTabBar.ts:94
+msgid "Emojis"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:173
+#: src/lib/ui/components/dialogTabBar.ts:95
+msgid "Kaomojis"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:174
+#: src/lib/ui/components/dialogTabBar.ts:96
+#: src/lib/ui/pickers/emojiPickerView.ts:68
+msgid "Symbols"
+msgstr ""
+
+#: src/lib/preferences/customization/dialogCustomization.ts:308
 msgid "Width"
 msgstr "Breite"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:207
+#: src/lib/preferences/customization/dialogCustomization.ts:309
 msgid "Change the width of the clipboard dialog"
 msgstr "Ändern Sie die Breite des Zwischenablage-Dialogs"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:209
+#: src/lib/preferences/customization/dialogCustomization.ts:311
 msgid "Height"
 msgstr "Höhe"
 
-#: src/lib/preferences/customization/dialogCustomization.ts:210
+#: src/lib/preferences/customization/dialogCustomization.ts:312
 msgid "Change the height of the clipboard dialog"
 msgstr "Ändern Sie die Höhe des Zwischenablage-Dialogs"
 
@@ -639,31 +402,56 @@ msgid "Visible on Hover"
 msgstr "Bei Mausberührung sichtbar"
 
 #: src/lib/preferences/customization/itemCustomization.ts:16
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:17
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:31
 msgid "Item"
 msgstr "Element"
 
 #: src/lib/preferences/customization/itemCustomization.ts:20
+msgid "Card Density"
+msgstr ""
+
+#: src/lib/preferences/customization/itemCustomization.ts:21
+msgid "Choose spacing and padding inside clipboard cards"
+msgstr ""
+
+#: src/lib/preferences/customization/itemCustomization.ts:22
+msgid "Comfortable"
+msgstr ""
+
+#: src/lib/preferences/customization/itemCustomization.ts:22
+#: src/lib/preferences/customization/profiles.ts:219
+msgid "Compact"
+msgstr "Kompakt"
+
+#: src/lib/preferences/customization/itemCustomization.ts:27
+msgid "Thumbnail Height"
+msgstr ""
+
+#: src/lib/preferences/customization/itemCustomization.ts:28
+msgid "Maximum height of image thumbnails in pixels"
+msgstr ""
+
+#: src/lib/preferences/customization/itemCustomization.ts:40
 msgid "Item Width"
 msgstr "Elementbreite"
 
-#: src/lib/preferences/customization/itemCustomization.ts:21
+#: src/lib/preferences/customization/itemCustomization.ts:41
 msgid "Change the width of the clipboard items"
 msgstr "Ändert die Breite von Zwischenablage-Elementen"
 
-#: src/lib/preferences/customization/itemCustomization.ts:33
+#: src/lib/preferences/customization/itemCustomization.ts:53
 msgid "Item Height"
 msgstr "Elementhöhe"
 
-#: src/lib/preferences/customization/itemCustomization.ts:34
+#: src/lib/preferences/customization/itemCustomization.ts:54
 msgid "Change the height of the clipboard items"
 msgstr "Ändert die Höhe von Zwischenablage-Elementen"
 
-#: src/lib/preferences/customization/itemCustomization.ts:46
+#: src/lib/preferences/customization/itemCustomization.ts:66
 msgid "Dynamic Item Height"
 msgstr "Dynamische Elementhöhe"
 
-#: src/lib/preferences/customization/itemCustomization.ts:48
+#: src/lib/preferences/customization/itemCustomization.ts:68
 msgid ""
 "Dynamically adjust the height of the clipboard items based on their content. "
 "Only works in vertical orientation"
@@ -671,11 +459,11 @@ msgstr ""
 "Passt die Höhe der Zwischenablageelemente dynamisch an ihren Inhalt an. "
 "Funktioniert nur im Hochformat"
 
-#: src/lib/preferences/customization/itemCustomization.ts:55
+#: src/lib/preferences/customization/itemCustomization.ts:75
 msgid "Tab Width"
 msgstr "Tabulatorbreite"
 
-#: src/lib/preferences/customization/itemCustomization.ts:56
+#: src/lib/preferences/customization/itemCustomization.ts:76
 msgid "Change the width of a tab character in the clipboard items"
 msgstr "Ändert die Breite eines Zeichens in den Zwischenablage-Elementen"
 
@@ -749,6 +537,7 @@ msgstr "Anzahl der Zeichen, Wörter oder Zeilen anzeigen"
 
 #: src/lib/preferences/customization/items/codeItemCustomization.ts:42
 #: src/lib/preferences/customization/items/textItemCustomization.ts:30
+#: src/lib/preferences/general/historySettings.ts:178
 msgid "Characters"
 msgstr "Zeichen"
 
@@ -786,6 +575,19 @@ msgstr "Reichweite"
 msgid "Not in Range"
 msgstr "Nicht in Reichweite"
 
+#: src/lib/preferences/customization/items/exclusions.ts:90
+#: src/lib/preferences/dependencies/dependencies.ts:191
+#: src/lib/preferences/general/appExclusionSettings.ts:171
+#: src/lib/preferences/privacy/privacySettings.ts:145
+#: src/lib/preferences/shortcuts/shortcutRow.ts:131 src/lib/ui/indicator.ts:47
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/lib/preferences/customization/items/exclusions.ts:92
+#: src/lib/preferences/general/appExclusionSettings.ts:173
+msgid "Add"
+msgstr "Hinzufügen"
+
 #: src/lib/preferences/customization/items/exclusions.ts:107
 msgid "Pattern"
 msgstr "Muster"
@@ -819,9 +621,19 @@ msgstr "Dateiausschlüsse"
 msgid "File Preview Type"
 msgstr "Dateivorschau-Typ"
 
+#: src/lib/preferences/customization/items/fileItemCustomization.ts:69
+#: src/lib/ui/items/textItem.ts:24
+msgid "Text"
+msgstr "Text"
+
 #: src/lib/preferences/customization/items/fileItemCustomization.ts:70
 msgid "Enable file previews for all text files"
 msgstr "Dateivorschau für alle Textdateien aktivieren"
+
+#: src/lib/preferences/customization/items/fileItemCustomization.ts:79
+#: src/lib/ui/items/imageItem.ts:38
+msgid "Image"
+msgstr "Bild"
 
 #: src/lib/preferences/customization/items/fileItemCustomization.ts:80
 msgid "Enable file previews for all image files"
@@ -908,13 +720,13 @@ msgstr "Hintergrundgröße der Bildvorschau"
 
 #: src/lib/preferences/customization/items/fileItemCustomization.ts:174
 #: src/lib/preferences/customization/items/imageItemCustomization.ts:29
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:85
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:91
 msgid "Contain"
 msgstr "Enthalten"
 
 #: src/lib/preferences/customization/items/fileItemCustomization.ts:174
 #: src/lib/preferences/customization/items/imageItemCustomization.ts:29
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:85
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:91
 msgid "Cover"
 msgstr "Abdeckung"
 
@@ -951,7 +763,7 @@ msgid "Background size of the image"
 msgstr "Hintergrundgröße des Bildes"
 
 #: src/lib/preferences/customization/items/linkItemCustomization.ts:30
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:99
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:98
 msgid "Link Exclusions"
 msgstr "Link-Ausschlüsse"
 
@@ -961,6 +773,11 @@ msgid ""
 msgstr ""
 "Geben Sie einen regulären Ausdruck ein, um Links auszuschließen, für die "
 "keine Vorschau angezeigt werden soll."
+
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:45
+#: src/lib/ui/items/linkItem.ts:305
+msgid "Link"
+msgstr "Link"
 
 #: src/lib/preferences/customization/items/linkItemCustomization.ts:48
 msgid "Link Exclusion Patterns"
@@ -988,30 +805,30 @@ msgid "Show link preview in the link item"
 msgstr "Link-Vorschau im Link-Element anzeigen"
 
 #: src/lib/preferences/customization/items/linkItemCustomization.ts:77
+msgid "Show Link Title"
+msgstr ""
+
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:78
+msgid "Show the page title in the link item"
+msgstr ""
+
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:83
 msgid "Show Link Preview Image"
 msgstr "Vorschau-Bild anzeigen"
 
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:78
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:84
 msgid "Show link preview image in the link item"
 msgstr "Vorschaubild des Links im Link-Element anzeigen"
 
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:83
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:89
 msgid "Link Preview Image Background Size"
 msgstr "Link-Vorschau Bild Hintergrundgröße"
 
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:84
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:90
 msgid "Background size of the link preview image"
 msgstr "Hintergrundgröße des Link-Vorschaubildes"
 
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:90
-msgid "Link Preview Orientation"
-msgstr "Link-Vorschau-Ausrichtung"
-
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:91
-msgid "Orientation of the link preview"
-msgstr "Ausrichtung der Link-Vorschau"
-
-#: src/lib/preferences/customization/items/linkItemCustomization.ts:100
+#: src/lib/preferences/customization/items/linkItemCustomization.ts:99
 msgid "Configure link exclusions for link previews"
 msgstr "Link-Ausschlüsse für Link-Vorschauen konfigurieren"
 
@@ -1035,140 +852,138 @@ msgstr "Zusätzliche Informationen im Textelement anzeigen"
 msgid "Items"
 msgstr "Elemente"
 
-#: src/lib/preferences/customization/profiles.ts:208
+#: src/lib/preferences/customization/profiles.ts:204
 msgid "Profiles"
 msgstr "Profile"
 
-#: src/lib/preferences/customization/profiles.ts:209
+#: src/lib/preferences/customization/profiles.ts:205
 msgid "Choose between pre-defined profiles"
 msgstr "Wählen Sie zwischen vordefinierten Profilen"
 
-#: src/lib/preferences/customization/profiles.ts:217
-#: src/lib/preferences/customization/themeCustomization.ts:75
+#: src/lib/preferences/customization/profiles.ts:213
+#: src/lib/preferences/customization/themeCustomization.ts:76
+#: src/lib/preferences/general/behaviorSettings.ts:201
 msgid "Default"
 msgstr "Standard"
 
-#: src/lib/preferences/customization/profiles.ts:223
-msgid "Compact"
-msgstr "Kompakt"
-
-#: src/lib/preferences/customization/profiles.ts:229
-#: src/lib/preferences/customization/themeCustomization.ts:75
+#: src/lib/preferences/customization/profiles.ts:225
+#: src/lib/preferences/customization/themeCustomization.ts:76
 msgid "Custom"
 msgstr "Benutzerdefiniert"
 
-#: src/lib/preferences/customization/themeCustomization.ts:69
-#: src/lib/preferences/customization/themeCustomization.ts:73
+#: src/lib/preferences/customization/themeCustomization.ts:70
+#: src/lib/preferences/customization/themeCustomization.ts:74
 msgid "Theme"
 msgstr "Design"
 
-#: src/lib/preferences/customization/themeCustomization.ts:74
+#: src/lib/preferences/customization/themeCustomization.ts:75
 msgid "Set the preferred theme"
 msgstr "Das bevorzugte Design festlegen"
 
-#: src/lib/preferences/customization/themeCustomization.ts:75
+#: src/lib/preferences/customization/themeCustomization.ts:76
 msgid "Automatic"
 msgstr ""
 
-#: src/lib/preferences/customization/themeCustomization.ts:75
+#: src/lib/preferences/customization/themeCustomization.ts:76
+msgid "Win11"
+msgstr ""
+
+#: src/lib/preferences/customization/themeCustomization.ts:76
 msgid "Yaru"
 msgstr "Yaru"
 
-#: src/lib/preferences/customization/themeCustomization.ts:91
+#: src/lib/preferences/customization/themeCustomization.ts:92
+msgid "Accent Color"
+msgstr ""
+
+#: src/lib/preferences/customization/themeCustomization.ts:93
+msgid "Custom accent color override (reset for system/theme default)"
+msgstr ""
+
 #: src/lib/preferences/customization/themeCustomization.ts:98
+msgid "Font Size"
+msgstr ""
+
+#: src/lib/preferences/customization/themeCustomization.ts:99
+msgid "Override popup font size in points (0 uses theme default)"
+msgstr ""
+
+#: src/lib/preferences/customization/themeCustomization.ts:105
+#: src/lib/preferences/customization/themeCustomization.ts:112
 msgid "Color Scheme"
 msgstr "Farbschema"
 
-#: src/lib/preferences/customization/themeCustomization.ts:92
-#: src/lib/preferences/customization/themeCustomization.ts:99
+#: src/lib/preferences/customization/themeCustomization.ts:106
+#: src/lib/preferences/customization/themeCustomization.ts:113
 msgid "Set the color scheme of the theme"
 msgstr "Farbschema des Themes festlegen"
 
-#: src/lib/preferences/customization/themeCustomization.ts:93
-#: src/lib/preferences/customization/themeCustomization.ts:100
+#: src/lib/preferences/customization/themeCustomization.ts:107
+#: src/lib/preferences/customization/themeCustomization.ts:114
 msgid "Dark"
 msgstr "Dunkel"
 
-#: src/lib/preferences/customization/themeCustomization.ts:93
+#: src/lib/preferences/customization/themeCustomization.ts:107
 msgid "High Contrast"
 msgstr "Hoher Kontrast"
 
-#: src/lib/preferences/customization/themeCustomization.ts:93
-#: src/lib/preferences/customization/themeCustomization.ts:100
+#: src/lib/preferences/customization/themeCustomization.ts:107
+#: src/lib/preferences/customization/themeCustomization.ts:114
 msgid "Light"
 msgstr "Hell"
 
-#: src/lib/preferences/customization/themeCustomization.ts:93
+#: src/lib/preferences/customization/themeCustomization.ts:107
+#: src/lib/preferences/general/behaviorSettings.ts:111
 msgid "System"
 msgstr "System"
 
-#: src/lib/preferences/customization/themeCustomization.ts:106
+#: src/lib/preferences/customization/themeCustomization.ts:120
 msgid "Background Color"
 msgstr "Hintergrundfarbe"
 
-#: src/lib/preferences/customization/themeCustomization.ts:107
+#: src/lib/preferences/customization/themeCustomization.ts:121
 msgid "Set the background color of the clipboard dialog"
 msgstr "Hintergrundfarbe des Zwischenablage-Dialogfelds festlegen"
 
-#: src/lib/preferences/customization/themeCustomization.ts:113
+#: src/lib/preferences/customization/themeCustomization.ts:127
 msgid "Text Color"
 msgstr "Textfarbe"
 
-#: src/lib/preferences/customization/themeCustomization.ts:114
+#: src/lib/preferences/customization/themeCustomization.ts:128
 msgid "Set the text color of the clipboard dialog"
 msgstr "Textfarbe des Zwischenablage-Dialogfelds festlegen"
 
-#: src/lib/preferences/customization/themeCustomization.ts:120
+#: src/lib/preferences/customization/themeCustomization.ts:134
 msgid "Item Color"
 msgstr "Elementfarbe"
 
-#: src/lib/preferences/customization/themeCustomization.ts:121
+#: src/lib/preferences/customization/themeCustomization.ts:135
 msgid "Set the background color of clipboard items"
 msgstr "Hintergrundfarbe des Zwischenablage-Dialogfelds festlegen"
 
-#: src/lib/preferences/customization/themeCustomization.ts:127
+#: src/lib/preferences/customization/themeCustomization.ts:141
 msgid "Search Color"
 msgstr "Suche Farbe"
 
-#: src/lib/preferences/customization/themeCustomization.ts:128
+#: src/lib/preferences/customization/themeCustomization.ts:142
 msgid "Set the background color of the search bar"
 msgstr "Hintergrundfarbe der Suchleiste festlegen"
 
-#: src/lib/preferences/dependencies/dependencies.ts:153
-#: src/lib/preferences/dependencies/dependencies.ts:440
-msgid "Libgda Not Installed"
-msgstr "Libgda nicht installiert"
-
-#: src/lib/preferences/dependencies/dependencies.ts:155
-msgid ""
-"Libgda is required to store clipboard history between sessions. Install "
-"either libgda 5.0 or 6.0 with SQLite support to use this feature. After "
-"installing libgda you will need to log out or restart your system."
-msgstr ""
-"Libgda wird benötigt, um den Verlauf der Zwischenablage zwischen den "
-"Sitzungen zu speichern. Installieren Sie entweder libgda 5.0 oder 6.0 mit "
-"SQLite-Unterstützung, um diese Funktion nutzen zu können. Nach der "
-"Installation von libgda müssen Sie sich abmelden oder Ihr System neu starten."
-
-#: src/lib/preferences/dependencies/dependencies.ts:159
-msgid "Install Libgda"
-msgstr "Libgda installieren"
-
-#: src/lib/preferences/dependencies/dependencies.ts:172
-#: src/lib/preferences/dependencies/dependencies.ts:442
+#: src/lib/preferences/dependencies/dependencies.ts:139
+#: src/lib/preferences/dependencies/dependencies.ts:400
 msgid "Highlight.js Not Installed"
 msgstr "Highlight.js nicht installiert"
 
-#: src/lib/preferences/dependencies/dependencies.ts:173
+#: src/lib/preferences/dependencies/dependencies.ts:140
 msgid "Highlight.js is required to display syntax highlighted code."
 msgstr ""
 "Highlight.js ist erforderlich, um syntaxhervorgehobenen Code anzuzeigen."
 
-#: src/lib/preferences/dependencies/dependencies.ts:177
+#: src/lib/preferences/dependencies/dependencies.ts:144
 msgid "Manual Installation"
 msgstr "Manuelle Installation"
 
-#: src/lib/preferences/dependencies/dependencies.ts:191
+#: src/lib/preferences/dependencies/dependencies.ts:158
 msgid ""
 "You can manually install highlight.js by downloading highlight.min.js from "
 "\"Url\" to \"Install Location\"."
@@ -1176,24 +991,24 @@ msgstr ""
 "Sie können highlight.js manuell installieren, indem Sie highlight.min.js von "
 "„Url“ nach „Installationsort“ herunterladen."
 
-#: src/lib/preferences/dependencies/dependencies.ts:208
+#: src/lib/preferences/dependencies/dependencies.ts:175
 msgid "Url"
 msgstr "Url"
 
-#: src/lib/preferences/dependencies/dependencies.ts:217
+#: src/lib/preferences/dependencies/dependencies.ts:184
 msgid "Install Location"
 msgstr "Installationsort"
 
-#: src/lib/preferences/dependencies/dependencies.ts:226
+#: src/lib/preferences/dependencies/dependencies.ts:193
 msgid "Install"
 msgstr "Installieren"
 
-#: src/lib/preferences/dependencies/dependencies.ts:355
-#: src/lib/preferences/dependencies/dependencies.ts:441
+#: src/lib/preferences/dependencies/dependencies.ts:318
+#: src/lib/preferences/dependencies/dependencies.ts:399
 msgid "GSound Not Installed"
 msgstr "GSound nicht installiert"
 
-#: src/lib/preferences/dependencies/dependencies.ts:357
+#: src/lib/preferences/dependencies/dependencies.ts:320
 msgid ""
 "GSound is required to play sound effects. Install GSound to use this "
 "feature. After installing GSound you will need to log out or restart your "
@@ -1203,19 +1018,19 @@ msgstr ""
 "GSound, um diese Funktion nutzen zu können. Nach der Installation von GSound "
 "müssen Sie sich abmelden oder Ihr System neu starten."
 
-#: src/lib/preferences/dependencies/dependencies.ts:360
+#: src/lib/preferences/dependencies/dependencies.ts:323
 msgid "Install GSound"
 msgstr "GSound installieren"
 
-#: src/lib/preferences/dependencies/dependencies.ts:373
+#: src/lib/preferences/dependencies/dependencies.ts:336
 msgid "Starting Highlight.js Download"
 msgstr "Starte herunterladen von Highlight.js"
 
-#: src/lib/preferences/dependencies/dependencies.ts:393
+#: src/lib/preferences/dependencies/dependencies.ts:356
 msgid "Error Installing Highlight.js"
 msgstr "Fehler bei der Installation von Highlight.js"
 
-#: src/lib/preferences/dependencies/dependencies.ts:393
+#: src/lib/preferences/dependencies/dependencies.ts:356
 msgid "Successfully Installed Highlight.js"
 msgstr "Highlight.js erfolgreich installiert"
 
@@ -1249,7 +1064,7 @@ msgid "Languages"
 msgstr "Sprachen"
 
 #: src/lib/preferences/dependencies/dependenciesSettings.ts:321
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:51
+#: src/lib/preferences/shortcuts/searchShortcuts.ts:24
 msgid "Search"
 msgstr "Suche"
 
@@ -1305,81 +1120,94 @@ msgstr ""
 "Verwalten Sie Apps, die aus dem Verlauf der Zwischenablage ausgeschlossen "
 "werden sollen"
 
-#: src/lib/preferences/general/behaviorSettings.ts:14
+#: src/lib/preferences/general/behaviorSettings.ts:26
+#: src/lib/preferences/general/behaviorSettings.ts:190
+msgid "Emoji Search Languages"
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:33
+msgid "Reset to System + English"
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:44
+msgid "Filter languages..."
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:51
+msgid "Search Languages"
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:53
+msgid ""
+"Select the languages used to search emojis. The first active language is "
+"used for emoji names."
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:141
 msgid "Behavior"
 msgstr "Verhalten"
 
-#: src/lib/preferences/general/behaviorSettings.ts:18
+#: src/lib/preferences/general/behaviorSettings.ts:145
+msgid "Enable Clipboard Capture"
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:146
+msgid "Automatically record newly copied items to clipboard history"
+msgstr ""
+
+#: src/lib/preferences/general/behaviorSettings.ts:151
 msgid "Paste on Copy"
 msgstr "Einfügen beim Kopieren"
 
-#: src/lib/preferences/general/behaviorSettings.ts:19
+#: src/lib/preferences/general/behaviorSettings.ts:152
 msgid ""
 "Automatically paste clipboard items when selected from clipboard history"
 msgstr ""
 "Elemente aus der Zwischenablage automatisch einfügen, wenn sie aus dem "
 "Zwischenablageverlauf ausgewählt werden"
 
-#: src/lib/preferences/general/behaviorSettings.ts:24
+#: src/lib/preferences/general/behaviorSettings.ts:157
 msgid "Remember Search Query"
 msgstr "Suchanfrage merken"
 
-#: src/lib/preferences/general/behaviorSettings.ts:25
+#: src/lib/preferences/general/behaviorSettings.ts:158
 msgid ""
 "Remember the search query when closing and reopening the clipboard dialog"
 msgstr ""
 "Die Suchanfrage beim Schließen und erneuten Öffnen des Zwischenablage-"
 "Dialogfelds merken"
 
-#: src/lib/preferences/general/behaviorSettings.ts:30
+#: src/lib/preferences/general/behaviorSettings.ts:163
 msgid "Exclude Pinned Items from Main View"
 msgstr "Angeheftete Elemente aus der Hauptansicht ausschließen"
 
-#: src/lib/preferences/general/behaviorSettings.ts:31
+#: src/lib/preferences/general/behaviorSettings.ts:164
 msgid "Pinned items appear only when searching for pinned items"
 msgstr ""
 "Angeheftete Elemente werden nur angezeigt, wenn nach angehefteten Elementen "
 "gesucht wird"
 
-#: src/lib/preferences/general/behaviorSettings.ts:36
-msgid "Exclude Tagged Items from Main View"
-msgstr "Markierte Elemente aus der Hauptansicht ausschließen"
-
-#: src/lib/preferences/general/behaviorSettings.ts:37
-msgid "Tagged items appear only when searching for tagged items"
-msgstr ""
-"Getaggte Elemente werden nur angezeigt, wenn nach getaggten Elementen "
-"gesucht wird"
-
-#: src/lib/preferences/general/behaviorSettings.ts:42
+#: src/lib/preferences/general/behaviorSettings.ts:169
 msgid "Protect Pinned Items"
 msgstr "Angeheftete Elemente schützen"
 
-#: src/lib/preferences/general/behaviorSettings.ts:43
+#: src/lib/preferences/general/behaviorSettings.ts:170
 msgid "Prevents pinned clipboard items from being deleted"
 msgstr "Verhindert das Löschen von angehefteten Zwischenablage-Elementen"
 
-#: src/lib/preferences/general/behaviorSettings.ts:48
-msgid "Protect Tagged Items"
-msgstr "Markierte Elemente schützen"
-
-#: src/lib/preferences/general/behaviorSettings.ts:49
-msgid "Prevents tagged clipboard items from being deleted"
-msgstr "Verhindert das Löschen von markierten Zwischenablage-Elementen"
-
-#: src/lib/preferences/general/behaviorSettings.ts:54
+#: src/lib/preferences/general/behaviorSettings.ts:175
 msgid "Sync Primary Clipboard"
 msgstr "Primäre Zwischenablage synchronisieren"
 
-#: src/lib/preferences/general/behaviorSettings.ts:55
+#: src/lib/preferences/general/behaviorSettings.ts:176
 msgid "Also copy clipboard items to the primary clipboard"
 msgstr "Auch Zwischenablage-Elemente in die primäre Zwischenablage kopieren"
 
-#: src/lib/preferences/general/behaviorSettings.ts:60
+#: src/lib/preferences/general/behaviorSettings.ts:181
 msgid "Update Date on Copy"
 msgstr "Aktualisiere Datum beim Kopieren"
 
-#: src/lib/preferences/general/behaviorSettings.ts:61
+#: src/lib/preferences/general/behaviorSettings.ts:182
 msgid ""
 "Update the copied date of clipboard items when selected from clipboard "
 "history"
@@ -1392,8 +1220,16 @@ msgstr ""
 msgid "Sound"
 msgstr "Ton"
 
+#: src/lib/preferences/general/feedbackSettings.ts:157
+#: src/lib/preferences/general/feedbackSettings.ts:259
+#: src/lib/preferences/general/feedbackSettings.ts:308
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:43
+msgid "None"
+msgstr "Keine"
+
 #: src/lib/preferences/general/feedbackSettings.ts:162
 #: src/lib/preferences/general/feedbackSettings.ts:310
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:82
 msgid "Click"
 msgstr "Klick"
 
@@ -1478,45 +1314,41 @@ msgstr ""
 msgid "Sound to play when a clipboard item is copied"
 msgstr "Ton, der beim Kopieren eines Clipboard-Elements abgespielt wird"
 
-#: src/lib/preferences/general/historySettings.ts:64
+#: src/lib/preferences/general/historySettings.ts:60 src/prefs.ts:88
 msgid "History"
 msgstr "Verlauf"
 
-#: src/lib/preferences/general/historySettings.ts:70
-msgid "Memory"
-msgstr "Speicher"
-
-#: src/lib/preferences/general/historySettings.ts:71
+#: src/lib/preferences/general/historySettings.ts:66
 msgid "(recommended)"
 msgstr "(empfohlen)"
 
-#: src/lib/preferences/general/historySettings.ts:71
-msgid "SQLite"
-msgstr "SQLite"
-
-#: src/lib/preferences/general/historySettings.ts:72
+#: src/lib/preferences/general/historySettings.ts:66
 msgid "JSON"
 msgstr "JSON"
 
-#: src/lib/preferences/general/historySettings.ts:99
+#: src/lib/preferences/general/historySettings.ts:67
+msgid "Memory"
+msgstr "Speicher"
+
+#: src/lib/preferences/general/historySettings.ts:94
 msgid "Database"
 msgstr "Datenbank"
 
-#: src/lib/preferences/general/historySettings.ts:100
+#: src/lib/preferences/general/historySettings.ts:95
 msgid "Select which database type to use for storing your clipboard"
 msgstr ""
 "Wählen Sie aus, welcher Datenbanktyp zum Speichern Ihrer Zwischenablage "
 "verwendet werden soll"
 
-#: src/lib/preferences/general/historySettings.ts:125
+#: src/lib/preferences/general/historySettings.ts:119
 msgid "Database Location"
 msgstr "Speicherort der Datenbank"
 
-#: src/lib/preferences/general/historySettings.ts:133
+#: src/lib/preferences/general/historySettings.ts:127
 msgid "Clipboard History"
 msgstr "Zwischenablage-Verlauf"
 
-#: src/lib/preferences/general/historySettings.ts:135
+#: src/lib/preferences/general/historySettings.ts:129
 msgid ""
 "Choose what to do with your clipboard history when you restart, log out, or "
 "shut down your system"
@@ -1524,35 +1356,36 @@ msgstr ""
 "Wählen Sie aus, was mit Ihrem Zwischenablageverlauf geschehen soll, wenn Sie "
 "Ihr System neu starten, sich abmelden oder herunterfahren"
 
-#: src/lib/preferences/general/historySettings.ts:137
-#: src/lib/ui/clipboardDialog.ts:131 src/lib/ui/clipboardDialog.ts:239
+#: src/lib/preferences/general/historySettings.ts:131
+#: src/lib/preferences/privacy/privacySettings.ts:109
+#: src/lib/ui/clipboardDialog.ts:99 src/lib/ui/clipboardDialog.ts:207
 #: src/lib/ui/indicator.ts:54
 msgid "Clear"
 msgstr "Leeren"
 
-#: src/lib/preferences/general/historySettings.ts:137
+#: src/lib/preferences/general/historySettings.ts:131
 msgid "Keep All"
 msgstr "Alle behalten"
 
-#: src/lib/preferences/general/historySettings.ts:137
-msgid "Keep Pinned/Tagged"
-msgstr "Angeheftet/Getaggt behalten"
+#: src/lib/preferences/general/historySettings.ts:131
+msgid "Keep Pinned"
+msgstr ""
 
-#: src/lib/preferences/general/historySettings.ts:143
+#: src/lib/preferences/general/historySettings.ts:137
 msgid "History Length"
 msgstr "Länge des Verlaufs"
 
-#: src/lib/preferences/general/historySettings.ts:144
+#: src/lib/preferences/general/historySettings.ts:138
 msgid "Select how many items to keep in the clipboard history"
 msgstr ""
 "Wählen Sie aus, wie viele Elemente im Verlauf der Zwischenablage gespeichert "
 "werden sollen"
 
-#: src/lib/preferences/general/historySettings.ts:150
+#: src/lib/preferences/general/historySettings.ts:144
 msgid "History Time Limit"
 msgstr "Verlauf Zeitlimit"
 
-#: src/lib/preferences/general/historySettings.ts:152
+#: src/lib/preferences/general/historySettings.ts:146
 msgid ""
 "Select how many minutes to keep items in the clipboard history. Set to 0 to "
 "disable the time limit"
@@ -1560,6 +1393,60 @@ msgstr ""
 "Wählen Sie aus, wie viele Minuten Elemente im Zwischenablageverlauf "
 "gespeichert werden sollen. Setzen Sie den Wert auf 0, um die zeitliche "
 "Begrenzung zu deaktivieren"
+
+#: src/lib/preferences/general/historySettings.ts:153
+msgid "Deduplicate Copied Items"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:154
+msgid ""
+"Update existing entries instead of adding duplicates when the same content "
+"is copied"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:159
+msgid "Maximum Image Size (MiB)"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:160
+msgid "Skip storing images larger than this size in clipboard history"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:166
+msgid "Enabled Content Types"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:167
+msgid "Choose which detected clipboard formats are saved to history"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:172
+msgid "Plain Text"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:173
+msgid "Code Snippets"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:174
+msgid "Images"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:175
+msgid "Single File"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:176
+msgid "Multiple Files"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:177
+msgid "Links / URLs"
+msgstr ""
+
+#: src/lib/preferences/general/historySettings.ts:179
+msgid "Colors"
+msgstr ""
 
 #: src/lib/preferences/general/locationsGroup.ts:13
 msgid "Locations"
@@ -1597,163 +1484,235 @@ msgstr ""
 msgid "Copied to clipboard"
 msgstr ""
 
+#: src/lib/preferences/privacy/privacySettings.ts:74
+msgid "Privacy & Security"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:78
+#: src/lib/ui/components/dialogTabBar.ts:29 src/lib/ui/indicator.ts:102
+msgid "Incognito Mode"
+msgstr "Inkognito-Modus"
+
+#: src/lib/preferences/privacy/privacySettings.ts:79
+msgid "Temporarily pause recording new clipboard entries"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:84
+msgid "Sensitive Content Detection"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:86
+msgid ""
+"Wayland does not guarantee a universal secret-MIME flag across all apps. "
+"WinClip excludes known password managers by WM_CLASS, pauses capture while "
+"locked, and stores data with private (0700/0600) permissions."
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:101
+msgid "Storage & Cleanup"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:105
+msgid "Clear Unpinned History"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:106
+msgid "Remove regular clipboard items while keeping pinned entries"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:120
+msgid "Cleared unpinned clipboard items"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:121
+#: src/lib/preferences/privacy/privacySettings.ts:157
+msgid "Enable the WinClip extension to clear active history"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:127
+msgid "Clear All History"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:128
+msgid "Delete every clipboard entry including pinned items"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:131
+#: src/lib/preferences/privacy/privacySettings.ts:146
+msgid "Clear All"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:140
+msgid "Clear All Clipboard History?"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:141
+msgid "This permanently deletes all saved items, including pinned items."
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:156
+msgid "Cleared all clipboard history"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:167
+msgid "Clean Cached Previews"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:168
+msgid "Remove temporary cached thumbnails and preview files from disk"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:171
+msgid "Clean"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:184
+#, javascript-format
+msgid "Removed %d cached preview files"
+msgstr ""
+
+#: src/lib/preferences/privacy/privacySettings.ts:185
+msgid "No cached previews to clean"
+msgstr ""
+
 #: src/lib/preferences/shortcuts/dialogShortcuts.ts:20
 msgid "Open Clipboard Dialog"
 msgstr "Zwischenablage-Dialog öffnen"
 
 #: src/lib/preferences/shortcuts/dialogShortcuts.ts:23
+msgid "Open Emoji Picker"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:26
 msgid "Toggle Incognito Mode"
 msgstr "Inkognito-Modus umschalten"
 
-#: src/lib/preferences/shortcuts/dialogShortcuts.ts:27
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:30
 msgid "Open Clipboard Dialog Behavior"
 msgstr "Verhalten beim Öffnen des Zwischenablage-Dialogfelds"
 
-#: src/lib/preferences/shortcuts/dialogShortcuts.ts:28
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:31
 msgid "Open / Select Next Item"
 msgstr "Öffnen / Nächstes Element auswählen"
 
-#: src/lib/preferences/shortcuts/dialogShortcuts.ts:28
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:31
 msgid "Toggle Dialog"
 msgstr "Dialogfeld ein-/ausblenden"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:20
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:39
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:36
+msgid "Approved Shortcut Conflict Overrides"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:37
+msgid ""
+"Reset previously approved temporary overrides of conflicting system shortcuts"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/dialogShortcuts.ts:40
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:34
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:43
 msgid "Pin Item"
 msgstr "Element anpinnen"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:23
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:39
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:37
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:43
 msgid "Delete Item"
 msgstr "Element löschen"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:24
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:38
 msgid "Holding shift force deletes"
 msgstr "Halten der Umschalt-Taste erzwingt löschen"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:27
-msgid "Edit Item"
-msgstr "Element bearbeiten"
-
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:28
-msgid "Only supported for text and code items"
-msgstr "Nur für Text- und Code-Elemente unterstützt"
-
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:31
-msgid "Edit Title"
-msgstr "Titel bearbeiten"
-
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:34
-msgid "Open Menu"
-msgstr "Menü öffnen"
-
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:38
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:42
 msgid "Middle Click Action"
 msgstr "Mittlere Maustaste"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:73
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:72
 msgid "Swap Copy Shortcut"
 msgstr "Tastenkombinationen für „Kopieren“ vertauschen"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:74
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:73
 msgid "Swap copy and paste shortcuts"
 msgstr "Tastenkombinationen für „Kopieren“ und „Einfügen“ vertauschen"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:79
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:78
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:103
 msgid "Paste Item"
 msgstr "Element einfügen"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:81
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:80
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:82
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:98
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:108
 msgid "Copy Item"
 msgstr "Element kopieren"
 
-#: src/lib/preferences/shortcuts/itemShortcuts.ts:83
-msgid "Activate Default Action"
-msgstr "Standardaktion aktivieren"
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:82
+msgid "Alternative click action"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/itemShortcuts.ts:82
+msgid "Shift"
+msgstr ""
 
 #: src/lib/preferences/shortcuts/navigationShortcuts.ts:12
 msgid "Navigation"
 msgstr "Navigation"
 
 #: src/lib/preferences/shortcuts/navigationShortcuts.ts:15
-msgid "Navigate"
-msgstr "Navigieren"
+msgid "Close Dialog"
+msgstr ""
 
 #: src/lib/preferences/shortcuts/navigationShortcuts.ts:16
+msgid "Next Tab"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:17
+msgid "Previous Tab"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:18
+msgid "Navigate Items"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:19
+msgid "Navigate Controls"
+msgstr ""
+
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:20
 msgid "Jump to Item"
 msgstr "Zum Element springen"
 
-#: src/lib/preferences/shortcuts/navigationShortcuts.ts:17
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:21
 msgid "Jump to Start"
 msgstr "Zum Start springen"
 
-#: src/lib/preferences/shortcuts/navigationShortcuts.ts:18
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:22
 msgid "Jump to End"
 msgstr "Zum Ende springen"
 
-#: src/lib/preferences/shortcuts/navigationShortcuts.ts:19
+#: src/lib/preferences/shortcuts/navigationShortcuts.ts:23
 msgid "Jump to Search"
 msgstr "Zur Suche springen"
 
-#: src/lib/preferences/shortcuts/popupMenuShortcuts.ts:11
-msgid "Popup Menu"
-msgstr "Popup-Menü"
-
-#: src/lib/preferences/shortcuts/popupMenuShortcuts.ts:13
-msgid "Select Item Type"
-msgstr "Elementtyp auswählen"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:35
+#: src/lib/preferences/shortcuts/searchShortcuts.ts:16
 msgid "Scroll"
 msgstr "Scrollen"
 
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:53
-msgid "Toggle Pinned Search"
-msgstr "Fixierte Suche umschalten"
+#: src/lib/preferences/shortcuts/searchShortcuts.ts:26
+msgid "Clear Item Type Filter"
+msgstr ""
 
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:55
-msgid "Clear Item Tag/Type"
-msgstr "Element-Tag/Typ entfernen"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:56
+#: src/lib/preferences/shortcuts/searchShortcuts.ts:27
 msgid "Activate First Item"
 msgstr "Erstes Element aktivieren"
 
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:69
-msgid "Next Item Type"
-msgstr "Nächster Element-Typ"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:70
-msgid "Previous Item Type"
-msgstr "Vorheriger Element-Typ"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:71
-msgid "Next Item Tag"
-msgstr "Nächstes Element-Tag"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:72
-msgid "Previous Item Tag"
-msgstr "Vorheriges Element-Tag"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:73
-msgid "Select Item Tag"
-msgstr "Element-Tag auswählen"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:83
-msgid "Swap Scroll Shortcut"
-msgstr "Tausche Tastenkürzel"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:84
-msgid "Swaps scroll shortcuts of cycling item types and item tags"
-msgstr "Tauscht Tastenkürzel zum Durchschalten von Element-Typ und Element-Tag"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:88
+#: src/lib/preferences/shortcuts/searchShortcuts.ts:28
 msgid "Cycle Item Type"
 msgstr "Element-Typ durchschalten"
-
-#: src/lib/preferences/shortcuts/searchShortcuts.ts:90
-msgid "Cycle Item Tag"
-msgstr "Element-Tag durchschalten"
 
 #: src/lib/preferences/shortcuts/shortcutRow.ts:78
 msgid "Set Shortcut"
@@ -1766,6 +1725,56 @@ msgstr "Tastenkürzel deaktivieren"
 #: src/lib/preferences/shortcuts/shortcutRow.ts:219
 msgid "Disabled"
 msgstr "Deaktiviert"
+
+#: src/lib/ui/clipboardDialog.ts:319 src/lib/ui/clipboardDialog.ts:868
+msgid "Incognito mode active — capture paused"
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:327
+msgid "Resume"
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:773
+msgid "Search emojis..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:774
+msgid "Search kaomojis..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:775
+msgid "Search symbols..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:777 src/lib/ui/searchEntry.ts:229
+msgid "Type to search"
+msgstr "Zum Suchen tippen"
+
+#: src/lib/ui/clipboardDialog.ts:795
+msgid "Loading..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:870
+msgid "Clipboard capture paused"
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:885
+#, javascript-format
+msgid "Search %d items..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:886
+msgid "Search clipboard history..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:890
+#, javascript-format
+msgid "Search %d pinned..."
+msgstr ""
+
+#: src/lib/ui/clipboardDialog.ts:890
+msgid "Search pinned items..."
+msgstr ""
 
 #: src/lib/ui/components/contentInfo.ts:31
 #, javascript-format
@@ -1811,11 +1820,15 @@ msgstr "Fehlende Datei"
 msgid "Error"
 msgstr "Fehler"
 
-#: src/lib/ui/components/editDialog.ts:272
-msgid "Edit Clipboard Item"
-msgstr "Clipboard-Element bearbeiten"
+#: src/lib/ui/components/dialogTabBar.ts:123 src/lib/ui/indicator.ts:105
+msgid "Clear History"
+msgstr "Verlauf löschen"
 
-#: src/lib/ui/components/qrCodeDialog.ts:146
+#: src/lib/ui/components/dialogTabBar.ts:134 src/lib/ui/indicator.ts:106
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: src/lib/ui/components/dialogTabBar.ts:143
 msgid "Close"
 msgstr "Schliessen"
 
@@ -1828,20 +1841,8 @@ msgid "Are you sure you want to clear your clipboard history?"
 msgstr "Möchten Sie wirklich den Verlauf Ihrer Zwischenablage löschen?"
 
 #: src/lib/ui/indicator.ts:43
-msgid "Clear Pinned/Tagged Items"
-msgstr "Fixierte/markierte Elemente löschen"
-
-#: src/lib/ui/indicator.ts:102
-msgid "Incognito Mode"
-msgstr "Inkognito-Modus"
-
-#: src/lib/ui/indicator.ts:105
-msgid "Clear History"
-msgstr "Verlauf löschen"
-
-#: src/lib/ui/indicator.ts:106
-msgid "Settings"
-msgstr "Einstellungen"
+msgid "Clear Pinned Items"
+msgstr ""
 
 #: src/lib/ui/indicator.ts:195
 #, javascript-format
@@ -1853,6 +1854,22 @@ msgstr[1] "%d Dateien"
 #: src/lib/ui/items/characterItem.ts:22
 msgid "Char"
 msgstr "Char"
+
+#: src/lib/ui/items/clipboardItemHeader.ts:18
+msgid "Now"
+msgstr ""
+
+#: src/lib/ui/items/codeItem.ts:23
+msgid "Code"
+msgstr "Code"
+
+#: src/lib/ui/items/colorItem.ts:71
+msgid "Color"
+msgstr "Farbe"
+
+#: src/lib/ui/items/fileItem.ts:52
+msgid "File"
+msgstr "Datei"
 
 #: src/lib/ui/items/filesItem.ts:120
 #, javascript-format
@@ -1868,13 +1885,9 @@ msgid_plural "%d files"
 msgstr[0] "%d Datei"
 msgstr[1] "%d Dateien"
 
-#: src/lib/ui/items/linkItem.ts:95
-msgid "No Title"
-msgstr "Kein Titel"
-
-#: src/lib/ui/items/linkItem.ts:97
-msgid "No Description"
-msgstr "Keine Beschreibung"
+#: src/lib/ui/items/filesItem.ts:140
+msgid "Files"
+msgstr "Dateien"
 
 #: src/lib/ui/items/statusItem.ts:70 src/lib/ui/items/statusItem.ts:104
 msgid "Clipboard is Empty"
@@ -1884,63 +1897,459 @@ msgstr "Zwischenablage ist leer"
 msgid "No Items Found"
 msgstr "Keine Elemente gefunden"
 
-#: src/lib/ui/searchEntry.ts:164
+#: src/lib/ui/pickers/emojiPickerView.ts:60
+#: src/lib/ui/pickers/kaomojiPickerView.ts:42
+#: src/lib/ui/pickers/symbolPickerView.ts:51
+msgid "All"
+msgstr "Alle"
+
+#: src/lib/ui/pickers/emojiPickerView.ts:61
+msgid "Smileys"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:62
+msgid "People"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:63
+msgid "Animals"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:64
+msgid "Food"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:65
+msgid "Travel"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:66
+msgid "Activities"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:67
+msgid "Objects"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:69
+msgid "Flags"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:92
+#, javascript-format
+msgid "Skin tone: %s"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:104
+msgid "No emojis found"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:107
+msgid "All emojis"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:107
+#: src/lib/ui/pickers/symbolPickerView.ts:72
+msgid "Recently used"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:111
+msgid "Select an emoji to paste"
+msgstr ""
+
+#: src/lib/ui/pickers/emojiPickerView.ts:189
+msgid "Recent emoji"
+msgstr ""
+
+#: src/lib/ui/pickers/kaomojiPickerView.ts:55
+msgid "No kaomojis found"
+msgstr ""
+
+#: src/lib/ui/pickers/kaomojiPickerView.ts:58
+msgid "Select a kaomoji to paste"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:52
+msgid "Math"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:53
+msgid "Currency"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:54
+msgid "Arrows"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:55
+msgid "Punctuation"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:56
+msgid "Shapes"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:57
+msgid "Greek"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:58
+msgid "Latin"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:69
+msgid "No symbols found"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:72
+msgid "All symbols"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:75
+msgid "Select a symbol to paste"
+msgstr ""
+
+#: src/lib/ui/pickers/symbolPickerView.ts:111
+#: src/lib/ui/pickers/symbolPickerView.ts:113
+msgid "Recent symbol"
+msgstr ""
+
+#: src/lib/ui/searchEntry.ts:131
 msgid "__All"
 msgstr "__Alle"
 
-#: src/lib/ui/searchEntry.ts:168
+#: src/lib/ui/searchEntry.ts:135
 msgid "__Text"
 msgstr "__Text"
 
-#: src/lib/ui/searchEntry.ts:169
+#: src/lib/ui/searchEntry.ts:136
 msgid "__Code"
 msgstr "__Code"
 
-#: src/lib/ui/searchEntry.ts:170
+#: src/lib/ui/searchEntry.ts:137
 msgid "__Image"
 msgstr "__Bild"
 
-#: src/lib/ui/searchEntry.ts:171
+#: src/lib/ui/searchEntry.ts:138
 msgid "__File"
 msgstr "__Datei"
 
-#: src/lib/ui/searchEntry.ts:172
+#: src/lib/ui/searchEntry.ts:139
 msgid "File__s"
 msgstr "Dateie__n"
 
-#: src/lib/ui/searchEntry.ts:173
+#: src/lib/ui/searchEntry.ts:140
 msgid "__Link"
 msgstr "__Link"
 
-#: src/lib/ui/searchEntry.ts:174
+#: src/lib/ui/searchEntry.ts:141
 msgid "C__haracter"
 msgstr "Z__eichen"
 
-#: src/lib/ui/searchEntry.ts:175
+#: src/lib/ui/searchEntry.ts:142
 msgid "Colo__r"
 msgstr "Fa__rbe"
 
-#: src/lib/ui/searchEntry.ts:290
-msgid "Type to search"
-msgstr "Zum Suchen tippen"
-
-#: src/prefs.ts:76
+#: src/prefs.ts:70
 msgid "General"
 msgstr "Allgemein"
 
-#: src/prefs.ts:97
-msgid "Customization"
-msgstr "Anpassung"
+#: src/prefs.ts:99
+msgid "Appearance"
+msgstr ""
 
-#: src/prefs.ts:114
+#: src/prefs.ts:116
 msgid "Shortcuts"
 msgstr "Tastenkürzel"
+
+#: src/prefs.ts:130
+msgid "Privacy"
+msgstr ""
+
+#~ msgid "Actions"
+#~ msgstr "Aktionen"
+
+#~ msgid "Activate Default Action"
+#~ msgstr "Standardaktion aktivieren"
+
+#~ msgid "Add Action"
+#~ msgstr "Aktion hinzufügen"
+
+#~ msgid "Add Submenu"
+#~ msgstr "Untermenü hinzufügen"
+
+#~ msgid "Character"
+#~ msgstr "Zeichen"
+
+#~ msgid "Clear Item Tag/Type"
+#~ msgstr "Element-Tag/Typ entfernen"
+
+#~ msgid "Clear Pinned/Tagged Items"
+#~ msgstr "Fixierte/markierte Elemente löschen"
+
+#~ msgid ""
+#~ "Clipboard content will be provided via stdin. Capture groups of the "
+#~ "regular expression will be passed as positional parameters $1, $2, $3, ..."
+#~ msgstr ""
+#~ "Der Inhalt der Zwischenablage wird über stdin bereitgestellt. "
+#~ "Erfassungsgruppen des regulären Ausdrucks werden übergeben als "
+#~ "Positionsparameter $1, $2, $3, ..."
+
+#~ msgid "Color Space"
+#~ msgstr "Farbraum"
+
+#~ msgid "Command"
+#~ msgstr "Kommando"
+
+#~ msgid "Convert"
+#~ msgstr "Konvertieren"
+
+#~ msgid "Copy"
+#~ msgstr "Kopieren"
+
+#~ msgid "Customization"
+#~ msgstr "Anpassung"
+
+#~ msgid "Cycle Item Tag"
+#~ msgstr "Element-Tag durchschalten"
+
+#~ msgid "Default Actions"
+#~ msgstr "Standardaktionen"
+
+#~ msgid "Delete"
+#~ msgstr "Löschen"
+
+#~ msgid "Delete Action?"
+#~ msgstr "Aktion löschen?"
+
+#~ msgid "Delete Submenu?"
+#~ msgstr "Untermenü löschen?"
+
+#~ msgid "Deleting the submenu will delete all actions in the submenu"
+#~ msgstr ""
+#~ "Durch das Löschen des Untermenüs werden alle Aktionen im Untermenü "
+#~ "gelöscht"
+
+#~ msgid "Disable Warning"
+#~ msgstr "Warnung deaktivieren"
+
+#~ msgid "Edit"
+#~ msgstr "Bearbeiten"
+
+#~ msgid "Edit Action"
+#~ msgstr "Aktion editieren"
+
+#~ msgid "Edit Clipboard Item"
+#~ msgstr "Clipboard-Element bearbeiten"
+
+#~ msgid "Edit Item"
+#~ msgstr "Element bearbeiten"
+
+#~ msgid "Edit Submenu"
+#~ msgstr "Untermenü bearbeiten"
+
+#~ msgid "Edit Title"
+#~ msgstr "Titel bearbeiten"
+
+#~ msgid "Example"
+#~ msgstr "Beispiel"
+
+#~ msgid "Exclude Tagged Items from Main View"
+#~ msgstr "Markierte Elemente aus der Hauptansicht ausschließen"
+
+#~ msgid "Failed to load Gda"
+#~ msgstr "Gda konnte nicht geladen werden"
 
 #~ msgid "Failed to load database"
 #~ msgstr "Datenbank konnte nicht geladen werden"
 
+#~ msgid "Hex"
+#~ msgstr "Hex"
+
+#~ msgid "Hsl"
+#~ msgstr "Hsl"
+
+#~ msgid "Hwb"
+#~ msgstr "Hwb"
+
+#~ msgid "Ignore"
+#~ msgstr "Ignorieren"
+
+#~ msgid "Install Libgda"
+#~ msgstr "Libgda installieren"
+
+#~ msgid "Keep Pinned/Tagged"
+#~ msgstr "Angeheftet/Getaggt behalten"
+
+#~ msgid "Kind"
+#~ msgstr "Art"
+
+#~ msgid "Lab"
+#~ msgstr "Lab"
+
+#~ msgid "Lch"
+#~ msgstr "Lch"
+
+#~ msgid "Libgda Not Installed"
+#~ msgstr "Libgda nicht installiert"
+
+#~ msgid ""
+#~ "Libgda is required to store clipboard history between sessions. Install "
+#~ "either libgda 5.0 or 6.0 with SQLite support to use this feature. After "
+#~ "installing libgda you will need to log out or restart your system."
+#~ msgstr ""
+#~ "Libgda wird benötigt, um den Verlauf der Zwischenablage zwischen den "
+#~ "Sitzungen zu speichern. Installieren Sie entweder libgda 5.0 oder 6.0 mit "
+#~ "SQLite-Unterstützung, um diese Funktion nutzen zu können. Nach der "
+#~ "Installation von libgda müssen Sie sich abmelden oder Ihr System neu "
+#~ "starten."
+
+#~ msgid "Linear Rgb"
+#~ msgstr "Lineares RGB"
+
+#~ msgid "Link Preview Orientation"
+#~ msgstr "Link-Vorschau-Ausrichtung"
+
+#~ msgid "Name"
+#~ msgstr "Name"
+
+#~ msgid "Navigate"
+#~ msgstr "Navigieren"
+
+#~ msgid "Next Item Tag"
+#~ msgstr "Nächstes Element-Tag"
+
+#~ msgid "Next Item Type"
+#~ msgstr "Nächster Element-Typ"
+
+#~ msgid "No Actions"
+#~ msgstr "Keine Aktionen"
+
+#~ msgid "No Description"
+#~ msgstr "Keine Beschreibung"
+
+#~ msgid "No Title"
+#~ msgstr "Kein Titel"
+
+#~ msgid "Oklab"
+#~ msgstr "Oklab"
+
+#~ msgid "Oklch"
+#~ msgstr "Oklch"
+
+#~ msgid "Only supported for text and code items"
+#~ msgstr "Nur für Text- und Code-Elemente unterstützt"
+
+#~ msgid "Open"
+#~ msgstr "Öffnen"
+
+#~ msgid "Open Menu"
+#~ msgstr "Menü öffnen"
+
+#~ msgid "Open with Browser"
+#~ msgstr "Mit Browser öffnen"
+
+#~ msgid "Open with Default"
+#~ msgstr "Mit Standard öffnen"
+
+#~ msgid "Open with Files"
+#~ msgstr "Mit Dateien öffnen"
+
+#~ msgid "Orientation of the link preview"
+#~ msgstr "Ausrichtung der Link-Vorschau"
+
+#~ msgid "Output"
+#~ msgstr "Ausgabe"
+
+#~ msgid "Paste"
+#~ msgstr "Einfügen"
+
+#~ msgid "Paste as Path"
+#~ msgstr "Als Pfad einfügen"
+
+#~ msgid "Popup Menu"
+#~ msgstr "Popup-Menü"
+
+#~ msgid "Prevents tagged clipboard items from being deleted"
+#~ msgstr "Verhindert das Löschen von markierten Zwischenablage-Elementen"
+
+#~ msgid "Previous Item Tag"
+#~ msgstr "Vorheriges Element-Tag"
+
+#~ msgid "Previous Item Type"
+#~ msgstr "Vorheriger Element-Typ"
+
+#~ msgid "Protect Tagged Items"
+#~ msgstr "Markierte Elemente schützen"
+
+#~ msgid "QR Code"
+#~ msgstr "QR Code"
+
+#~ msgid "Regular Expression"
+#~ msgstr "Regulärer Ausdruck"
+
+#~ msgid "Reset Actions"
+#~ msgstr "Aktionen zurücksetzen"
+
+#~ msgid "Reset Actions?"
+#~ msgstr "Aktionen zurücksetzen?"
+
+#~ msgid "Resetting the actions will delete all custom actions"
+#~ msgstr ""
+#~ "Durch das Zurücksetzen der Aktionen werden alle benutzerdefinierten "
+#~ "Aktionen gelöscht"
+
+#~ msgid "Restore"
+#~ msgstr "Wiederherstellen"
+
+#~ msgid "Restore Built-In Actions"
+#~ msgstr "Integrierte Aktionen wiederherstellen"
+
+#~ msgid "Restore Built-In Actions?"
+#~ msgstr "Integrierte Aktionen wiederherstellen?"
+
+#~ msgid ""
+#~ "Restoring the built-in actions will restore built-in actions that were "
+#~ "removed. Custom actions will remain unchanged"
+#~ msgstr ""
+#~ "Durch das Wiederherstellen der integrierten Aktionen werden entfernte "
+#~ "integrierte Aktionen wiederhergestellt. Benutzerdefinierte Aktionen "
+#~ "bleiben unverändert"
+
+#~ msgid "Rgb"
+#~ msgstr "Rgb"
+
+#~ msgid "SQLite"
+#~ msgstr "SQLite"
+
+#~ msgid "Save"
+#~ msgstr "Speichern"
+
+#~ msgid "Select Item Tag"
+#~ msgstr "Element-Tag auswählen"
+
+#~ msgid "Select Item Type"
+#~ msgstr "Elementtyp auswählen"
+
+#~ msgid "Select how to handle the output"
+#~ msgstr "Wählen Sie aus, wie die Ausgabe behandelt werden soll"
+
+#~ msgid "Select which color space to convert to"
+#~ msgstr "Wählen Sie den Farbraum aus, in den konvertiert werden soll"
+
+#~ msgid "Select which types are allowed"
+#~ msgstr "Wählen Sie aus, welche Typen zulässig sind"
+
+#~ msgid "Set default actions that trigger when holding control"
+#~ msgstr ""
+#~ "Standardaktionen festlegen, die beim Halten der Strg-Taste ausgelöst "
+#~ "werden"
+
 #~ msgid "Set the color scheme of the custom theme"
 #~ msgstr "Legen Sie das Farbschema des benutzerdefinierten Designs fest"
+
+#~ msgid "Shortcut"
+#~ msgstr "Tastenkürzel"
 
 #~ msgid "Show Clipboard Content in Indicator"
 #~ msgstr "Inhalt der Zwischenablage in Indikator anzeigen"
@@ -1958,5 +2367,36 @@ msgstr "Tastenkürzel"
 #~ msgstr ""
 #~ "Zwischenablage-Verlauf im Speicher statt auf der Festplatte speichern"
 
+#~ msgid "Swap Scroll Shortcut"
+#~ msgstr "Tausche Tastenkürzel"
+
+#~ msgid "Swaps scroll shortcuts of cycling item types and item tags"
+#~ msgstr ""
+#~ "Tauscht Tastenkürzel zum Durchschalten von Element-Typ und Element-Tag"
+
+#~ msgid "Tagged items appear only when searching for tagged items"
+#~ msgstr ""
+#~ "Getaggte Elemente werden nur angezeigt, wenn nach getaggten Elementen "
+#~ "gesucht wird"
+
+#~ msgid ""
+#~ "The regular expression does not use any flags for matching. Leaving this "
+#~ "empty will match everything."
+#~ msgstr ""
+#~ "Der reguläre Ausdruck verwendet keine Flags für die Übereinstimmung. Wenn "
+#~ "dieses Feld leer bleibt, wird alles abgeglichen."
+
+#~ msgid "Toggle Pinned Search"
+#~ msgstr "Fixierte Suche umschalten"
+
+#~ msgid "Type"
+#~ msgstr "Typ"
+
+#~ msgid "Types"
+#~ msgstr "Typen"
+
 #~ msgid "Use In-Memory Database"
 #~ msgstr "In-Memory-Datenbank verwenden"
+
+#~ msgid "Xyz"
+#~ msgstr "Xyz"
