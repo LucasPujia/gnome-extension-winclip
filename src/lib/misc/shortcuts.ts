@@ -9,8 +9,6 @@ import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.j
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import type CopyousExtension from '../../extension.js';
-import { instanceofAction, instanceofActionSubmenu, loadConfig } from '../common/actions.js';
-import { getActionsConfigPath } from '../common/constants.js';
 import { registerClass } from '../common/gjs.js';
 import type { SignalMethods } from '../common/gjs.js';
 import { ConflictDialog } from '../ui/components/conflictDialog.js';
@@ -28,10 +26,6 @@ export const Shortcut = {
 
 	Pin: 'pin-item-shortcut',
 	Delete: 'delete-item-shortcut',
-	Edit: 'edit-item-shortcut',
-	EditTitle: 'edit-title-shortcut',
-	Menu: 'open-menu-shortcut',
-	TogglePinnedSearch: 'toggle-pinned-search-shortcut',
 } as const;
 
 export type Shortcut = (typeof Shortcut)[keyof typeof Shortcut];
@@ -85,11 +79,8 @@ export class ShortcutManager extends GObject.Object {
 	private _actor: Clutter.Actor | null;
 
 	private _shortcuts: { [shortcut in Shortcut]?: ShortcutBinding } = {};
-	private _actions: { [shortcut in string]: string } = {};
 	private _shiftL: boolean = false;
 	private _shiftR: boolean = false;
-
-	private _monitor: Gio.FileMonitor;
 
 	private _conflictResolver: KeybindConflictResolver;
 	private _grabbed = new Map<string, GrabbedAction>();
@@ -118,10 +109,6 @@ export class ShortcutManager extends GObject.Object {
 
 		this.registerShortcut(Shortcut.Pin);
 		this.registerShortcut(Shortcut.Delete);
-		this.registerShortcut(Shortcut.Edit);
-		this.registerShortcut(Shortcut.EditTitle);
-		this.registerShortcut(Shortcut.Menu);
-		this.registerShortcut(Shortcut.TogglePinnedSearch);
 
 		this.ext.settings.connectObject(
 			`changed::${Shortcut.Open}`,
@@ -147,18 +134,6 @@ export class ShortcutManager extends GObject.Object {
 			() => (this._actor = null),
 			this,
 		);
-
-		this._monitor = getActionsConfigPath(ext).monitor(Gio.FileMonitorFlags.NONE, null);
-		this._monitor.connectObject(
-			'changed',
-			async (_source: unknown, _file: unknown, _otherFile: unknown, eventType: Gio.FileMonitorEvent) => {
-				if (eventType === Gio.FileMonitorEvent.CHANGES_DONE_HINT) {
-					await this.updateActions();
-				}
-			},
-			this,
-		);
-		this.updateActions(true).catch(() => {});
 
 		this.syncGlobalShortcuts();
 	}
@@ -390,25 +365,6 @@ export class ShortcutManager extends GObject.Object {
 		this.notify('shift');
 	}
 
-	private async updateActions(save: boolean = false) {
-		this._actions = {};
-
-		const actions = await loadConfig(this.ext, save);
-		for (const action of actions.actions) {
-			if (instanceofActionSubmenu(action)) {
-				for (const subAction of action.actions) {
-					for (const shortcut of subAction.shortcut ?? []) {
-						this._actions[shortcut] = subAction.id;
-					}
-				}
-			} else if (instanceofAction(action)) {
-				for (const shortcut of action.shortcut ?? []) {
-					this._actions[shortcut] = action.id;
-				}
-			}
-		}
-	}
-
 	get shift(): boolean {
 		return this._shiftL || this._shiftR;
 	}
@@ -419,11 +375,6 @@ export class ShortcutManager extends GObject.Object {
 			if (binding.shortcuts.includes(accelerator)) return key as Shortcut;
 		}
 		return null;
-	}
-
-	public getActionForKeyBinding(keyval: number, mask: Clutter.ModifierType): string | null {
-		const accelerator = ShortcutManager.acceleratorName(mask, keyval);
-		return this._actions[accelerator] ?? null;
 	}
 
 	public destroy(): void {
@@ -457,8 +408,6 @@ export class ShortcutManager extends GObject.Object {
 		this.ext.settings.disconnectObject(this);
 		this._shortcuts = {};
 		this._actor?.disconnectObject(this);
-		this._monitor?.disconnectObject(this);
-		this._monitor.cancel();
 	}
 
 	private static acceleratorName(mask: Clutter.ModifierType, keyval: number): string {

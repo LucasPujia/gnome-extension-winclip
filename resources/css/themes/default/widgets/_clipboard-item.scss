@@ -1,24 +1,3 @@
-@mixin header_color($color) {
-	color: $color;
-
-	.clipboard-item-header-buttons {
-		// prettier-ignore
-		.clipboard-item-header-button {
-			&:checked {
-				@include button(normal, $c: $color, $tc: #ffffff, $style: default);
-				&:focus { @include button(focus, $c: $color, $tc: #ffffff, $style: default); }
-				&:hover { @include button(hover, $c: $color, $tc: #ffffff, $style: default); }
-				&:insensitive { @include button(insensitive, $c: $color, $tc: #ffffff, $style: default); }
-				&:active { @include button(active, $c: $color, $tc: #ffffff, $style: default); }
-			}
-		}
-
-		.clipboard-item-tag-button {
-			color: $color;
-		}
-	}
-}
-
 .clipboard-item {
 	@extend %surface_card;
 	border-radius: $base_border_radius * 2;
@@ -46,20 +25,6 @@
 			padding-right: $base_padding * 1.5;
 		}
 
-		// Tag colors
-		// prettier-ignore
-		& {
-			&.blue { @include header_color($tag_color_blue); }
-			&.teal { @include header_color($tag_color_teal); }
-			&.green { @include header_color($tag_color_green); }
-			&.yellow { @include header_color($tag_color_yellow); }
-			&.orange { @include header_color($tag_color_orange); }
-			&.red { @include header_color($tag_color_red); }
-			&.pink { @include header_color($tag_color_pink); }
-			&.purple { @include header_color($tag_color_purple); }
-			&.slate { @include header_color($tag_color_slate); }
-		}
-
 		// Header icon
 		.clipboard-item-header-icon {
 			icon-size: $scalable_icon_size; // 16px
@@ -76,14 +41,6 @@
 				font-weight: bold;
 			}
 
-			// Title entry (inline editing)
-			.clipboard-item-title-entry {
-				@extend %reset;
-				font-weight: bold;
-				padding-top: $base_padding - 1px;
-				color: $fg_color;
-			}
-
 			// Time label
 			.event-time {
 				@extend %caption;
@@ -95,26 +52,22 @@
 
 		// Header buttons
 		.clipboard-item-header-buttons {
+			spacing: 2px;
+
 			.clipboard-item-header-button {
 				@extend %notification_button;
 
 				StIcon {
-					icon-size: $scalable_icon_size - to_em(4px);
+					icon-size: 15px;
 					-st-icon-style: symbolic;
 				}
 
-				margin: 2px;
-				padding: $base_padding;
+				margin: 1px;
+				padding: 5px;
+				min-width: 26px;
+				min-height: 26px;
 				border-radius: $forced_circular_radius; // make circular
 				color: $fg_color;
-
-				// prettier-ignore
-				&.menu-button {
-					background-color: transparent;
-					&:focus { @include button(focus, $style: notification); }
-					&:hover { @include button(hover, $style: notification); }
-					&:active { @include button(active, $style: notification); }
-				}
 
 				// prettier-ignore
 				&:checked {
@@ -124,16 +77,6 @@
 					&:hover { @include button(hover, $c: -st-accent-color, $tc: -st-accent-fg-color, $style: default); }
 					&:insensitive { @include button(insensitive, $c: -st-accent-color, $tc: -st-accent-fg-color, $style: default); }
 					&:active { @include button(active, $c: -st-accent-color, $tc: -st-accent-fg-color, $style: default); }
-				}
-			}
-
-			.clipboard-item-tag-button {
-				margin: 2px;
-				padding: 4px 3px 3px 4px;
-
-				StIcon {
-					icon-size: $scalable_icon_size;
-					-st-icon-style: symbolic;
 				}
 			}
 		}

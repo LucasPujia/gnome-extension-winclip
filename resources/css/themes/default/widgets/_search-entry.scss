@@ -1,18 +1,5 @@
 $search_bg_color: $card_bg_color;
 
-@mixin item_button_color($color) {
-	color: $color;
-
-	&:focus {
-		$fc: transparentize($color, 0.5);
-		@include focus_ring($fc: $fc);
-	}
-
-	&:hover .search-entry-icon {
-		icon-shadow: 0 0 2px $text_shadow_color;
-	}
-}
-
 .clipboard-dialog {
 	// Search entry
 	.clipboard-search-entry {
@@ -61,19 +48,6 @@ $search_bg_color: $card_bg_color;
 
 			&.item-button {
 				padding: $base_padding * 0.5 + 1px;
-
-				// prettier-ignore
-				& {
-					&.blue { @include item_button_color($tag_color_blue); }
-					&.teal { @include item_button_color($tag_color_teal); }
-					&.green { @include item_button_color($tag_color_green); }
-					&.yellow { @include item_button_color($tag_color_yellow); }
-					&.orange { @include item_button_color($tag_color_orange); }
-					&.red { @include item_button_color($tag_color_red); }
-					&.pink { @include item_button_color($tag_color_pink); }
-					&.purple { @include item_button_color($tag_color_purple); }
-					&.slate { @include item_button_color($tag_color_slate); }
-				}
 
 				.search-entry-icon {
 					padding-bottom: 2px;

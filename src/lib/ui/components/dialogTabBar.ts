@@ -67,13 +67,17 @@ export class IncognitoButton extends St.Button {
 	},
 	Signals: {
 		'tab-changed': { param_types: [GObject.TYPE_STRING] },
+		'clear-history': {},
 		'open-settings': {},
+		'close': {},
 	},
 })
 export class DialogTabBar extends St.BoxLayout {
+	public readonly closeButton: St.Button;
 	private _activeTab: DialogTab = DialogTab.Clipboard;
 	private _visibleTabs: Set<DialogTab> = new Set(DialogTabs);
 	private readonly _buttons = new Map<DialogTab, St.Button>();
+	private readonly _clearButton: St.Button;
 
 	constructor(private ext: CopyousExtension) {
 		super({
@@ -113,6 +117,15 @@ export class DialogTabBar extends St.BoxLayout {
 		});
 		this.add_child(utilsBox);
 
+		this._clearButton = new St.Button({
+			style_class: 'tab-util-btn',
+			can_focus: true,
+			accessible_name: _('Clear History'),
+			child: new St.Icon({ gicon: loadIcon(ext, Icon.Delete) }),
+		});
+		this._clearButton.connect('clicked', () => this.emit('clear-history'));
+		utilsBox.add_child(this._clearButton);
+
 		utilsBox.add_child(new IncognitoButton(ext, { style_class: 'tab-util-btn' }));
 
 		const settingsBtn = new St.Button({
@@ -124,6 +137,15 @@ export class DialogTabBar extends St.BoxLayout {
 		settingsBtn.connect('clicked', () => this.emit('open-settings'));
 		utilsBox.add_child(settingsBtn);
 
+		this.closeButton = new St.Button({
+			style_class: 'tab-util-btn close-btn',
+			can_focus: true,
+			accessible_name: _('Close'),
+			child: new St.Icon({ gicon: loadIcon(ext, Icon.Close) }),
+		});
+		this.closeButton.connect('clicked', () => this.emit('close'));
+		utilsBox.add_child(this.closeButton);
+
 		this.ext.settings.connectObject('changed::visible-tabs', this.updateVisibleTabs.bind(this), this);
 		this.updateVisibleTabs();
 		this.updateActiveStyles();
@@ -134,12 +156,34 @@ export class DialogTabBar extends St.BoxLayout {
 		super.destroy();
 	}
 
+	public setClearVisible(visible: boolean): void {
+		this._clearButton.visible = visible;
+	}
+
+	public setClearSensitive(sensitive: boolean): void {
+		this._clearButton.reactive = sensitive;
+		this._clearButton.can_focus = sensitive;
+		if (sensitive) {
+			this._clearButton.remove_style_pseudo_class('insensitive');
+		} else {
+			this._clearButton.add_style_pseudo_class('insensitive');
+		}
+	}
+
 	public isTabVisible(tab: DialogTab): boolean {
 		return this._visibleTabs.has(tab);
 	}
 
 	public getFirstVisibleTab(): DialogTab {
 		return DialogTabs.find((tab) => this._visibleTabs.has(tab)) ?? DialogTab.Clipboard;
+	}
+
+	public cycleTab(delta: 1 | -1): void {
+		const visible = DialogTabs.filter((tab) => this._visibleTabs.has(tab));
+		if (visible.length <= 1) return;
+		const idx = visible.indexOf(this._activeTab);
+		const next = visible[(idx + delta + visible.length) % visible.length]!;
+		this.activeTab = next;
 	}
 
 	private updateVisibleTabs() {

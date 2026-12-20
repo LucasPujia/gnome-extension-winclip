@@ -103,7 +103,7 @@ export class StorageManagementGroup extends Adw.PreferencesGroup {
 
 		const clearUnpinnedRow = new Adw.ActionRow({
 			title: _('Clear Unpinned History'),
-			subtitle: _('Remove regular clipboard items while keeping pinned and tagged entries'),
+			subtitle: _('Remove regular clipboard items while keeping pinned entries'),
 		});
 		const clearUnpinnedButton = new Gtk.Button({
 			label: _('Clear'),
@@ -125,7 +125,7 @@ export class StorageManagementGroup extends Adw.PreferencesGroup {
 
 		const clearAllRow = new Adw.ActionRow({
 			title: _('Clear All History'),
-			subtitle: _('Delete every clipboard entry including pinned and tagged items'),
+			subtitle: _('Delete every clipboard entry including pinned items'),
 		});
 		const clearAllButton = new Gtk.Button({
 			label: _('Clear All'),
@@ -138,7 +138,7 @@ export class StorageManagementGroup extends Adw.PreferencesGroup {
 		clearAllButton.connect('clicked', () => {
 			const dialog = new Adw.AlertDialog({
 				heading: _('Clear All Clipboard History?'),
-				body: _('This permanently deletes all saved items, including pinned and tagged items.'),
+				body: _('This permanently deletes all saved items, including pinned items.'),
 				default_response: 'cancel',
 				close_response: 'cancel',
 			});

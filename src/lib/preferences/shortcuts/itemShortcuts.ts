@@ -11,6 +11,20 @@ import { makeResettable } from '../utils.js';
 import { ShortcutRow } from './shortcutRow.js';
 
 @registerClass()
+class KeycapRow extends Adw.ActionRow {
+	constructor(title: string, subtitle: string, keycaps: string[]) {
+		super({ title, subtitle });
+
+		const box = new Gtk.Box({ css_name: 'shortcut-label', valign: Gtk.Align.CENTER, spacing: 4 });
+		keycaps.forEach((cap, index) => {
+			if (index > 0) box.append(new Gtk.Label({ label: '+' }));
+			box.append(new Gtk.Label({ css_classes: ['keycap'], label: cap }));
+		});
+		this.add_suffix(box);
+	}
+}
+
+@registerClass()
 export class ItemShortcuts extends Adw.PreferencesGroup {
 	constructor(prefs: Preferences) {
 		super({
@@ -24,16 +38,6 @@ export class ItemShortcuts extends Adw.PreferencesGroup {
 		deleteItem.subtitle = _('Holding shift force deletes');
 		this.add(deleteItem);
 
-		const editItem = new ShortcutRow(_('Edit Item'), '', true);
-		editItem.subtitle = _('Only supported for text and code items');
-		this.add(editItem);
-
-		const editTitle = new ShortcutRow(_('Edit Title'), '', true);
-		this.add(editTitle);
-
-		const openMenu = new ShortcutRow(_('Open Menu'), '', true);
-		this.add(openMenu);
-
 		const middleClickAction = new Adw.ComboRow({
 			title: _('Middle Click Action'),
 			model: Gtk.StringList.new([_('None'), _('Pin Item'), _('Delete Item')]),
@@ -44,16 +48,10 @@ export class ItemShortcuts extends Adw.PreferencesGroup {
 		const settings: CopyousSettings = prefs.getSettings();
 		settings.bind('pin-item-shortcut', pinItem, 'shortcuts', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('delete-item-shortcut', deleteItem, 'shortcuts', Gio.SettingsBindFlags.DEFAULT);
-		settings.bind('edit-item-shortcut', editItem, 'shortcuts', Gio.SettingsBindFlags.DEFAULT);
-		settings.bind('edit-title-shortcut', editTitle, 'shortcuts', Gio.SettingsBindFlags.DEFAULT);
-		settings.bind('open-menu-shortcut', openMenu, 'shortcuts', Gio.SettingsBindFlags.DEFAULT);
 		bind_enum(settings, 'middle-click-action', middleClickAction, 'selected');
 
 		makeResettable(pinItem, settings, 'pin-item-shortcut');
 		makeResettable(deleteItem, settings, 'delete-item-shortcut');
-		makeResettable(editItem, settings, 'edit-item-shortcut');
-		makeResettable(editTitle, settings, 'edit-title-shortcut');
-		makeResettable(openMenu, settings, 'open-menu-shortcut');
 		makeResettable(middleClickAction, settings, 'middle-click-action');
 	}
 }
@@ -65,6 +63,7 @@ export class ItemActivationShortcuts extends Adw.PreferencesGroup {
 	private readonly _swapCopyPasteRow: Adw.SwitchRow;
 	private readonly _pasteRow: ShortcutRow;
 	private readonly _copyRow: ShortcutRow;
+	private readonly _shiftClickRow: KeycapRow;
 
 	constructor(prefs: Preferences) {
 		super();
@@ -80,7 +79,8 @@ export class ItemActivationShortcuts extends Adw.PreferencesGroup {
 		this.add(this._pasteRow);
 		this._copyRow = new ShortcutRow(_('Copy Item'), '<Shift>Return space');
 		this.add(this._copyRow);
-		this.add(new ShortcutRow(_('Activate Default Action'), '<Ctrl>Return space'));
+		this._shiftClickRow = new KeycapRow(_('Copy Item'), _('Alternative click action'), [_('Shift'), _('Click')]);
+		this.add(this._shiftClickRow);
 
 		this._settings = prefs.getSettings();
 		this._settings.bind('swap-copy-shortcut', this._swapCopyPasteRow, 'active', null);
@@ -95,12 +95,18 @@ export class ItemActivationShortcuts extends Adw.PreferencesGroup {
 		if (!pasteOnCopy) {
 			this._pasteRow.shortcuts = [];
 			this._copyRow.shortcuts = ['Return space'];
+			this._shiftClickRow.title = _('Copy Item');
+			this._shiftClickRow.sensitive = false;
 		} else if (this._swapCopyPasteRow.active) {
 			this._pasteRow.shortcuts = ['<Shift>Return space'];
 			this._copyRow.shortcuts = ['Return space'];
+			this._shiftClickRow.title = _('Paste Item');
+			this._shiftClickRow.sensitive = true;
 		} else {
 			this._pasteRow.shortcuts = ['Return space'];
 			this._copyRow.shortcuts = ['<Shift>Return space'];
+			this._shiftClickRow.title = _('Copy Item');
+			this._shiftClickRow.sensitive = true;
 		}
 	}
 }

@@ -42,24 +42,14 @@
 		}
 	}
 
-	.sub-header {
-		.sub-title {
-			color: $win11_text;
-		}
-
-		.sub-count {
-			background-color: $win11_tertiary;
-			color: $win11_text_muted;
-		}
-	}
-
 	.clipboard-search-entry {
 		background-color: $win11_card;
 		border: 1px solid $win11_card_border;
 		border-radius: 8px;
 		box-shadow: none;
 		color: $win11_text;
-		padding: 4px 8px;
+		padding: 2px 6px;
+		font-size: 9.5pt;
 		max-width: 1000px;
 
 		&:hover {
@@ -69,7 +59,7 @@
 		&:focus {
 			background-color: $win11_card;
 			border-color: $win11_accent;
-			box-shadow: inset 0 0 0 1px $win11_accent;
+			box-shadow: inset 0 0 0 1px $win11_accent !important;
 		}
 
 		StLabel.hint-text {
@@ -83,6 +73,7 @@
 		border-radius: 8px;
 		box-shadow: none;
 		color: $win11_text;
+		font-size: 9.5pt;
 
 		&:hover {
 			background-color: $win11_card_hover;
@@ -94,16 +85,33 @@
 		}
 
 		&:focus {
+			background-color: $win11_card_hover;
 			border-color: $win11_accent;
-			box-shadow: inset 0 0 0 1px $win11_accent;
+			box-shadow: inset 0 0 0 1px $win11_accent !important;
 		}
 
 		&.pinned {
-			border-color: transparentize($win11_accent, 0.25);
+			border-color: transparentize($win11_accent, 0.35);
 		}
 
 		.pinned-dot {
 			background-color: $win11_accent;
+		}
+
+		.card-time {
+			color: $win11_time;
+			background-color: transparentize($win11_card, 0.14);
+		}
+
+		&:hover .card-time,
+		&:focus .card-time {
+			background-color: transparentize($win11_card_hover, 0.14);
+		}
+
+		&.link-item {
+			.link-url {
+				color: $win11_link;
+			}
 		}
 
 		.clipboard-item-header {
@@ -122,7 +130,28 @@
 		}
 
 		.clipboard-item-box {
-			padding: 6px 0 8px 0;
+			padding: 7px 0;
+		}
+
+		&.image-item.no-header.no-image-info,
+		&.color-item.no-header {
+			.clipboard-item-box {
+				padding: 0;
+			}
+
+			&:focus {
+				.image-box,
+				.color-box {
+					box-shadow: inset 0 0 0 1px $win11_accent !important;
+				}
+			}
+		}
+	}
+
+	.picker-cell,
+	.picker-kaomoji-cell {
+		&:focus {
+			box-shadow: inset 0 0 0 1px $win11_accent !important;
 		}
 	}
 

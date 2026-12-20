@@ -4,18 +4,15 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
-import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import type CopyousExtension from '../../extension.js';
-import { ItemType, ItemTypes, Tag, Tags } from '../common/constants.js';
+import { ItemType, ItemTypes } from '../common/constants.js';
 import { enumParamSpec, registerClass } from '../common/gjs.js';
 import { Icon, loadIcon } from '../common/icons.js';
 import { ClipboardEntry } from '../database/database.js';
 import { ButtonMask } from '../misc/compatibility.js';
-import { Shortcut } from '../misc/shortcuts.js';
-import { TagsItem } from './components/tagsItem.js';
 
 function localeContains(collator: Intl.Collator, text: string, query: string): boolean {
 	for (let offset = 0; offset <= text.length - query.length; offset++) {
@@ -40,8 +37,6 @@ export type SearchChange = (typeof SearchChange)[keyof typeof SearchChange];
 		'query': GObject.ParamSpec.string('query', null, null, GObject.ParamFlags.READABLE, ''),
 		'pinned': GObject.ParamSpec.boolean('pinned', null, null, GObject.ParamFlags.READABLE, false),
 		'exclude-pinned': GObject.ParamSpec.boolean('exclude-pinned', null, null, GObject.ParamFlags.READABLE, false),
-		'tag': GObject.ParamSpec.string('tag', null, null, GObject.ParamFlags.READABLE, ''),
-		'exclude-tagged': GObject.ParamSpec.boolean('exclude-tagged', null, null, GObject.ParamFlags.READABLE, false),
 		'type': GObject.ParamSpec.string('type', null, null, GObject.ParamFlags.READABLE, ''),
 	},
 })
@@ -51,8 +46,6 @@ export class SearchQuery extends GObject.Object {
 		readonly query: string,
 		readonly pinned: boolean,
 		readonly excludePinned: boolean,
-		readonly tag: Tag | null,
-		readonly excludeTagged: boolean,
 		readonly type: ItemType | null,
 		private readonly collator: Intl.Collator,
 	) {
@@ -63,16 +56,12 @@ export class SearchQuery extends GObject.Object {
 		return (!this.pinned && !this.excludePinned) || this.pinned === pinned;
 	}
 
-	public matchesTag(tag: Tag | null): boolean {
-		return (this.tag === null && !this.excludeTagged) || this.tag === tag;
-	}
-
 	public matchesType(type: ItemType): boolean {
 		return this.type === null || this.type === type;
 	}
 
-	public matchesProperties(pinned: boolean, tag: Tag | null, type: ItemType): boolean {
-		return this.matchesPinned(pinned) && this.matchesTag(tag) && this.matchesType(type);
+	public matchesProperties(pinned: boolean, type: ItemType): boolean {
+		return this.matchesPinned(pinned) && this.matchesType(type);
 	}
 
 	public matchesQuery(...text: string[]): boolean {
@@ -87,22 +76,12 @@ export class SearchQuery extends GObject.Object {
 		if (this.change === SearchChange.LessStrict && state) return true;
 		if (this.change === SearchChange.MoreStrict && !state) return false;
 
-		if (!this.matchesProperties(entry.pinned, entry.tag, entry.type)) return false;
-		if (this.matchesQuery(...text)) return true;
-		return entry.title ? this.matchesQuery(entry.title) : false;
+		if (!this.matchesProperties(entry.pinned, entry.type)) return false;
+		return this.matchesQuery(...text);
 	}
 
 	public withChange(change: SearchChange): SearchQuery {
-		return new SearchQuery(
-			change,
-			this.query,
-			this.pinned,
-			this.excludePinned,
-			this.tag,
-			this.excludeTagged,
-			this.type,
-			this.collator,
-		);
+		return new SearchQuery(change, this.query, this.pinned, this.excludePinned, this.type, this.collator);
 	}
 
 	public equals(other: SearchQuery): boolean {
@@ -110,8 +89,6 @@ export class SearchQuery extends GObject.Object {
 			this.query === other.query &&
 			this.pinned === other.pinned &&
 			this.excludePinned === other.excludePinned &&
-			this.tag === other.tag &&
-			this.excludeTagged === other.excludeTagged &&
 			this.type === other.type
 		);
 	}
@@ -136,13 +113,11 @@ class ItemPopupMenuItem extends PopupMenu.PopupMenuItem {
 }
 
 type ItemPopupMenuSignals = {
-	'tag-changed': [Tag | null];
 	'selected-changed': [ItemType | null];
 	'open-state-changed': [boolean];
 };
 
 class ItemPopupMenu extends PopupMenu.PopupMenu<ItemPopupMenuSignals> {
-	private readonly _tagsItem: TagsItem;
 	private readonly _all: ItemPopupMenuItem;
 	private readonly _options: { [type in ItemType]: ItemPopupMenuItem };
 	private _selected: ItemType | null = null;
@@ -151,14 +126,6 @@ class ItemPopupMenu extends PopupMenu.PopupMenu<ItemPopupMenuSignals> {
 		super(sourceActor, arrowAlignment, arrowSide);
 
 		this.actor.add_style_class_name('search-popup-menu');
-
-		// Tags
-		this._tagsItem = new TagsItem();
-		this._tagsItem.connect('tag-changed', () => {
-			this.close(BoxPointer.PopupAnimation.FADE);
-			this.emit('tag-changed', this._tagsItem.tag);
-		});
-		this.addMenuItem(this._tagsItem);
 
 		// Types
 		this._all = this.addItem(_('__All'), null);
@@ -185,25 +152,6 @@ class ItemPopupMenu extends PopupMenu.PopupMenu<ItemPopupMenuSignals> {
 				const unicode = Clutter.keysym_to_unicode(key);
 				if (unicode === 0) return;
 
-				// Select tag with number
-				if (key === Clutter.KEY_0 || key === Clutter.KEY_KP_0) {
-					this._tagsItem.tag = null;
-					this.close(BoxPointer.PopupAnimation.FADE);
-					this.emit('tag-changed', null);
-					return;
-				}
-
-				const isNum = key >= Clutter.KEY_1 && key <= Clutter.KEY_9;
-				if (isNum || (key >= Clutter.KEY_KP_1 && key <= Clutter.KEY_KP_9)) {
-					const i = isNum ? key - Clutter.KEY_1 : key - Clutter.KEY_KP_1;
-					let tag = Tags[i] ?? null;
-					tag = this._tagsItem.tag === tag ? null : tag;
-					this._tagsItem.tag = tag;
-					this.close(BoxPointer.PopupAnimation.FADE);
-					this.emit('tag-changed', tag);
-					return;
-				}
-
 				// Activate the item with the mnemonic
 				const char = String.fromCharCode(unicode).toLocaleLowerCase();
 				for (const menuItem of [this._all, ...Object.values(this._options)]) {
@@ -222,17 +170,6 @@ class ItemPopupMenu extends PopupMenu.PopupMenu<ItemPopupMenuSignals> {
 		item.connect('activate', () => (this.selected = type));
 		this.addMenuItem(item);
 		return item;
-	}
-
-	get tag() {
-		return this._tagsItem.tag;
-	}
-
-	set tag(tag: Tag | null) {
-		if (this._tagsItem.tag === tag) return;
-
-		this._tagsItem.tag = tag;
-		this.emit('tag-changed', tag);
 	}
 
 	get selected() {
@@ -261,7 +198,6 @@ class ItemPopupMenu extends PopupMenu.PopupMenu<ItemPopupMenuSignals> {
 @registerClass({
 	Properties: {
 		pinned: GObject.ParamSpec.boolean('pinned', null, null, GObject.ParamFlags.READWRITE, false),
-		tag: GObject.ParamSpec.string('tag', null, null, GObject.ParamFlags.READWRITE, ''),
 		type: GObject.ParamSpec.string('type', null, null, GObject.ParamFlags.READWRITE, ''),
 	},
 	Signals: {
@@ -277,11 +213,9 @@ export class SearchEntry extends St.Entry {
 	private _prevSearch: SearchQuery | null = null;
 	private _pinned: boolean = false;
 	private _forcePinned: boolean = false;
-	private _tag: Tag | null = null;
 	private _type: ItemType | null = null;
 	private _searchSuspended = false;
 	private _destroyed: boolean = false;
-	private _itemButtonDestroyed: boolean = false;
 
 	private readonly _icons: { [type in ItemType | 'search']: Gio.Icon };
 	private readonly _itemButton: St.Button;
@@ -326,7 +260,6 @@ export class SearchEntry extends St.Entry {
 				this._menu.toggle();
 			} else if (button === Clutter.BUTTON_MIDDLE) {
 				this.type = null;
-				this.tag = null;
 			}
 		});
 
@@ -349,11 +282,6 @@ export class SearchEntry extends St.Entry {
 
 		const menuManager = new PopupMenu.PopupMenuManager(this);
 		menuManager.addMenu(this._menu, 0);
-
-		this._menu.connect('tag-changed', (_menu: unknown, tag: Tag | null) => {
-			this.tag = tag;
-			return undefined;
-		});
 
 		this._menu.connect('selected-changed', (_menu: unknown, type: ItemType | null) => {
 			this.type = type;
@@ -387,20 +315,11 @@ export class SearchEntry extends St.Entry {
 		// Bind properties
 		this._pinButton.bind_property('checked', this, 'pinned', GObject.BindingFlags.BIDIRECTIONAL);
 
-		this.ext.settings.connectObject(
-			'changed::exclude-pinned',
-			this.search.bind(this),
-			'changed::exclude-tagged',
-			this.search.bind(this),
-			this,
-		);
+		this.ext.settings.connectObject('changed::exclude-pinned', this.search.bind(this), this);
 
 		// Connect signals
 		this.connect('destroy', () => {
 			this._destroyed = true;
-		});
-		this._itemButton.connect('destroy', () => {
-			this._itemButtonDestroyed = true;
 		});
 		this.connect('notify::text', this.search.bind(this));
 		this.clutter_text.connect('key-press-event', (_text, event: Clutter.Event) => this._keyPressEvent(event));
@@ -416,23 +335,6 @@ export class SearchEntry extends St.Entry {
 		this.notify('pinned');
 	}
 
-	get tag() {
-		return this._tag;
-	}
-
-	set tag(tag: Tag | null) {
-		this._tag = tag;
-		if (this._destroyed) return;
-		this._menu.tag = tag;
-		this.search();
-
-		if (!this._itemButtonDestroyed) {
-			this._itemButton.style_class = 'search-entry-button item-button' + (tag ? ` ${tag}` : '');
-		}
-
-		this.notify('tag');
-	}
-
 	get type() {
 		return this._type;
 	}
@@ -444,11 +346,11 @@ export class SearchEntry extends St.Entry {
 		this.notify('type');
 	}
 
-	public setFilterControlsVisible(visible: boolean) {
+	public setFilterControlsVisible(visible: boolean, showPin: boolean = visible) {
 		this._arrowIcon.visible = visible;
 		this._itemButton.reactive = visible;
 		this._itemButton.can_focus = visible;
-		this._pinButton.visible = visible;
+		this._pinButton.visible = showPin;
 	}
 
 	public setHintText(text: string) {
@@ -470,18 +372,8 @@ export class SearchEntry extends St.Entry {
 
 	private buildQuery(change: SearchChange): SearchQuery {
 		const excludePinned = this._forcePinned ? false : this.ext.settings.get_boolean('exclude-pinned');
-		const excludeTagged = this._forcePinned ? false : this.ext.settings.get_boolean('exclude-tagged');
 		const effectivePinned = this._forcePinned || this.pinned;
-		return new SearchQuery(
-			change,
-			this.text,
-			effectivePinned,
-			excludePinned,
-			this.tag,
-			excludeTagged,
-			this.type,
-			this._collator!,
-		);
+		return new SearchQuery(change, this.text, effectivePinned, excludePinned, this.type, this._collator!);
 	}
 
 	public getCurrentQuery(): SearchQuery {
@@ -492,7 +384,6 @@ export class SearchEntry extends St.Entry {
 
 	get searchQuery(): SearchQuery {
 		const excludePinned = this._forcePinned ? false : this.ext.settings.get_boolean('exclude-pinned');
-		const excludeTagged = this._forcePinned ? false : this.ext.settings.get_boolean('exclude-tagged');
 		const effectivePinned = this._forcePinned || this.pinned;
 		const query = this.text;
 
@@ -525,23 +416,6 @@ export class SearchEntry extends St.Entry {
 				change =
 					change === SearchChange.Same || change === pinnedChange ? pinnedChange : SearchChange.Different;
 
-			// Tagged
-			let taggedChange: SearchChange;
-			if (this._prevSearch.excludeTagged !== excludeTagged) taggedChange = SearchChange.Different;
-			else if (this.tag !== null) {
-				if (this._prevSearch.tag === null && !excludeTagged) taggedChange = SearchChange.MoreStrict;
-				else if (this._prevSearch.tag === this.tag) taggedChange = SearchChange.Same;
-				else taggedChange = SearchChange.Different;
-			} else {
-				if (this._prevSearch.tag === null) taggedChange = SearchChange.Same;
-				else if (excludeTagged) taggedChange = SearchChange.Different;
-				else taggedChange = SearchChange.LessStrict;
-			}
-
-			if (taggedChange !== SearchChange.Same)
-				change =
-					change === SearchChange.Same || change === taggedChange ? taggedChange : SearchChange.Different;
-
 			// Type
 			let typeChange: SearchChange;
 			if (this._prevSearch.type === this.type) typeChange = SearchChange.Same;
@@ -567,19 +441,6 @@ export class SearchEntry extends St.Entry {
 		this.emit('search', query);
 	}
 
-	public selectTag(index: number) {
-		const tag = Tags[index] ?? null;
-		this.tag = this.tag === tag ? null : tag;
-	}
-
-	public nextTag() {
-		this.tag = this.tag ? (Tags[Tags.indexOf(this.tag) + 1] ?? null) : Tags[0];
-	}
-
-	public prevTag() {
-		this.tag = this.tag ? (Tags[Tags.indexOf(this.tag) - 1] ?? null) : Tags[Tags.length - 1]!;
-	}
-
 	public nextType() {
 		this.type = this.type ? (ItemTypes[ItemTypes.indexOf(this.type) + 1] ?? null) : ItemTypes[0];
 	}
@@ -596,29 +457,30 @@ export class SearchEntry extends St.Entry {
 		// Navigate focus to type button: left + left & cursor at start
 		const cursor = this.clutter_text.get_cursor_position();
 		const start = cursor === 0 || (this.text.length === 0 && cursor === -1);
-		if ((key === Clutter.KEY_Left || key === Clutter.KEY_KP_Left) && start) {
-			this.primary_icon!.first_child!.grab_key_focus();
+		if (
+			(key === Clutter.KEY_Left || key === Clutter.KEY_KP_Left) &&
+			start &&
+			this._itemButton.visible &&
+			this._itemButton.can_focus
+		) {
+			this._itemButton.grab_key_focus();
 			return Clutter.EVENT_STOP;
 		}
 
 		// Navigate focus to pin button: right + right & cursor at end
 		const end = cursor === this.text.length || cursor === -1;
-		if ((key === Clutter.KEY_Right || key === Clutter.KEY_KP_Right) && end) {
-			this.secondary_icon!.first_child!.grab_key_focus();
-			return Clutter.EVENT_STOP;
-		}
-
-		// Toggle pinned search
 		if (
-			this.ext.shortcutsManager?.getShortcutForKeyBinding(key, event.get_state()) === Shortcut.TogglePinnedSearch
+			(key === Clutter.KEY_Right || key === Clutter.KEY_KP_Right) &&
+			end &&
+			this._pinButton.visible &&
+			this._pinButton.can_focus
 		) {
-			this.pinned = !this.pinned;
+			this._pinButton.grab_key_focus();
 			return Clutter.EVENT_STOP;
 		}
 
-		// Clear tag/type: backspace
+		// Clear type: backspace
 		if (this.text.length === 0 && key === Clutter.KEY_BackSpace) {
-			this.tag = null;
 			this.type = null;
 			return Clutter.EVENT_STOP;
 		}
@@ -661,19 +523,10 @@ export class SearchEntry extends St.Entry {
 
 	override vfunc_scroll_event(event: Clutter.Event): boolean {
 		const direction = event.get_scroll_direction();
-		const swap = this.ext.settings.get_boolean('swap-scroll-shortcut');
 		if (direction === Clutter.ScrollDirection.UP || direction === Clutter.ScrollDirection.LEFT) {
-			if (event.has_control_modifier() !== swap) {
-				this.prevTag();
-			} else {
-				this.prevType();
-			}
+			this.prevType();
 		} else if (direction === Clutter.ScrollDirection.DOWN || direction === Clutter.ScrollDirection.RIGHT) {
-			if (event.has_control_modifier() !== swap) {
-				this.nextTag();
-			} else {
-				this.nextType();
-			}
+			this.nextType();
 		}
 
 		return Clutter.EVENT_PROPAGATE;
@@ -687,7 +540,6 @@ export class SearchEntry extends St.Entry {
 			this._searchSuspended = true;
 			this.text = '';
 			this.pinned = false;
-			this.tag = null;
 			this.type = null;
 			this._searchSuspended = false;
 

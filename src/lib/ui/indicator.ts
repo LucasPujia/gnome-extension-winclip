@@ -40,7 +40,7 @@ export class ConfirmClearHistoryDialog extends ModalDialog.ModalDialog {
 		});
 		this.contentLayout.add_child(content);
 
-		const checkbox = new CheckBox.CheckBox(_('Clear Pinned/Tagged Items'));
+		const checkbox = new CheckBox.CheckBox(_('Clear Pinned Items'));
 		content.add_child(checkbox);
 
 		this.addButton({

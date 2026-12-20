@@ -164,7 +164,6 @@ export class ClipboardScrollContainer extends St.BoxLayout {
 		item.entry.connect('notify::tag', () => this.updateSearch(item));
 		item.entry.connect('notify::type', () => this.updateSearch(item));
 		item.entry.connect('notify::metadata', () => this.updateSearch(item));
-		item.entry.connect('notify::title', () => this.updateSearch(item));
 	}
 
 	private insertOrMoveItem(item: ClipboardItem, search: boolean = true): void {
@@ -388,16 +387,18 @@ export class ClipboardScrollContainer extends St.BoxLayout {
 			return Clutter.EVENT_PROPAGATE;
 		}
 
-		// Otherwise map navigation to tab navigation due to weird behavior for a larger number of items
-		const tabDirection =
+		// Move deterministically to the next/previous visible item sibling
+		const forward =
 			direction === St.DirectionType.TAB_FORWARD ||
 			direction === St.DirectionType.RIGHT ||
-			direction === St.DirectionType.DOWN
-				? St.DirectionType.TAB_FORWARD
-				: St.DirectionType.TAB_BACKWARD;
-		const res = super.vfunc_navigate_focus(from, tabDirection);
-		this.scrollToFocus();
-		return res;
+			direction === St.DirectionType.DOWN;
+		const next = forward ? get_next_visible_sibling(from) : get_previous_visible_sibling(from);
+		if (next && next !== this._statusItem) {
+			this.focusChild(next);
+			return Clutter.EVENT_STOP;
+		}
+
+		return Clutter.EVENT_PROPAGATE;
 	}
 
 	override vfunc_map(): void {

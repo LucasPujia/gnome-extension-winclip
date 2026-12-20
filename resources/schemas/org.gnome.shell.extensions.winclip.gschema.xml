@@ -350,7 +350,7 @@
 			<summary>Width of a clipboard item</summary>
 		</key>
 		<key name="item-height" type="i">
-			<default>120</default>
+			<default>96</default>
 			<range min="44" max="1000"/>
 			<summary>Height of a clipboard item</summary>
 		</key>
@@ -380,7 +380,7 @@
 
 		<!-- Header -->
 		<key name="show-header" type="b">
-			<default>true</default>
+			<default>false</default>
 			<summary>Show the header of a clipboard item</summary>
 		</key>
 		<key name="header-controls-visibility" enum="org.gnome.shell.extensions.winclip.HeaderControlsVisibility">

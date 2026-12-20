@@ -38,23 +38,11 @@ export class BehaviorSettings extends Adw.PreferencesGroup {
 		});
 		this.add(excludePinned);
 
-		const excludeTagged = new Adw.SwitchRow({
-			title: _('Exclude Tagged Items from Main View'),
-			subtitle: _('Tagged items appear only when searching for tagged items'),
-		});
-		this.add(excludeTagged);
-
 		const protectPinned = new Adw.SwitchRow({
 			title: _('Protect Pinned Items'),
 			subtitle: _('Prevents pinned clipboard items from being deleted'),
 		});
 		this.add(protectPinned);
-
-		const protectTagged = new Adw.SwitchRow({
-			title: _('Protect Tagged Items'),
-			subtitle: _('Prevents tagged clipboard items from being deleted'),
-		});
-		this.add(protectTagged);
 
 		const syncPrimary = new Adw.SwitchRow({
 			title: _('Sync Primary Clipboard'),
@@ -83,9 +71,7 @@ export class BehaviorSettings extends Adw.PreferencesGroup {
 		settings.bind('paste-on-copy', pasteOnCopy, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('remember-search', rememberSearch, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('exclude-pinned', excludePinned, 'active', Gio.SettingsBindFlags.DEFAULT);
-		settings.bind('exclude-tagged', excludeTagged, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('protect-pinned', protectPinned, 'active', Gio.SettingsBindFlags.DEFAULT);
-		settings.bind('protect-tagged', protectTagged, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('sync-primary', syncPrimary, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('update-date-on-copy', updateDateOnCopy, 'active', Gio.SettingsBindFlags.DEFAULT);
 	}

@@ -3,57 +3,33 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
-import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
-
-import type CopyousExtension from '../../../extension.js';
 import { registerClass } from '../../common/gjs.js';
-import { Icon, loadIcon } from '../../common/icons.js';
 
 const DRAG_POLL_INTERVAL_MS = 16;
 
 @registerClass({
 	Signals: {
-		'close': {},
 		'drag-move': { param_types: [GObject.TYPE_INT, GObject.TYPE_INT] },
 		'drag-reset': {},
 	},
 })
-export class DialogDragHandle extends St.BoxLayout {
-	public readonly closeButton: St.Button;
+export class DialogDragHandle extends St.Bin {
 	private _dragTimerId: number = -1;
 	private _lastPointerX: number = 0;
 	private _lastPointerY: number = 0;
 	private _lastClickTime: number = 0;
 
-	constructor(ext: CopyousExtension) {
+	constructor() {
 		super({
 			style_class: 'drag-bar',
-			x_expand: true,
-			reactive: false,
-		});
-
-		const leftSpacer = new St.Widget({ width: 24, height: 1 });
-		this.add_child(leftSpacer);
-
-		const pillBin = new St.Bin({
 			x_expand: true,
 			reactive: true,
 			x_align: Clutter.ActorAlign.CENTER,
 			y_align: Clutter.ActorAlign.CENTER,
 			child: new St.Widget({ style_class: 'drag-pill' }),
 		});
-		this.add_child(pillBin);
 
-		this.closeButton = new St.Button({
-			style_class: 'drag-close',
-			can_focus: true,
-			accessible_name: _('Close'),
-			child: new St.Icon({ gicon: loadIcon(ext, Icon.Close) }),
-		});
-		this.closeButton.connect('clicked', () => this.emit('close'));
-		this.add_child(this.closeButton);
-
-		pillBin.connect('button-press-event', (_actor, event: Clutter.Event) => {
+		this.connect('button-press-event', (_actor, event: Clutter.Event) => {
 			if (event.get_button() !== Clutter.BUTTON_PRIMARY) return Clutter.EVENT_PROPAGATE;
 
 			const now = event.get_time();
@@ -73,7 +49,7 @@ export class DialogDragHandle extends St.BoxLayout {
 			return Clutter.EVENT_STOP;
 		});
 
-		pillBin.connect('button-release-event', () => {
+		this.connect('button-release-event', () => {
 			this.stopDrag();
 			return Clutter.EVENT_PROPAGATE;
 		});

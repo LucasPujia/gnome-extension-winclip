@@ -12,7 +12,7 @@ import { ButtonMask } from '../../misc/compatibility.js';
 import { Shortcut } from '../../misc/shortcuts.js';
 import { HoleEffect } from '../effects/holeEffect.js';
 import { SearchQuery } from '../searchEntry.js';
-import { ClipboardItemHeader } from './clipboardItemHeader.js';
+import { ClipboardItemHeader, TimeLabel } from './clipboardItemHeader.js';
 
 @registerClass({
 	Properties: {
@@ -22,19 +22,15 @@ import { ClipboardItemHeader } from './clipboardItemHeader.js';
 	Signals: {
 		'activate': {},
 		'activate-shift': {},
-		'activate-ctrl': {},
-		'activate-action': { param_types: [GObject.TYPE_STRING] },
-		'edit': {},
-		'open-menu': { param_types: [GObject.TYPE_INT, GObject.TYPE_INT, GObject.TYPE_INT, GObject.TYPE_INT] },
 	},
 })
 export class ClipboardItem extends St.Button {
 	private _protectPinned: boolean = true;
-	private _protectTagged: boolean = true;
 	private _middleClickAction: MiddleClickAction = MiddleClickAction.None;
 
 	private readonly _box: St.Widget;
 	private readonly _header: ClipboardItemHeader;
+	private readonly _cornerTime: TimeLabel;
 	protected _content: St.BoxLayout;
 
 	constructor(
@@ -45,7 +41,7 @@ export class ClipboardItem extends St.Button {
 	) {
 		super({
 			style_class: 'clipboard-item',
-			button_mask: ButtonMask.PRIMARY | ButtonMask.SECONDARY,
+			button_mask: ButtonMask.PRIMARY,
 			x_expand: false,
 			y_expand: false,
 			track_hover: true,
@@ -75,6 +71,9 @@ export class ClipboardItem extends St.Button {
 		});
 		this._box.add_child(this._content);
 
+		this._cornerTime = new TimeLabel(true);
+		this._box.add_child(this._cornerTime);
+
 		// Bind properties
 		entry.bind_property(
 			'pinned',
@@ -83,13 +82,7 @@ export class ClipboardItem extends St.Button {
 			GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE,
 		);
 		entry.bind_property('datetime', this._header, 'datetime', GObject.BindingFlags.SYNC_CREATE);
-		entry.bind_property('tag', this._header, 'tag', GObject.BindingFlags.SYNC_CREATE);
-		entry.bind_property(
-			'title',
-			this._header,
-			'custom-title',
-			GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE,
-		);
+		entry.bind_property('datetime', this._cornerTime, 'datetime', GObject.BindingFlags.SYNC_CREATE);
 
 		// prettier-ignore
 		this.ext.settings.connectObject(
@@ -100,7 +93,6 @@ export class ClipboardItem extends St.Button {
 			'changed::dynamic-item-height', this.updateSize.bind(this),
 			'changed::clipboard-orientation', this.updateSize.bind(this),
 			'changed::protect-pinned', this.updateProtection.bind(this),
-			'changed::protect-tagged', this.updateProtection.bind(this),
 			'changed::middle-click-action', this.updateMiddleClickAction.bind(this),
 			'changed::show-header', this.updateHeader.bind(this),
 			'changed::show-item-title', this.updateHeader.bind(this),
@@ -124,11 +116,9 @@ export class ClipboardItem extends St.Button {
 		this.updateHeader();
 
 		// Connect signals
-		this.connect('notify::hover', () => this.notify('active'));
-		this.connect('style-changed', () => this.notify('active'));
+		this.connect('notify::hover', () => this.onActiveChanged());
+		this.connect('style-changed', () => this.onActiveChanged());
 		this._header.connect('delete', () => this.forceDelete());
-		this._header.connect('open-menu', (_, x, y, w, h) => this.emit('open-menu', x, y, w, h));
-		this._header.connect('editing-finished', () => this.grab_key_focus());
 	}
 
 	get active(): ActiveState {
@@ -176,9 +166,7 @@ export class ClipboardItem extends St.Button {
 
 	private updateProtection() {
 		this._protectPinned = this.ext.settings.get_boolean('protect-pinned');
-		this._protectTagged = this.ext.settings.get_boolean('protect-tagged');
 		this._header.protectPinned = this._protectPinned;
-		this._header.protectTagged = this._protectTagged;
 	}
 
 	private updateMiddleClickAction() {
@@ -188,6 +176,17 @@ export class ClipboardItem extends St.Button {
 		} else {
 			this.button_mask |= ButtonMask.MIDDLE;
 		}
+	}
+
+	private onActiveChanged() {
+		this.notify('active');
+		this.updateCornerTimeVisibility();
+	}
+
+	private updateCornerTimeVisibility() {
+		const showHeader = this.ext.settings.get_boolean('show-header');
+		this._cornerTime.visible = !showHeader;
+		this._cornerTime.opacity = this._header.controlsVisible ? 0 : 255;
 	}
 
 	private updateHeader() {
@@ -202,13 +201,15 @@ export class ClipboardItem extends St.Button {
 			this._box.layout_manager = new Clutter.BoxLayout({ orientation: Clutter.Orientation.VERTICAL });
 		} else {
 			this.add_style_class_name('no-header');
-			this._box.set_child_above_sibling(this._header, this._content);
+			this._box.set_child_above_sibling(this._cornerTime, this._content);
+			this._box.set_child_above_sibling(this._header, this._cornerTime);
 			this._box.layout_manager = new Clutter.BinLayout();
 		}
+		this.updateCornerTimeVisibility();
 	}
 
 	private delete() {
-		if (!(this._protectPinned && this.entry.pinned) && !(this._protectTagged && this.entry.tag)) {
+		if (!(this._protectPinned && this.entry.pinned)) {
 			this.entry.emit('delete');
 		}
 	}
@@ -218,14 +219,9 @@ export class ClipboardItem extends St.Button {
 	}
 
 	override vfunc_clicked(clicked_button: number): void {
-		// Don't activate while editing the title
-		if (this._header.isEditing) return;
-
 		if (clicked_button === 1) {
 			const event = Clutter.get_current_event();
-			if (event.has_control_modifier()) {
-				this.emit('activate-ctrl');
-			} else if (event.has_shift_modifier()) {
+			if (event.has_shift_modifier()) {
 				this.emit('activate-shift');
 			} else {
 				this.emit('activate');
@@ -241,21 +237,17 @@ export class ClipboardItem extends St.Button {
 					this.delete();
 				}
 			}
-		} else if (clicked_button === 3) {
-			const [x, y] = global.get_pointer();
-			this.emit('open-menu', x, y, 0, 0);
-			this.fake_release();
 		}
 	}
 
 	override vfunc_key_focus_in(): void {
 		super.vfunc_key_focus_in();
-		this.notify('active');
+		this.onActiveChanged();
 	}
 
 	override vfunc_key_focus_out(): void {
 		super.vfunc_key_focus_out();
-		this.notify('active');
+		this.onActiveChanged();
 	}
 
 	override vfunc_key_press_event(event: Clutter.Event): boolean {
@@ -282,29 +274,6 @@ export class ClipboardItem extends St.Button {
 			this.forceDelete();
 			return Clutter.EVENT_STOP;
 		}
-
-		// Edit
-		if (action === Shortcut.Edit) {
-			this.emit('edit');
-			return Clutter.EVENT_STOP;
-		}
-
-		// Edit Title
-		if (action === Shortcut.EditTitle) {
-			this._header.startEditing();
-			return Clutter.EVENT_STOP;
-		}
-
-		// Menu
-		if (action === Shortcut.Menu) {
-			const [x, y] = this.get_transformed_position();
-			this.emit('open-menu', x + 6, y, 0, 0);
-			return Clutter.EVENT_STOP;
-		}
-
-		// Action
-		const actionId = this.ext.shortcutsManager?.getActionForKeyBinding(key, event.get_state());
-		if (actionId) this.emit('activate-action', actionId);
 
 		return super.vfunc_key_press_event(event);
 	}

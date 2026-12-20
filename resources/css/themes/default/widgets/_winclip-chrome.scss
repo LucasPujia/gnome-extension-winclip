@@ -1,55 +1,35 @@
-// WinClip Chrome Styles (Drag Handle, Tab Bar, Sub-Header, Compact Mode)
+// WinClip Chrome Styles (Slim Drag Bar, Unified Tab Bar, Content-First Cards, Compact Mode)
 
 .clipboard-dialog {
 	.drag-bar {
-		padding: 8px 12px 2px 12px;
-		spacing: 4px;
+		padding: 5px 12px 1px 12px;
 
 		.drag-pill {
-			width: 40px;
-			height: 4px;
+			width: 34px;
+			height: 3px;
 			border-radius: 2px;
 			background-color: transparentize($fg_color, 0.78);
-		}
-
-		.drag-close {
-			border-radius: 6px;
-			padding: 4px;
-			min-width: 24px;
-			min-height: 24px;
-			color: transparentize($fg_color, 0.45);
-			background-color: transparent;
-
-			StIcon {
-				icon-size: 14px;
-				-st-icon-style: symbolic;
-			}
-
-			&:hover {
-				background-color: transparentize($fg_color, 0.9);
-				color: $fg_color;
-			}
-
-			&:active {
-				background-color: transparentize($fg_color, 0.85);
-			}
 		}
 	}
 
 	.tab-bar {
-		padding: 4px 12px 6px 12px;
-		spacing: 4px;
+		padding: 2px 10px 4px 10px;
+		spacing: 2px;
 		border-bottom: 1px solid transparentize($fg_color, 0.9);
+
+		.tab-list {
+			spacing: 2px;
+		}
 
 		.tab-btn {
 			border-radius: 6px;
-			padding: 6px 10px;
-			min-height: 28px;
+			padding: 5px 8px;
+			min-height: 26px;
 			background-color: transparent;
 			color: transparentize($fg_color, 0.35);
 
 			StIcon {
-				icon-size: 16px;
+				icon-size: 15px;
 				-st-icon-style: symbolic;
 			}
 
@@ -70,18 +50,18 @@
 		}
 
 		.tab-utils {
-			spacing: 4px;
+			spacing: 2px;
 
 			.tab-util-btn {
 				border-radius: 6px;
-				padding: 6px;
-				min-width: 28px;
-				min-height: 28px;
+				padding: 5px;
+				min-width: 26px;
+				min-height: 26px;
 				background-color: transparent;
 				color: transparentize($fg_color, 0.35);
 
 				StIcon {
-					icon-size: 15px;
+					icon-size: 14px;
 					-st-icon-style: symbolic;
 				}
 
@@ -95,6 +75,10 @@
 					color: -st-accent-fg-color;
 				}
 
+				&:insensitive {
+					color: transparentize($fg_color, 0.72);
+				}
+
 				&:focus {
 					@include focus_ring();
 				}
@@ -102,86 +86,23 @@
 		}
 	}
 
-	.sub-header {
-		padding: 8px 14px 4px 14px;
-		spacing: 8px;
-
-		.sub-title {
-			font-weight: 600;
-			font-size: 10.5pt;
-			color: $fg_color;
-		}
-
-		.sub-count {
-			font-size: 8.5pt;
-			font-weight: 600;
-			padding: 1px 7px;
-			border-radius: 99px;
-			background-color: transparentize($fg_color, 0.9);
-			color: transparentize($fg_color, 0.25);
-		}
-
-		.sub-actions {
-			spacing: 4px;
-		}
-
-		.sub-icon-btn {
-			border-radius: 6px;
-			padding: 4px 6px;
-			background-color: transparent;
-			color: transparentize($fg_color, 0.4);
-
-			StIcon {
-				icon-size: 14px;
-				-st-icon-style: symbolic;
-			}
-
-			&:hover {
-				background-color: transparentize($fg_color, 0.92);
-				color: $fg_color;
-			}
-
-			&:checked {
-				background-color: transparentize($fg_color, 0.86);
-				color: $fg_color;
-			}
-		}
-
-		.sub-clear-btn {
-			border-radius: 6px;
-			padding: 4px 8px;
-			font-size: 9pt;
-			background-color: transparent;
-			color: transparentize($fg_color, 0.3);
-
-			&:hover {
-				background-color: transparentize($fg_color, 0.92);
-				color: $fg_color;
-			}
-
-			&:insensitive {
-				color: transparentize($fg_color, 0.65);
-			}
-		}
-	}
-
 	.capture-banner {
-		margin: 4px 12px 2px 12px;
-		padding: 6px 10px;
+		margin: 4px 10px 0 10px;
+		padding: 5px 9px;
 		spacing: 8px;
 		border-radius: 6px;
 		background-color: transparentize($fg_color, 0.92);
 		border-left: 3px solid -st-accent-color;
 
 		> .banner-label {
-			font-size: 9pt;
+			font-size: 8.5pt;
 			color: transparentize($fg_color, 0.15);
 		}
 
 		> .banner-btn {
 			padding: 2px 8px;
 			border-radius: 5px;
-			font-size: 8.5pt;
+			font-size: 8pt;
 			font-weight: 600;
 			background-color: -st-accent-color;
 			color: -st-accent-fg-color;
@@ -197,7 +118,7 @@
 	}
 
 	.search-wrap {
-		padding: 4px 12px 6px 12px;
+		padding: 5px 10px 4px 10px;
 		margin-bottom: 0;
 
 		> .dialog-header-box {
@@ -213,15 +134,15 @@
 
 	&.vertical {
 		.clipboard-item-list {
-			margin: 0 6px 0 12px;
-			spacing: 8px;
+			margin: 0 4px 0 10px;
+			spacing: 5px;
 
 			.clipboard-item:first-child {
-				margin-top: 4px;
+				margin-top: 2px;
 			}
 
 			.clipboard-item:last-child {
-				margin-bottom: 10px;
+				margin-bottom: 8px;
 			}
 		}
 	}
@@ -232,22 +153,65 @@
 		}
 
 		.pinned-dot {
-			width: 7px;
-			height: 7px;
+			width: 6px;
+			height: 6px;
 			border-radius: 99px;
 			background-color: -st-accent-color;
-			margin-right: 4px;
+			margin: 4px 4px 0 0;
+		}
+
+		.card-time {
+			font-size: 7.5pt;
+			color: transparentize($fg_color, 0.55);
+			margin: 0 7px 3px 0;
+			padding: 0 4px;
+			border-radius: 3px;
+			background-color: transparentize($card_bg_color, 0.12);
+		}
+
+		&.no-header {
+			.clipboard-item-box {
+				padding: 7px 0;
+			}
+
+			.clipboard-item-header {
+				padding: 2px 4px 0 6px;
+			}
+
+			.clipboard-item-content {
+				padding-left: 10px;
+				padding-right: 10px;
+			}
+
+			.text-item-content,
+			.code-item-content,
+			.file-item-file,
+			.files-item-path {
+				padding-top: 0;
+			}
+		}
+
+		&.image-item.no-header.no-image-info,
+		&.color-item.no-header {
+			.clipboard-item-box {
+				padding: 0;
+			}
+
+			.clipboard-item-content {
+				padding-left: 0;
+				padding-right: 0;
+			}
 		}
 	}
 
 	&.compact {
 		.clipboard-item-list {
-			spacing: 4px;
+			spacing: 3px;
 		}
 
 		.clipboard-item {
 			.clipboard-item-box {
-				padding: 4px 0 6px 0;
+				padding: 4px 0;
 			}
 
 			.clipboard-item-header-content {

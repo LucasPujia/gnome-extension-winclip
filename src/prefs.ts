@@ -8,10 +8,8 @@ import Gtk from 'gi://Gtk';
 
 import { ExtensionPreferences, gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import { loadConfig } from './lib/common/actions.js';
 import { Icon } from './lib/common/icons.js';
 import { CopyousSettings, migrateSettings } from './lib/common/settings.js';
-import { ActionsPage } from './lib/preferences/actions/actionsPage.js';
 import { DialogCustomization } from './lib/preferences/customization/dialogCustomization.js';
 import { HeaderCustomization } from './lib/preferences/customization/headerCustomization.js';
 import { ItemCustomization } from './lib/preferences/customization/itemCustomization.js';
@@ -30,12 +28,7 @@ import { PrivacySettings, StorageManagementGroup } from './lib/preferences/priva
 import { DialogShortcuts } from './lib/preferences/shortcuts/dialogShortcuts.js';
 import { ItemActivationShortcuts, ItemShortcuts } from './lib/preferences/shortcuts/itemShortcuts.js';
 import { NavigationShortcuts } from './lib/preferences/shortcuts/navigationShortcuts.js';
-import { PopupMenuShortcuts } from './lib/preferences/shortcuts/popupMenuShortcuts.js';
-import {
-	SearchNavigationShortcuts,
-	SearchScrollShortcuts,
-	SearchShortcuts,
-} from './lib/preferences/shortcuts/searchShortcuts.js';
+import { SearchShortcuts } from './lib/preferences/shortcuts/searchShortcuts.js';
 
 function findHeaderBar(window: Adw.PreferencesWindow): Adw.HeaderBar | null {
 	// Depth first search for the header bar
@@ -128,11 +121,8 @@ export default class Preferences extends ExtensionPreferences {
 		shortcuts.add(new DialogShortcuts(this));
 		shortcuts.add(new ItemShortcuts(this));
 		shortcuts.add(new ItemActivationShortcuts(this));
-		shortcuts.add(new PopupMenuShortcuts());
 		shortcuts.add(new NavigationShortcuts());
-		shortcuts.add(new SearchShortcuts(this));
-		shortcuts.add(new SearchNavigationShortcuts());
-		shortcuts.add(new SearchScrollShortcuts(this));
+		shortcuts.add(new SearchShortcuts());
 
 		// Privacy page
 		const privacy = new Adw.PreferencesPage({
@@ -145,11 +135,6 @@ export default class Preferences extends ExtensionPreferences {
 		privacy.add(new PrivacySettings(this));
 		privacy.add(new AppExclusionSettings(this, window));
 		privacy.add(new StorageManagementGroup(this, window));
-
-		// Actions page
-		const config = await loadConfig(this);
-		const actions = new ActionsPage(this, window, config);
-		window.add(actions);
 
 		// Register icons
 		const display = Gdk.Display.get_default()!;

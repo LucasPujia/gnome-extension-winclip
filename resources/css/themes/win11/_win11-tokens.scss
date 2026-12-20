@@ -21,4 +21,6 @@ $win11_card_border: if(
 );
 $win11_text: if($variant == 'light' and $contrast != 'high', #1a1a1a, #ffffff);
 $win11_text_muted: if($contrast == 'high', #e0e0e0, if($variant == 'light', #5c5c5c, #b5b5b5));
+$win11_link: if($contrast == 'high', #75e0ff, if($variant == 'light', #0067c0, #60cdff));
+$win11_time: if($contrast == 'high', #d0d0d0, if($variant == 'light', rgba(0, 0, 0, 0.48), rgba(255, 255, 255, 0.44)));
 $win11_shadow: if($variant == 'light', 0 8px 24px rgba(0, 0, 0, 0.16), 0 8px 28px rgba(0, 0, 0, 0.36));

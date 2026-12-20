@@ -185,8 +185,8 @@ export class ThemeManager extends GObject.Object {
 			rules.push(
 				`.clipboard-dialog .tab-bar .tab-btn.active { border-bottom-color: ${accent}; }`,
 				`.clipboard-dialog .tab-bar .tab-utils .tab-util-btn:checked { background-color: ${accent}; }`,
-				`.clipboard-dialog .clipboard-search-entry:focus { border-color: ${accent}; box-shadow: inset 0 0 0 1px ${accent}; }`,
-				`.clipboard-dialog .clipboard-item:focus { border-color: ${accent}; box-shadow: inset 0 0 0 1px ${accent}; }`,
+				`.clipboard-dialog .clipboard-search-entry:focus { border-color: ${accent}; box-shadow: inset 0 0 0 1px ${accent} !important; }`,
+				`.clipboard-dialog .clipboard-item:focus { border-color: ${accent}; box-shadow: inset 0 0 0 1px ${accent} !important; }`,
 				`.clipboard-dialog .clipboard-item.pinned { border-color: ${accent}; }`,
 				`.clipboard-dialog .clipboard-item .pinned-dot { background-color: ${accent}; }`,
 				`.clipboard-dialog .clipboard-item .clipboard-item-header .clipboard-item-header-button:checked { background-color: ${accent}; }`,
