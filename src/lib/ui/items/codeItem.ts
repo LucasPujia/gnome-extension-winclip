@@ -69,7 +69,7 @@ export class CodeItem extends ClipboardItem {
 
 		// Update metadata
 		this._code.connect('notify::language', () => {
-			this.entry.metadata = { language: this._code.language };
+			this.entry.metadata = { ...this.entry.metadata, language: this._code.language };
 		});
 	}
 

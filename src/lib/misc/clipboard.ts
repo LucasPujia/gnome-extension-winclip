@@ -10,10 +10,11 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import type CopyousExtension from '../../extension.js';
 import { Color } from '../common/color.js';
-import { ItemType, getImagesPath } from '../common/constants.js';
+import { ItemType, getBlobsPath, getImagesPath } from '../common/constants.js';
 import type { SignalMethods } from '../common/gjs.js';
 import { registerClass } from '../common/gjs.js';
-import { ClipboardEntry, FileOperation, Metadata } from '../database/database.js';
+import { encodeLargeText, truncateTextPreview } from '../common/textBlob.js';
+import { ClipboardEntry, FileOperation, Metadata, getBlobUri } from '../database/database.js';
 import { ClipboardEntryTracker } from '../database/entryTracker.js';
 import { Keyboard } from './keyboard.js';
 
@@ -270,7 +271,20 @@ export class ClipboardManager extends GObject.Object {
 
 		switch (entry.type) {
 			case ItemType.Text:
-			case ItemType.Code:
+			case ItemType.Code: {
+				const blobUri = getBlobUri(entry.metadata);
+				if (blobUri) {
+					try {
+						const blobFile = Gio.File.new_for_uri(blobUri);
+						const [contents] = await blobFile.load_contents_async(null);
+						return fn({ type: ContentType.Text, text: this.textDecoder!.decode(contents) });
+					} catch {
+						this.ext.logger.error('Failed to load text blob', blobUri);
+						break;
+					}
+				}
+				return fn({ type: ContentType.Text, text: entry.content });
+			}
 			case ItemType.Link:
 			case ItemType.Character:
 			case ItemType.Color:
@@ -477,15 +491,14 @@ export class ClipboardManager extends GObject.Object {
 			if (highlightResult && highlightResult.language && highlightResult.relevance / n >= 3) {
 				const id = highlightResult.language;
 				const name = this.ext.hljs?.getLanguage(id)?.name ?? id;
-
-				const metadata = {
-					language: { id, name: id.length < name.length - 3 ? id.charAt(0) + id.slice(1) : name },
-				};
-				return [ItemType.Code, content.text, metadata];
+				const language = { id, name: id.length < name.length - 3 ? id.charAt(0) + id.slice(1) : name };
+				const [preview, blob] = await this.maybeStoreTextBlob(content.text);
+				return [ItemType.Code, preview, blob ? { language, blob } : { language }];
 			}
 
 			// Text
-			return [ItemType.Text, content.text, null];
+			const [preview, blob] = await this.maybeStoreTextBlob(content.text);
+			return [ItemType.Text, preview, blob ? { blob } : null];
 		}
 
 		// Image
@@ -525,6 +538,37 @@ export class ClipboardManager extends GObject.Object {
 		}
 
 		return null;
+	}
+
+	private async maybeStoreTextBlob(text: string): Promise<[string, string | null]> {
+		const bytes = encodeLargeText(text);
+		if (!bytes) return [text, null];
+
+		try {
+			const checksum = GLib.compute_checksum_for_bytes(GLib.ChecksumType.MD5, bytes);
+			if (!checksum) return [text, null];
+
+			const path = getBlobsPath(this.ext);
+			const dirPath = path.get_path();
+			if (dirPath) GLib.mkdir_with_parents(dirPath, 0o700);
+			else if (!path.query_exists(null)) path.make_directory_with_parents(null);
+
+			const blobFile = path.get_child(`${checksum}.txt`);
+			if (!blobFile.query_exists(null)) {
+				await blobFile.replace_contents_async(
+					bytes,
+					null,
+					false,
+					Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION,
+					null,
+				);
+			}
+
+			return [truncateTextPreview(text), blobFile.get_uri()];
+		} catch (e) {
+			this.ext.logger.error('Failed to store text blob', e);
+			return [text, null];
+		}
 	}
 
 	private hasMoreGraphemes(text: string, max: number): boolean {

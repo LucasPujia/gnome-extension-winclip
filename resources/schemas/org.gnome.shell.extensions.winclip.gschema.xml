@@ -134,15 +134,15 @@
 			<summary>Store clipboard history in memory instead of on disk (Deprecated)</summary>
 		</key>
 		<key name="database-backend" enum="org.gnome.shell.extensions.winclip.DatabaseBackend">
-			<default>'default'</default>
+			<default>'json'</default>
 			<summary>Selects which backend to use for the clipboard database.</summary>
 		</key>
 		<key name="database-location" type="s">
 			<default>''</default>
-			<summary>Path to the database. When empty defaults to {XDG_DATA_HOME}/{EXTENSION UUID}/clipboard.{db,json} depending on the backend.</summary>
+			<summary>Path to the database. When empty defaults to {XDG_DATA_HOME}/{EXTENSION UUID}/clipboard.json.</summary>
 		</key>
 		<key name="clipboard-history" enum="org.gnome.shell.extensions.winclip.ClipboardHistory">
-			<default>'keep-pinned-and-tagged'</default>
+			<default>'keep-all'</default>
 			<summary>Choose what to do with your clipboard history when you restart, log out, or shut down your system</summary>
 		</key>
 		<key name="history-length" type="i">

@@ -3,7 +3,7 @@ import GObject from 'gi://GObject';
 
 import { ItemType } from '../common/constants.js';
 import { ClipboardHistory } from '../common/settings.js';
-import { ClipboardEntry, Database, Metadata } from './database.js';
+import { ClipboardEntry, Database, Metadata, getBlobUri } from './database.js';
 
 /**
  * In memory database
@@ -51,13 +51,15 @@ export class MemoryDatabase implements Database {
 		return Promise.resolve(entries);
 	}
 
-	public selectConflict(entry: ClipboardEntry | { type: ItemType; content: string }): Promise<number | null> {
+	public selectConflict(
+		entry: ClipboardEntry | { type: ItemType; content: string; metadata?: Metadata | null },
+	): Promise<number | null> {
 		const key = this.entryToKey(entry);
 		return Promise.resolve(this._entries.get(key)?.id ?? null);
 	}
 
 	public insert(type: ItemType, content: string, metadata: Metadata | null = null): Promise<ClipboardEntry | null> {
-		const key = this.entryToKey({ type, content });
+		const key = this.entryToKey({ type, content, metadata });
 		const entry = this._entries.get(key);
 		if (entry) {
 			return Promise.resolve(null);
@@ -134,7 +136,8 @@ export class MemoryDatabase implements Database {
 		return deleted;
 	}
 
-	protected entryToKey(entry: ClipboardEntry | { type: ItemType; content: string }) {
-		return `${entry.type}:${entry.content}`;
+	protected entryToKey(entry: ClipboardEntry | { type: ItemType; content: string; metadata?: Metadata | null }) {
+		const blob = getBlobUri(entry.metadata);
+		return blob ? `${entry.type}:blob:${blob}` : `${entry.type}:${entry.content}`;
 	}
 }

@@ -1,5 +1,4 @@
 import Adw from 'gi://Adw';
-import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
@@ -7,11 +6,10 @@ import Gtk from 'gi://Gtk';
 import { gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import Preferences from '../../../prefs.js';
-import { ItemTypes, getDataPath, getDefaultDatabaseFile } from '../../common/constants.js';
+import { ItemTypes, getDefaultDatabaseFile } from '../../common/constants.js';
 import { registerClass } from '../../common/gjs.js';
 import { Icon } from '../../common/icons.js';
 import { CopyousSettings, DatabaseBackend, bind_enum } from '../../common/settings.js';
-import { GdaDialog, checkGda } from '../dependencies/dependencies.js';
 import { makeResettable } from '../utils.js';
 
 Gio._promisify(Gtk.FileDialog.prototype, 'open', 'open_finish');
@@ -54,22 +52,19 @@ export class HistorySettings extends Adw.PreferencesGroup {
 	private readonly _databaseLocation: Adw.ActionRow;
 	private readonly _clipboardHistory: Adw.ComboRow;
 
-	private _libgda: boolean = false;
-
 	constructor(
 		private prefs: Preferences,
-		private window: Adw.PreferencesWindow,
+		window: Adw.PreferencesWindow,
 	) {
 		super({
 			title: _('History'),
 		});
 
-		this._defaultDatabaseLocation = GLib.build_filenamev([getDataPath(prefs).get_path()!, 'clipboard.db']);
+		this._defaultDatabaseLocation = getDefaultDatabaseFile(prefs).get_path()!;
 
 		const model = new Gio.ListStore({ item_type: DatabaseBackendItem.$gtype });
+		model.append(new DatabaseBackendItem(_('JSON'), _('(recommended)')));
 		model.append(new DatabaseBackendItem(_('Memory')));
-		model.append(new DatabaseBackendItem(_('SQLite'), _('(recommended)')));
-		model.append(new DatabaseBackendItem(_('JSON')));
 
 		const factory = new Gtk.SignalListItemFactory();
 		factory.connect('setup', (_factory, listItem: Gtk.ListItem) => (listItem.child = new Gtk.Label()));
@@ -101,7 +96,6 @@ export class HistorySettings extends Adw.PreferencesGroup {
 			factory,
 			listFactory,
 			model,
-			sensitive: false,
 		});
 		this.add(this._databaseBackend);
 
@@ -229,10 +223,7 @@ export class HistorySettings extends Adw.PreferencesGroup {
 		makeResettable(maxImageSize, this._settings, 'max-image-size-mb');
 		makeResettable(enabledContentTypes, this._settings, 'enabled-content-types');
 
-		// Check gda
-		checkGda(this.prefs)
-			.then(this.initializeDatabaseBackend.bind(this))
-			.catch(() => {});
+		this.initializeDatabaseBackend();
 	}
 
 	get databaseLocation(): string {
@@ -253,85 +244,41 @@ export class HistorySettings extends Adw.PreferencesGroup {
 		this.notify('database-location');
 	}
 
-	private initializeDatabaseBackend(gda: boolean): void {
-		this._libgda = gda;
-		this._databaseBackend.sensitive = true;
+	private initializeDatabaseBackend(): void {
+		const backend = this._settings.get_enum('database-backend');
+		const isMemory =
+			backend === DatabaseBackend.Memory ||
+			(backend === DatabaseBackend.Default && this._settings.get_boolean('in-memory-database'));
 
-		let backend = this._settings.get_enum('database-backend');
-		if (backend === DatabaseBackend.Default) {
-			let location = this._settings.get_string('database-location');
-			location ||= getDataPath(this.prefs).get_child('clipboard.db').get_path()!;
-			const file = Gio.File.new_for_path(location);
-
-			const dir = file.get_parent()!;
-			const fileName = file.get_basename()!.replace(/(.db|.json)$/, '');
-			const dbFile = dir.get_child(`${fileName}.db`);
-			const jsonFile = dir.get_child(`${fileName}.json`);
-
-			if (this._settings.get_boolean('in-memory-database')) {
-				backend = DatabaseBackend.Memory;
-			} else if (dbFile.query_exists(null)) {
-				backend = DatabaseBackend.Sqlite;
-			} else if (jsonFile.query_exists(null)) {
-				backend = DatabaseBackend.Json;
-			} else if (this._libgda) {
-				backend = DatabaseBackend.Sqlite;
-			} else {
-				backend = DatabaseBackend.Json;
-			}
-		}
-
-		this._databaseBackend.selected = backend - 1;
+		this._databaseBackend.selected = isMemory ? 1 : 0;
 		this._databaseBackend.connect('notify::selected', () => {
-			this._settings.set_enum('database-backend', this._databaseBackend.selected + 1);
 			this.updateDatabaseBackend(true);
 		});
 		this.updateDatabaseBackend(false);
 	}
 
 	private updateDatabaseBackend(update: boolean): void {
-		const backend: DatabaseBackend = this._databaseBackend.selected + 1;
+		const backend: DatabaseBackend =
+			this._databaseBackend.selected === 1 ? DatabaseBackend.Memory : DatabaseBackend.Json;
 		if (update) this._settings.set_enum('database-backend', backend);
 
 		const isDefaultLocation = this.databaseLocation === '';
-		this._defaultDatabaseLocation = getDefaultDatabaseFile(this.prefs, backend).get_path()!;
+		this._defaultDatabaseLocation = getDefaultDatabaseFile(this.prefs).get_path()!;
 		if (isDefaultLocation) this._databaseLocation.subtitle = this._defaultDatabaseLocation;
 		this._databaseLocation.sensitive = backend !== DatabaseBackend.Memory;
 		this._clipboardHistory.sensitive = backend !== DatabaseBackend.Memory;
-
-		if (backend === DatabaseBackend.Sqlite) {
-			if (this._libgda) {
-				this._databaseBackendButton.sensitive = false;
-				this._databaseBackendButton.icon_name = Icon.Undo;
-			} else {
-				this._databaseBackendButton.sensitive = true;
-				this._databaseBackendButton.icon_name = Icon.Warning;
-			}
-		} else {
-			this._databaseBackendButton.sensitive = true;
-			this._databaseBackendButton.icon_name = Icon.Undo;
-		}
+		this._databaseBackendButton.sensitive = backend !== DatabaseBackend.Json;
 	}
 
 	private databaseBackendButtonClicked() {
-		const backend: DatabaseBackend = this._databaseBackend.selected + 1;
-
-		if (backend === DatabaseBackend.Sqlite) {
-			if (!this._libgda) {
-				const gdaDialog = new GdaDialog();
-				gdaDialog.present(this.window);
-			}
-		} else {
-			this._databaseBackend.selected = DatabaseBackend.Sqlite - 1;
-		}
+		this._databaseBackend.selected = 0;
 	}
 
 	private async openDatabaseLocation(window: Adw.PreferencesWindow): Promise<void> {
-		const selected = this._databaseBackend.selected;
-		const patterns = selected === 0 ? [] : selected === 1 ? ['*.db'] : ['*.json'];
+		const patterns = this._databaseBackend.selected === 1 ? [] : ['*.json'];
 
 		const dialog = new Gtk.FileDialog({
-			initial_file: Gio.File.new_for_path(this.databaseLocation),
+			initial_file: Gio.File.new_for_path(this.databaseLocation || this._defaultDatabaseLocation),
 			default_filter: new Gtk.FileFilter({ patterns }),
 		});
 

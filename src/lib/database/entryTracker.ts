@@ -1,10 +1,10 @@
 import GLib from 'gi://GLib';
-import type Gda from 'gi://Gda';
 import Gio from 'gi://Gio';
 
 import type CopyousExtension from '../../extension.js';
 import {
 	ItemType,
+	getBlobsPath,
 	getCachePath,
 	getDefaultDatabaseFile,
 	getImagePreviewPath,
@@ -12,8 +12,7 @@ import {
 } from '../common/constants.js';
 import { ClipboardHistory, DatabaseBackend } from '../common/settings.js';
 import { getLinkImagePath } from '../misc/link.js';
-import { ClipboardEntry, Database, Metadata } from './database.js';
-import { GdaDatabase } from './gda.js';
+import { ClipboardEntry, Database, Metadata, getBlobUri } from './database.js';
 import { JsonDatabase } from './json.js';
 import { MemoryDatabase } from './memory.js';
 
@@ -21,6 +20,7 @@ export class ClipboardEntryTracker {
 	private _database: Database | undefined;
 	private _entries: Map<number, ClipboardEntry> = new Map();
 	private _fromDefault: boolean = false;
+	private _orphanCleanupIdleId: number = -1;
 
 	constructor(private ext: CopyousExtension) {}
 
@@ -43,63 +43,66 @@ export class ClipboardEntryTracker {
 		const file = this.getFile();
 		const dir = file.get_parent()!;
 		const fileName = file.get_basename()!.replace(/(\.db|\.json)$/, '');
-		const dbFile = dir.get_child(`${fileName}.db`);
 		const jsonFile = dir.get_child(`${fileName}.json`);
 
-		// Default database strategy is as followed:
-		// 1. (memory)  in-memory-database (deprecated) set to true
-		// 2. (sqlite)  .db file exists
-		// 3. (json)    .json file exists
-		// 4. (sqlite)  sqlite backend can be loaded
-		// 5. (json)    json backend can be loaded
-		// 6. fallback to in-memory
-		let entries: ClipboardEntry[] | null = null;
-		if (backend === DatabaseBackend.Default) {
-			this._fromDefault = true;
-			if (this.ext.settings.get_boolean('in-memory-database')) {
-				this.ext.logger.log('Set default database backend to in-memory');
-				entries = await this.initMemory();
-			} else if (dbFile.query_exists(null)) {
-				entries = await this.initSqlite(dbFile, true);
-				this.ext.settings.set_enum('database-backend', DatabaseBackend.Sqlite);
-				this.ext.logger.log('Set default database backend to SQLite');
-			} else if (jsonFile.query_exists(null)) {
-				entries = await this.initJson(jsonFile);
-				this.ext.settings.set_enum('database-backend', DatabaseBackend.Json);
-				this.ext.logger.log('Set default database backend to JSON');
+		let entries: ClipboardEntry[] | null;
+		if (
+			backend === DatabaseBackend.Memory ||
+			(backend === DatabaseBackend.Default && this.ext.settings.get_boolean('in-memory-database'))
+		) {
+			if (backend !== DatabaseBackend.Memory) {
+				this._fromDefault = true;
+				this.ext.settings.set_enum('database-backend', DatabaseBackend.Memory);
+			}
+			entries = await this.initMemory();
+		} else {
+			entries = await this.initJson(jsonFile);
+			if (entries !== null) {
+				if (backend !== DatabaseBackend.Json) {
+					this._fromDefault = true;
+					this.ext.settings.set_enum('database-backend', DatabaseBackend.Json);
+				}
 			} else {
-				entries = await this.initSqlite(dbFile, false);
-				if (entries !== null) {
-					this.ext.settings.set_enum('database-backend', DatabaseBackend.Sqlite);
-					this.ext.logger.log('Set default database backend to SQLite');
-				} else {
-					entries = await this.initJson(jsonFile);
-					if (entries !== null) {
-						this.ext.settings.set_enum('database-backend', DatabaseBackend.Json);
-						this.ext.logger.log('Set default database backend to JSON');
-					} else {
-						entries = await this.initMemory();
-						this.ext.settings.set_enum('database-backend', DatabaseBackend.Memory);
-						this.ext.logger.log('Set default database backend to in-memory');
-					}
+				entries = await this.initMemory();
+				if (backend !== DatabaseBackend.Memory) {
+					this._fromDefault = true;
+					this.ext.settings.set_enum('database-backend', DatabaseBackend.Memory);
 				}
 			}
-		} else if (backend === DatabaseBackend.Sqlite) {
-			entries = await this.initSqlite(dbFile, true);
-		} else if (backend === DatabaseBackend.Json) {
-			entries = await this.initJson(jsonFile);
 		}
 
-		// Fallback to in-memory
-		entries ??= await this.initMemory();
+		// Drop image/blob entries whose backing file no longer exists on disk
+		const validEntries: ClipboardEntry[] = [];
+		const missingFiles: ClipboardEntry[] = [];
+		for (const entry of entries) {
+			const blobUri = getBlobUri(entry.metadata);
+			if (entry.type === ItemType.Image && !Gio.File.new_for_uri(entry.content).query_exists(null)) {
+				missingFiles.push(entry);
+				continue;
+			}
+			if (blobUri && !Gio.File.new_for_uri(blobUri).query_exists(null)) {
+				missingFiles.push(entry);
+				continue;
+			}
+			validEntries.push(entry);
+		}
+		if (missingFiles.length > 0) {
+			await Promise.all(missingFiles.map((entry) => this.removeMissingFileEntry(entry)));
+			this.ext.logger.log(`Removed ${missingFiles.length} entries with missing backing files`);
+		}
 
-		// Track all entries
-		this.track(...entries);
+		// Track all valid entries
+		this.track(...validEntries);
 
 		// Delete oldest entries
 		await this.deleteOldest();
 
-		return entries;
+		// Clean orphan image/preview files in the background
+		if (this._database instanceof JsonDatabase) {
+			this.scheduleOrphanCleanup();
+		}
+
+		return validEntries;
 	}
 
 	private getFile(): Gio.File {
@@ -113,51 +116,36 @@ export class ClipboardEntryTracker {
 
 		// Get database location or use default ${XDG_DATA_HOME}/${EXTENSION UUID}
 		const location = this.ext.settings.get_string('database-location');
-		return location ? Gio.File.new_for_path(location) : getDefaultDatabaseFile(this.ext, DatabaseBackend.Default);
+		return location ? Gio.File.new_for_path(location) : getDefaultDatabaseFile(this.ext);
 	}
 
-	private async initSqlite(file: Gio.File | null, showError: boolean): Promise<ClipboardEntry[] | null> {
-		try {
-			// Check if DEBUG_WINCLIP_GDA_VERSION is set
-			const environment = GLib.get_environ();
-			const gdaVersion = GLib.environ_getenv(environment, 'DEBUG_WINCLIP_GDA_VERSION');
-			if (gdaVersion) {
-				imports.package.require({ Gda: gdaVersion });
+	private async removeMissingFileEntry(entry: ClipboardEntry): Promise<void> {
+		if (entry.type === ItemType.Image) {
+			try {
+				const preview = getImagePreviewPath(this.ext, Gio.File.new_for_uri(entry.content));
+				if (preview.query_exists(null)) preview.delete(null);
+			} catch {
+				// Ignore preview cleanup errors
 			}
-		} catch (err) {
-			this.ext.logger.warn(err);
 		}
+		await this._database?.delete(entry);
+	}
 
-		let gda: typeof Gda;
-		try {
-			gda = (await import('gi://Gda')).default;
-		} catch {
-			if (showError) {
-				this.ext.logger.error(`Failed to load Gda`);
-			} else {
-				this.ext.logger.log(`Gda typelib not installed; falling back to next backend`);
+	private scheduleOrphanCleanup(): void {
+		this.cancelOrphanCleanup();
+		this._orphanCleanupIdleId = GLib.idle_add(GLib.PRIORITY_LOW, () => {
+			this._orphanCleanupIdleId = -1;
+			if (this._database instanceof JsonDatabase) {
+				this.cleanOrphanFiles();
 			}
+			return GLib.SOURCE_REMOVE;
+		});
+	}
 
-			if (showError && !this.ext.settings.get_boolean('disable-gda-warning')) {
-				this.ext.notificationManager?.warning(
-					_('Failed to load Gda'),
-					_('Clipboard history will be disabled'),
-					[_('Disable Warning'), () => this.ext.settings.set_boolean('disable-gda-warning', true)],
-				);
-			}
-			return null;
-		}
-
-		try {
-			this.ext.logger.log(`Using ${file === null ? 'in-memory ' : ''}Gda ${gda.__version__} database`);
-			this._database = new GdaDatabase(this.ext, gda, file);
-			await this._database.init();
-			return await this._database.entries();
-		} catch (e) {
-			this.ext.logger.error('Failed to load Gda');
-			this.ext.notificationManager?.warning(_('Failed to load Gda'), _('Clipboard history will be disabled'));
-
-			return null;
+	private cancelOrphanCleanup(): void {
+		if (this._orphanCleanupIdleId >= 0) {
+			GLib.source_remove(this._orphanCleanupIdleId);
+			this._orphanCleanupIdleId = -1;
 		}
 	}
 
@@ -195,8 +183,10 @@ export class ClipboardEntryTracker {
 	}
 
 	public async destroy() {
+		this.cancelOrphanCleanup();
 		await this._database?.close();
 		this._database = undefined;
+		this._entries.clear();
 	}
 
 	/**
@@ -212,7 +202,7 @@ export class ClipboardEntryTracker {
 		metadata: Metadata | null = null,
 	): Promise<ClipboardEntry | null> {
 		if (this.ext.settings.get_boolean('enable-deduplication')) {
-			const id = await this._database?.selectConflict({ type, content });
+			const id = await this._database?.selectConflict({ type, content, metadata });
 			if (id) {
 				// Check if the entry is already tracked
 				const trackedEntry = this._entries.get(id);
@@ -312,6 +302,23 @@ export class ClipboardEntryTracker {
 			}
 		}
 
+		const blobUri = getBlobUri(entry.metadata);
+		if (blobUri) {
+			try {
+				const stillReferenced = Array.from(this._entries.values()).some(
+					(other) => other.id !== entry.id && getBlobUri(other.metadata) === blobUri,
+				);
+				if (!stillReferenced) {
+					const file = Gio.File.new_for_uri(blobUri);
+					if (file.query_exists(null)) {
+						file.delete(null);
+					}
+				}
+			} catch {
+				this.ext.logger.error('Failed to delete text blob', blobUri);
+			}
+		}
+
 		// Delete from database if not deleted already
 		if (this._entries.has(entry.id)) {
 			await this._database?.delete(entry);
@@ -330,10 +337,17 @@ export class ClipboardEntryTracker {
 
 	public cleanOrphanFiles(): number {
 		const keepImages = new Set<string>();
+		const keepBlobs = new Set<string>();
 		const keepPreviews = new Set<string>();
 		const keepLinkImages = new Set<string>();
 
 		for (const entry of this._entries.values()) {
+			const blobUri = getBlobUri(entry.metadata);
+			if (blobUri) {
+				const blobName = Gio.File.new_for_uri(blobUri).get_basename();
+				if (blobName) keepBlobs.add(blobName);
+			}
+
 			if (entry.type === ItemType.Image) {
 				const file = Gio.File.new_for_uri(entry.content);
 				const name = file.get_basename();
@@ -351,6 +365,7 @@ export class ClipboardEntryTracker {
 
 		let removed = 0;
 		removed += this.pruneDir(getImagesPath(this.ext), keepImages);
+		removed += this.pruneDir(getBlobsPath(this.ext), keepBlobs);
 		removed += this.pruneDir(getCachePath(this.ext).get_child('previews'), keepPreviews);
 		removed += this.pruneDir(getCachePath(this.ext).get_child('links'), keepLinkImages);
 		return removed;

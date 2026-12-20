@@ -71,13 +71,13 @@ export class JsonDatabase extends MemoryDatabase {
 
 	public override async clear(history: ClipboardHistory): Promise<number[]> {
 		const deleted = await super.clear(history);
-		if (deleted.length > 0) this.save();
+		if (deleted.length > 0) this.flushSync();
 		return deleted;
 	}
 
 	public override async close(): Promise<void> {
-		if (this._saveTimeoutId >= 0) GLib.source_remove(this._saveTimeoutId);
-		await this.flush();
+		this.flushSync();
+		return Promise.resolve();
 	}
 
 	public override async insert(
@@ -111,8 +111,15 @@ export class JsonDatabase extends MemoryDatabase {
 		return deleted;
 	}
 
+	private clearSaveTimeout(): void {
+		if (this._saveTimeoutId >= 0) {
+			GLib.source_remove(this._saveTimeoutId);
+			this._saveTimeoutId = -1;
+		}
+	}
+
 	private save(): void {
-		if (this._saveTimeoutId >= 0) GLib.source_remove(this._saveTimeoutId);
+		this.clearSaveTimeout();
 		this._saveTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
 			this.flush().catch(() => {});
 			this._saveTimeoutId = -1;
@@ -120,30 +127,50 @@ export class JsonDatabase extends MemoryDatabase {
 		});
 	}
 
+	private prepareFlush(): Uint8Array {
+		const database: JsonDatabaseModel = {
+			version: DATABASE_VERSION,
+			entries: Array.from(this._entries.values(), (entry): JsonClipboardEntry => ({
+				type: entry.type,
+				content: entry.content,
+				pinned: entry.pinned,
+				tag: entry.tag,
+				datetime: entry.datetime.to_utc()!.format_iso8601()!,
+				metadata: entry.metadata,
+				title: entry.title || undefined,
+			})),
+		};
+
+		const dir = this.file.get_parent();
+		const dirPath = dir?.get_path();
+		if (dirPath) {
+			GLib.mkdir_with_parents(dirPath, 0o700);
+		} else if (dir && !dir.query_exists(null)) {
+			dir.make_directory_with_parents(null);
+		}
+
+		return new TextEncoder().encode(JSON.stringify(database));
+	}
+
+	private flushSync(): void {
+		this.clearSaveTimeout();
+		try {
+			const bytes = this.prepareFlush();
+			this.file.replace_contents(
+				bytes,
+				null,
+				false,
+				Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION,
+				null,
+			);
+		} catch (error) {
+			this.ext.logger.error('Failed to save JSON database', error);
+		}
+	}
+
 	private async flush(): Promise<void> {
 		try {
-			const database: JsonDatabaseModel = {
-				version: DATABASE_VERSION,
-				entries: Array.from(this._entries.values(), (entry): JsonClipboardEntry => ({
-					type: entry.type,
-					content: entry.content,
-					pinned: entry.pinned,
-					tag: entry.tag,
-					datetime: entry.datetime.to_utc()!.format_iso8601()!,
-					metadata: entry.metadata,
-					title: entry.title || undefined,
-				})),
-			};
-
-			const dir = this.file.get_parent();
-			const dirPath = dir?.get_path();
-			if (dirPath) {
-				GLib.mkdir_with_parents(dirPath, 0o700);
-			} else if (dir && !dir.query_exists(null)) {
-				dir.make_directory_with_parents(null);
-			}
-
-			const bytes = new TextEncoder().encode(JSON.stringify(database));
+			const bytes = this.prepareFlush();
 			await this.file.replace_contents_async(
 				bytes,
 				null,

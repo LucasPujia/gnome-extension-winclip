@@ -9,7 +9,14 @@ import { ClipboardHistory } from '../common/settings.js';
 /**
  * Metadata.
  */
-export type Metadata = CodeMetadata | FileMetadata | LinkMetadata;
+export type Metadata = TextMetadata | CodeMetadata | FileMetadata | LinkMetadata;
+
+/**
+ * Text metadata.
+ */
+export interface TextMetadata {
+	blob?: string | null;
+}
 
 /**
  * Programming language.
@@ -24,6 +31,14 @@ export interface Language {
  */
 export interface CodeMetadata {
 	language: Language | null;
+	blob?: string | null;
+}
+
+export function getBlobUri(metadata: Metadata | null | undefined): string | null {
+	if (metadata && 'blob' in metadata && typeof metadata.blob === 'string' && metadata.blob.length > 0) {
+		return metadata.blob;
+	}
+	return null;
 }
 
 /**
@@ -141,7 +156,9 @@ export interface Database {
 	 * @param entry The entry to search its conflict for.
 	 * @returns The id of the conflicting entry or null if no conflict was found.
 	 */
-	selectConflict(entry: ClipboardEntry | { type: ItemType; content: string }): Promise<number | null>;
+	selectConflict(
+		entry: ClipboardEntry | { type: ItemType; content: string; metadata?: Metadata | null },
+	): Promise<number | null>;
 
 	/**
 	 * Inserts an entry into the database.

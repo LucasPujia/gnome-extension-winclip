@@ -4,8 +4,6 @@ import Gio from 'gi://Gio';
 import type { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 import type { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import { DatabaseBackend } from './settings.js';
-
 export const ItemType = {
 	Text: 'Text',
 	Code: 'Code',
@@ -326,6 +324,10 @@ export function getImagesPath(ext: Extension | ExtensionPreferences): Gio.File {
 	return getDataPath(ext).get_child('images');
 }
 
+export function getBlobsPath(ext: Extension | ExtensionPreferences): Gio.File {
+	return getDataPath(ext).get_child('blobs');
+}
+
 export function getConfigPath(ext: Extension | ExtensionPreferences): Gio.File {
 	return Gio.file_new_build_filenamev([GLib.get_user_config_dir(), ext.uuid]);
 }
@@ -334,10 +336,8 @@ export function getActionsConfigPath(ext: Extension | ExtensionPreferences): Gio
 	return getConfigPath(ext).get_child('actions.json');
 }
 
-export function getDefaultDatabaseFile(ext: Extension | ExtensionPreferences, backend: DatabaseBackend): Gio.File {
-	return backend === DatabaseBackend.Json
-		? getDataPath(ext).get_child('clipboard.json')
-		: getDataPath(ext).get_child('clipboard.db');
+export function getDefaultDatabaseFile(ext: Extension | ExtensionPreferences): Gio.File {
+	return getDataPath(ext).get_child('clipboard.json');
 }
 
 export function getHljsPath(ext: Extension | ExtensionPreferences): Gio.File {
