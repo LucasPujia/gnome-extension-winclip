@@ -1,5 +1,6 @@
 // Headless GNOME Shell 50.1 integration test runner (winclip-test@local).
 import Clutter from 'gi://Clutter';
+import GdkPixbuf from 'gi://GdkPixbuf';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Meta from 'gi://Meta';
@@ -8,6 +9,8 @@ import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { DialogTab } from '../winclip@lucaspujia.github.io/lib/ui/components/dialogTabBar.js';
+import { ImagePreview } from '../winclip@lucaspujia.github.io/lib/ui/components/contentPreview.js';
+import { LinkPreview } from '../winclip@lucaspujia.github.io/lib/ui/items/linkItem.js';
 import {
 	KeybindConflictResolver,
 	acceleratorId,
@@ -362,8 +365,9 @@ export default class WinClipTestRunner extends Extension {
 			await waitUntil(() => !dialog.opened, 2000, 'Dialog did not close cleanly');
 			log('WINCLIP-TEST: PASS Emoji/Kaomoji/Symbols lazy views & ES search transient paste');
 
-			// 9b. Verify default pointer positioning, dedicated non-overlay scrollbars, skin tone dots, visible-tabs & close button click
+			// 9b. Verify default pointer positioning, dedicated non-overlay scrollbars, skin tone dots, visible-tabs, content-first cards & close button click
 			check(winclip.settings.get_enum('popup-position-mode') === 1, 'Default popup-position-mode must be Pointer (1)');
+			check(winclip.settings.get_boolean('show-header') === false, 'Default show-header must be false for Win11 content-first cards');
 			check(dialog._scrollView.overlay_scrollbars === false, 'ClipboardScrollView must disable overlay_scrollbars');
 			check(emojiView._grid.overlay_scrollbars === false, 'Picker grid must disable overlay_scrollbars');
 			check(
@@ -410,7 +414,19 @@ export default class WinClipTestRunner extends Extension {
 			await dbusCall('Show');
 			await waitUntil(() => dialog.opened, 2000, 'Dialog did not reopen for close button click test');
 			await wait(80);
-			const closeBtn = dialog._dragHandle.closeButton;
+			const firstCard = dialog._scrollView._scrollContainer.get_first_child();
+			check(
+				firstCard && firstCard.has_style_class_name('no-header') && firstCard._cornerTime?.visible,
+				'Default clipboard card must use content-first no-header mode with visible corner timestamp',
+			);
+			const [cardX, cardY] = firstCard.get_transformed_position();
+			const [cardW, cardH] = firstCard.get_transformed_size();
+			const [timeX, timeY] = firstCard._cornerTime.get_transformed_position();
+			check(
+				timeX >= cardX + cardW * 0.65 && timeY >= cardY + cardH * 0.35,
+				`Corner timestamp must sit at bottom-right, not centered (card=${cardX},${cardY} ${cardW}x${cardH}, time=${timeX},${timeY})`,
+			);
+			const closeBtn = dialog._tabBar.closeButton;
 			const [bx, by] = closeBtn.get_transformed_position();
 			const [bw, bh] = closeBtn.get_transformed_size();
 			const px = bx + bw / 2;
@@ -517,7 +533,203 @@ export default class WinClipTestRunner extends Extension {
 			}
 			const persisted = getEntries(getExt().stateObj.entryTracker).some((e) => e.content === 'Hello WinClip World');
 			check(persisted, 'Pinned item did not persist across 5x disable/enable');
-			log('WINCLIP-TEST: PASS orphan cleanup, search, persistence & 5x enable/disable lifecycle');
+
+			// 12. Verify LinkItem has no description widget and honors show-link-preview-title toggle
+			await targetCommand('copy', { text: 'https://example.com/link-title-toggle' });
+			const linkEntry = await waitUntil(
+				() => getEntries(getExt().stateObj.entryTracker).find((e) => e.content === 'https://example.com/link-title-toggle'),
+				4000,
+				'Link entry for title toggle test not captured',
+			);
+			await waitUntil(() => linkEntry.metadata !== null, 6000, 'Initial link metadata fetch did not settle');
+			const activeDialog = getExt().stateObj.clipboardDialog;
+			const linkItem = activeDialog._scrollView._scrollContainer
+				.get_children()
+				.find((c) => c.entry === linkEntry);
+			check(linkItem && linkItem._linkPreview, 'LinkItem or LinkPreview missing');
+			check(linkItem._linkPreview._description === undefined, 'LinkPreview must not render a description widget');
+			const testMeta = { title: 'Example Title', image: null };
+			linkEntry.metadata = testMeta;
+			linkItem._linkPreview.metadata = testMeta;
+			const linkSettings = getExt().stateObj.settings.get_child('link-item');
+			linkSettings.set_boolean('show-link-preview-title', true);
+			await wait(60);
+			check(linkItem._linkPreview._title.visible === true, 'Link title must be visible when show-link-preview-title=true');
+			linkSettings.set_boolean('show-link-preview-title', false);
+			await wait(60);
+			check(linkItem._linkPreview._title.visible === false, 'Link title must be hidden when show-link-preview-title=false');
+			linkSettings.reset('show-link-preview-title');
+
+			// 13. Verify auto link preview image placement (landscape -> above, square/nearly-square/portrait -> left)
+			const makePng = (name, w, h) => {
+				const file = Gio.File.new_for_path(`${root}/${name}`);
+				const pb = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, false, 8, w, h);
+				pb.fill(0x336699ff);
+				pb.savev(file.get_path(), 'png', [], []);
+				return file;
+			};
+			const checkPlacement = async (name, w, h, expectedAbove) => {
+				const preview = new LinkPreview(getExt().stateObj, 'https://example.com/auto-image');
+				preview.set_size(320, 96);
+				preview.showImage = true;
+				preview.showTitle = true;
+				preview.metadata = { title: 'Auto Image', image: null };
+				const img = new ImagePreview(getExt().stateObj, makePng(name, w, h));
+				preview._image = img;
+				preview.insert_child_at_index(img, 0);
+				Main.uiGroup.add_child(preview);
+				try {
+					await wait(50);
+					const imgBox = img.get_allocation_box();
+					const urlBox = preview._url.get_allocation_box();
+					if (expectedAbove) {
+						check(
+							preview.isImageAbove() === true &&
+								imgBox.y2 <= urlBox.y1 &&
+								imgBox.x1 === 0 &&
+								imgBox.get_width() === 320,
+							`Expected landscape ${w}x${h} image above text, got img=(${imgBox.x1},${imgBox.y1},${imgBox.x2},${imgBox.y2}) url=(${urlBox.x1},${urlBox.y1})`,
+						);
+					} else {
+						check(
+							preview.isImageAbove() === false && imgBox.x1 === 0 && imgBox.x2 < urlBox.x1,
+							`Expected ${w}x${h} image on left of text, got img=(${imgBox.x1},${imgBox.y1},${imgBox.x2},${imgBox.y2}) url=(${urlBox.x1},${urlBox.y1})`,
+						);
+					}
+				} finally {
+					preview.destroy();
+				}
+			};
+			await checkPlacement('landscape.png', 200, 100, true);
+			await checkPlacement('nearly-square.png', 110, 100, false);
+			await checkPlacement('square.png', 100, 100, false);
+			await checkPlacement('portrait.png', 80, 140, false);
+
+			// 14. Verify Ctrl+Tab / Ctrl+Shift+Tab switch tabs from search & items, and arrows navigate items
+			activeDialog.openDefaultTab();
+			await waitUntil(() => activeDialog.opened, 2000, 'Dialog did not open for keyboard nav test');
+			await wait(80);
+			const backend2 = global.stage.context?.get_backend() ?? Clutter.get_default_backend();
+			const kbd = backend2.get_default_seat().create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+			try {
+				// Focus search entry and press Down -> should focus first clipboard item
+				activeDialog._header.searchEntry.clutter_text.grab_key_focus();
+				await wait(40);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Down, Clutter.KeyState.PRESSED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Down, Clutter.KeyState.RELEASED);
+				await wait(60);
+				const firstFocused = global.stage.get_key_focus();
+				check(
+					firstFocused && firstFocused.get_parent() === activeDialog._scrollView._scrollContainer,
+					`Down from search entry must focus first clipboard item, got ${firstFocused}`,
+				);
+				// Press Down again -> should move to second item
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Down, Clutter.KeyState.PRESSED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Down, Clutter.KeyState.RELEASED);
+				await wait(60);
+				const secondFocused = global.stage.get_key_focus();
+				check(
+					secondFocused &&
+						secondFocused !== firstFocused &&
+						secondFocused.get_parent() === activeDialog._scrollView._scrollContainer,
+					'Down arrow did not navigate to next clipboard item',
+				);
+				// Press Up -> should return to first item
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Up, Clutter.KeyState.PRESSED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Up, Clutter.KeyState.RELEASED);
+				await wait(60);
+				check(global.stage.get_key_focus() === firstFocused, 'Up arrow did not navigate back to previous item');
+
+				// Ctrl+Tab from item -> Pinned tab
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Control_L, Clutter.KeyState.PRESSED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Tab, Clutter.KeyState.PRESSED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Tab, Clutter.KeyState.RELEASED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Control_L, Clutter.KeyState.RELEASED);
+				await wait(80);
+				check(
+					activeDialog._tabBar.activeTab === DialogTab.Pinned,
+					`Ctrl+Tab from item expected Pinned, got ${activeDialog._tabBar.activeTab}`,
+				);
+
+				// Ctrl+Tab from search entry -> Emoji tab
+				activeDialog._header.searchEntry.clutter_text.grab_key_focus();
+				await wait(40);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Control_L, Clutter.KeyState.PRESSED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Tab, Clutter.KeyState.PRESSED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Tab, Clutter.KeyState.RELEASED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Control_L, Clutter.KeyState.RELEASED);
+				await wait(120);
+				check(
+					activeDialog._tabBar.activeTab === DialogTab.Emoji,
+					`Ctrl+Tab from search expected Emoji, got ${activeDialog._tabBar.activeTab}`,
+				);
+
+				// Ctrl+Shift+Tab -> back to Pinned tab
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Control_L, Clutter.KeyState.PRESSED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Shift_L, Clutter.KeyState.PRESSED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_ISO_Left_Tab, Clutter.KeyState.PRESSED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_ISO_Left_Tab, Clutter.KeyState.RELEASED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Shift_L, Clutter.KeyState.RELEASED);
+				kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Control_L, Clutter.KeyState.RELEASED);
+				await wait(80);
+				check(
+					activeDialog._tabBar.activeTab === DialogTab.Pinned,
+					`Ctrl+Shift+Tab expected Pinned, got ${activeDialog._tabBar.activeTab}`,
+				);
+			} finally {
+				kbd.run_dispose();
+			}
+			activeDialog.close(false);
+			await waitUntil(() => !activeDialog.opened, 2000, 'Dialog did not close after keyboard nav test');
+
+			// 15. Verify configurable emoji search languages and localized display names
+			const liveSettings = getExt().stateObj.settings;
+			activeDialog.openTab(DialogTab.Emoji);
+			await waitUntil(() => activeDialog.opened, 2000, 'Emoji tab did not open for language test');
+			await wait(80);
+			const liveEmojiView = activeDialog._pickerViews.get(DialogTab.Emoji);
+			check(liveEmojiView != null, 'Emoji view missing for language test');
+
+			// Spanish only: matches "palta" (es_419 overlay) and uses Spanish name; English-only "rocket" excluded
+			liveSettings.set_strv('emoji-search-languages', ['es']);
+			await wait(80);
+			liveEmojiView.setQuery('palta');
+			await wait(60);
+			const avocadoEs = liveEmojiView._renderedItems.find((r) => r.e === '🥑');
+			check(
+				avocadoEs && avocadoEs.n.toLowerCase().includes('aguacate'),
+				`Expected Spanish avocado match, got ${JSON.stringify(avocadoEs)}`,
+			);
+			liveEmojiView.setQuery('rocket');
+			await wait(60);
+			check(
+				liveEmojiView._renderedItems.length === 0,
+				`English query "rocket" should not match when only Spanish is enabled (got ${liveEmojiView._renderedItems.length})`,
+			);
+
+			// English only: matches "rocket" with English name; Spanish "palta" excluded
+			liveSettings.set_strv('emoji-search-languages', ['en']);
+			await wait(80);
+			liveEmojiView.setQuery('rocket');
+			await wait(60);
+			const rocketEn = liveEmojiView._renderedItems.find((r) => r.e === '🚀');
+			check(
+				rocketEn && rocketEn.n.toLowerCase() === 'rocket',
+				`Expected English rocket match, got ${JSON.stringify(rocketEn)}`,
+			);
+			liveEmojiView.setQuery('palta');
+			await wait(60);
+			check(
+				liveEmojiView._renderedItems.length === 0,
+				'Spanish query "palta" should not match when only English is enabled',
+			);
+
+			// Reset to default ([system + en])
+			liveSettings.reset('emoji-search-languages');
+			liveEmojiView.setQuery('');
+			activeDialog.close(false);
+			await waitUntil(() => !activeDialog.opened, 2000, 'Dialog did not close after emoji language test');
+			log('WINCLIP-TEST: PASS orphan cleanup, search, persistence, 5x lifecycle, link title, auto image, keyboard nav & emoji languages');
 		} finally {
 			try {
 				await targetCommand('quit');

@@ -58,7 +58,7 @@ extObj.stateObj = prefsObj;
 const window = new Adw.PreferencesWindow({ title: metadata.name, search_enabled: false });
 await prefsObj.fillPreferencesWindow(window);
 
-const expectedPages = ['general', 'history', 'appearance', 'shortcuts', 'privacy', 'actions'];
+const expectedPages = ['general', 'history', 'appearance', 'shortcuts', 'privacy'];
 for (const pageName of expectedPages) {
 	window.set_visible_page_name(pageName);
 	const visible = window.get_visible_page();
@@ -78,6 +78,7 @@ for (const widget of widgets) {
 
 for (const expectedTitle of [
 	'Enable Clipboard Capture',
+	'Emoji Search Languages',
 	'Deduplicate Copied Items',
 	'Maximum Image Size (MiB)',
 	'Enabled Content Types',
@@ -87,9 +88,17 @@ for (const expectedTitle of [
 	'Popup Position Mode',
 	'Popup Width',
 	'Visible Tabs',
+	'Show Link Preview',
+	'Show Link Title',
+	'Show Link Preview Image',
 	'Card Density',
 	'Thumbnail Height',
 	'Open Emoji Picker',
+	'Close Dialog',
+	'Next Tab',
+	'Previous Tab',
+	'Navigate Items',
+	'Navigate Controls',
 	'Approved Shortcut Conflict Overrides',
 	'Incognito Mode',
 	'Clear All History',
@@ -97,6 +106,7 @@ for (const expectedTitle of [
 ]) {
 	check(titles.has(expectedTitle), `Missing expected prefs row: ${expectedTitle}`);
 }
+check(!titles.has('Link Preview Orientation'), 'Removed Link Preview Orientation row should not exist');
 
 check(themeRow !== null, 'Missing Theme ComboRow');
 check(themeRow.get_model().get_n_items() === 5, `Expected 5 theme options, got ${themeRow.get_model().get_n_items()}`);
@@ -110,4 +120,4 @@ settings.set_boolean('capture-enabled', prevCapture);
 
 window.emit('close-request');
 window.close();
-print('WINCLIP-PREFS PASS (6 pages, all controls verified)');
+print('WINCLIP-PREFS PASS (5 pages, all controls verified)');

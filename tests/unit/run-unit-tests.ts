@@ -12,13 +12,19 @@ if (typeof (Math as { clamp?: (v: number, min: number, max: number) => number })
 
 const { Color } = await import('../../src/lib/common/color.js');
 const { globToRegex } = await import('../../src/lib/common/glob.js');
+const { LARGE_TEXT_THRESHOLD_BYTES, encodeLargeText, truncateTextPreview } = await import(
+	'../../src/lib/common/textBlob.js'
+);
 const {
 	buildEmojiHaystack,
 	buildKaomojiHaystack,
 	buildSymbolHaystack,
 	filterIndexedRecords,
+	getSystemEmojiLanguage,
 	normalizeSearch,
+	orderSelectedEmojiLanguages,
 	resolveEmoji,
+	resolveEmojiSearchLanguages,
 } = await import('../../src/lib/ui/pickers/pickerSearch.js');
 
 let passed = 0;
@@ -122,6 +128,53 @@ test('Color.parse handles hex, rgb, named colors, and rejects invalid', () => {
 
 	assert.ok(Color.parse('rgb(255, 128, 0)'));
 	assert.equal(Color.parse('not-a-color'), null);
+});
+
+test('encodeLargeText and truncateTextPreview handle thresholds and surrogate pairs', () => {
+	assert.equal(encodeLargeText('short text'), null);
+	assert.equal(encodeLargeText('a'.repeat(LARGE_TEXT_THRESHOLD_BYTES)), null);
+
+	const large = 'a'.repeat(LARGE_TEXT_THRESHOLD_BYTES + 1);
+	const encoded = encodeLargeText(large);
+	assert.ok(encoded && encoded.length === LARGE_TEXT_THRESHOLD_BYTES + 1);
+
+	const multibyte = 'ñ'.repeat(Math.floor(LARGE_TEXT_THRESHOLD_BYTES / 2) + 1);
+	const encodedMb = encodeLargeText(multibyte);
+	assert.ok(encodedMb && encodedMb.length > LARGE_TEXT_THRESHOLD_BYTES);
+
+	assert.equal(truncateTextPreview('hello', 10), 'hello');
+	assert.equal(truncateTextPreview('abcdef', 4), 'abcd');
+	// Emoji (2 UTF-16 code units) at boundary must not be split in half
+	assert.equal(truncateTextPreview('abc😀def', 4), 'abc');
+	assert.equal(truncateTextPreview('abc😀def', 5), 'abc😀');
+});
+
+test('emoji search language resolution defaults to system + English and respects explicit selection', () => {
+	const available = ['de', 'en', 'es', 'fr', 'pt', 'zh_Hant'];
+
+	assert.equal(getSystemEmojiLanguage(available, ['es_AR.UTF-8', 'es_AR', 'es', 'C']), 'es');
+	assert.equal(getSystemEmojiLanguage(available, ['zh_Hant_TW', 'zh', 'C']), 'zh_Hant');
+	assert.equal(getSystemEmojiLanguage(available, ['C']), null);
+
+	// Empty config -> system language first + English
+	assert.deepEqual(resolveEmojiSearchLanguages([], available, ['es_AR.UTF-8', 'es', 'C']), ['es', 'en']);
+	assert.deepEqual(resolveEmojiSearchLanguages([], available, ['en_US.UTF-8', 'en', 'C']), ['en']);
+	assert.deepEqual(resolveEmojiSearchLanguages([], available, ['fr_FR.UTF-8', 'C']), ['fr', 'en']);
+	assert.deepEqual(resolveEmojiSearchLanguages([], available, ['C']), ['en']);
+
+	// Explicit config overrides defaults and drops unknown codes
+	assert.deepEqual(resolveEmojiSearchLanguages(['pt', 'xx'], available, ['es_AR']), ['pt']);
+	assert.deepEqual(resolveEmojiSearchLanguages(['fr', 'en'], available, ['es_AR']), ['fr', 'en']);
+
+	// Ordering keeps system language first, then non-English, then English
+	assert.deepEqual(orderSelectedEmojiLanguages(['en', 'es'], 'es'), ['es', 'en']);
+	assert.deepEqual(orderSelectedEmojiLanguages(['en', 'fr'], 'es'), ['fr', 'en']);
+	assert.deepEqual(orderSelectedEmojiLanguages(['es', 'en'], 'en'), ['en', 'es']);
+
+	// buildEmojiHaystack with includeCategory=false does not leak English category slug
+	const avocado = { e: '🥑', n: 'aguacate', c: 'food', k: ['palta', 'fruta'] };
+	assert.equal(buildEmojiHaystack(avocado, false).includes('food'), false);
+	assert.equal(buildEmojiHaystack(avocado, false).includes('palta'), true);
 });
 
 console.log(`ALL ${passed} UNIT TESTS PASSED`);
