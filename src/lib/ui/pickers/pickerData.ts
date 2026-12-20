@@ -3,6 +3,7 @@ import Gio from 'gi://Gio';
 
 import type CopyousExtension from '../../../extension.js';
 import { getDataPath } from '../../common/constants.js';
+import { getEffectiveEmojiLanguages, loadIbusEmojiDict } from '../../common/emojiLanguages.js';
 import {
 	EmojiRecord,
 	IndexedRecord,
@@ -11,6 +12,7 @@ import {
 	buildEmojiHaystack,
 	buildKaomojiHaystack,
 	buildSymbolHaystack,
+	stripVS16,
 } from './pickerSearch.js';
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async');
@@ -26,15 +28,61 @@ function loadResourceJson<T>(filename: string): T {
 	return JSON.parse(text) as T;
 }
 
+let cachedRawEmojis: EmojiRecord[] | null = null;
 let cachedEmojis: IndexedRecord<EmojiRecord>[] | null = null;
+let cachedEmojiLangKey: string | null = null;
 let cachedKaomojis: IndexedRecord<KaomojiRecord>[] | null = null;
 let cachedSymbols: IndexedRecord<SymbolRecord>[] | null = null;
 
-export function getIndexedEmojis(): IndexedRecord<EmojiRecord>[] {
-	if (!cachedEmojis) {
-		const raw = loadResourceJson<EmojiRecord[]>('emoji.json');
-		cachedEmojis = raw.map((item) => ({ item, haystack: buildEmojiHaystack(item) }));
+export function getIndexedEmojis(configuredLanguages: readonly string[] = []): IndexedRecord<EmojiRecord>[] {
+	const languages = getEffectiveEmojiLanguages(configuredLanguages);
+	const langKey = languages.join(',');
+	if (cachedEmojis && cachedEmojiLangKey === langKey) {
+		return cachedEmojis;
 	}
+
+	if (!cachedRawEmojis) {
+		cachedRawEmojis = loadResourceJson<EmojiRecord[]>('emoji.json');
+	}
+
+	const allowed = new Set(cachedRawEmojis.map((item) => stripVS16(item.e)));
+	const dicts = languages
+		.map((code) => loadIbusEmojiDict(code, allowed))
+		.filter((dict): dict is NonNullable<typeof dict> => dict !== null);
+
+	if (dicts.length === 0) {
+		cachedEmojis = cachedRawEmojis.map((item) => ({ item, haystack: buildEmojiHaystack(item, true) }));
+		cachedEmojiLangKey = langKey;
+		return cachedEmojis;
+	}
+
+	cachedEmojis = cachedRawEmojis.map((base) => {
+		const key = stripVS16(base.e);
+		let localizedName = '';
+		const keywords = new Set<string>();
+		let matchedAny = false;
+
+		for (const dict of dicts) {
+			const info = dict.get(key);
+			if (!info) continue;
+			matchedAny = true;
+			if (!localizedName && info.name) localizedName = info.name;
+			if (info.name) keywords.add(info.name);
+			for (const kw of info.keywords) keywords.add(kw);
+		}
+
+		if (!matchedAny) {
+			return { item: base, haystack: buildEmojiHaystack(base, true) };
+		}
+
+		const item: EmojiRecord = {
+			...base,
+			n: localizedName || base.n,
+			k: [...keywords],
+		};
+		return { item, haystack: buildEmojiHaystack(item, false) };
+	});
+	cachedEmojiLangKey = langKey;
 	return cachedEmojis;
 }
 
@@ -55,7 +103,9 @@ export function getIndexedSymbols(): IndexedRecord<SymbolRecord>[] {
 }
 
 export function clearPickerDataCache(): void {
+	cachedRawEmojis = null;
 	cachedEmojis = null;
+	cachedEmojiLangKey = null;
 	cachedKaomojis = null;
 	cachedSymbols = null;
 }

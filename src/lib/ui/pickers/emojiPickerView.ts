@@ -16,7 +16,7 @@ import {
 	createCategoryStrip,
 	createPickerFooter,
 } from './pickerGrid.js';
-import { EmojiRecord, IndexedRecord, filterIndexedRecords, resolveEmoji } from './pickerSearch.js';
+import { EmojiRecord, IndexedRecord, filterIndexedRecords, resolveEmoji, stripVS16 } from './pickerSearch.js';
 
 const EMOJI_COLUMNS = 7;
 const EMOJI_PAGE_SIZE = 70;
@@ -28,7 +28,8 @@ const SKIN_TONE_LABELS = ['Default', 'Light', 'Medium-Light', 'Medium', 'Medium-
 	},
 })
 export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
-	private readonly _records: IndexedRecord<EmojiRecord>[];
+	private _records: IndexedRecord<EmojiRecord>[];
+	private _nameByChar: Map<string, string> = new Map();
 	private readonly _recentsStore: RecentPickerStore;
 	private readonly _recentsSection: PickerRecentsSection;
 	private readonly _grid: PaginatedPickerGrid<EmojiRecord>;
@@ -49,7 +50,8 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 			y_expand: true,
 		});
 
-		this._records = getIndexedEmojis();
+		this._records = getIndexedEmojis(this.ext.settings.get_strv('emoji-search-languages'));
+		this.rebuildNameMap();
 		this._skinTone = this.ext.settings.get_int('emoji-skin-tone');
 		this._recentsStore = new RecentPickerStore(ext, 'recent-emojis.json', 14);
 
@@ -110,7 +112,12 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 		this._setPreview = footer.setPreview;
 		this.add_child(footer.widget);
 
-		this.ext.settings.connectObject('changed::emoji-skin-tone', this.onSkinToneChanged.bind(this), this);
+		// prettier-ignore
+		this.ext.settings.connectObject(
+			'changed::emoji-skin-tone', this.onSkinToneChanged.bind(this),
+			'changed::emoji-search-languages', this.onSearchLanguagesChanged.bind(this),
+			this,
+		);
 
 		this._recentsStore
 			.load()
@@ -132,6 +139,24 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 
 	public activateFirst(): boolean {
 		return this._grid.activateFirst();
+	}
+
+	private rebuildNameMap(): void {
+		this._nameByChar.clear();
+		for (const { item } of this._records) {
+			this._nameByChar.set(stripVS16(item.e), item.n);
+			if (item.s) {
+				for (const variant of item.s) {
+					this._nameByChar.set(stripVS16(variant), item.n);
+				}
+			}
+		}
+	}
+
+	private onSearchLanguagesChanged(): void {
+		this._records = getIndexedEmojis(this.ext.settings.get_strv('emoji-search-languages'));
+		this.rebuildNameMap();
+		this.refresh();
 	}
 
 	private onSkinToneChanged(): void {
@@ -161,10 +186,11 @@ export class EmojiPickerView extends St.BoxLayout implements PickerTabView {
 				can_focus: true,
 			});
 			btn.connect('clicked', () => this.selectEmoji(char));
+			const recentName = this._nameByChar.get(stripVS16(char)) ?? _('Recent emoji');
 			btn.connect('notify::hover', () => {
-				if (btn.hover) this._setPreview(char, _('Recent emoji'));
+				if (btn.hover) this._setPreview(char, recentName);
 			});
-			btn.connect('key-focus-in', () => this._setPreview(char, _('Recent emoji')));
+			btn.connect('key-focus-in', () => this._setPreview(char, recentName));
 			return btn;
 		});
 	}

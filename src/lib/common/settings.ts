@@ -55,6 +55,7 @@ export const Settings = {
 	EnableAnimations: 'enable-animations',
 	ConfirmClearHistory: 'confirm-clear-history',
 	EmojiSkinTone: 'emoji-skin-tone',
+	EmojiSearchLanguages: 'emoji-search-languages',
 	VisibleTabs: 'visible-tabs',
 
 	ItemWidth: 'item-width',
@@ -203,6 +204,7 @@ export const SettingsTypes = {
 	[Settings.EnableAnimations]: 'boolean',
 	[Settings.ConfirmClearHistory]: 'boolean',
 	[Settings.EmojiSkinTone]: 'int',
+	[Settings.EmojiSearchLanguages]: 'strv',
 	[Settings.VisibleTabs]: 'strv',
 
 	[Settings.ItemWidth]: 'int',

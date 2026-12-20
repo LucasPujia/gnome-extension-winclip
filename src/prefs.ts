@@ -72,7 +72,7 @@ export default class Preferences extends ExtensionPreferences {
 		});
 		window.add(general);
 
-		general.add(new BehaviorSettings(this));
+		general.add(new BehaviorSettings(this, window));
 		const feedback = new FeedbackSettings(this, window);
 		dependenciesButton.bind_property('gsound', feedback, 'gsound', GObject.BindingFlags.SYNC_CREATE);
 		general.add(feedback);

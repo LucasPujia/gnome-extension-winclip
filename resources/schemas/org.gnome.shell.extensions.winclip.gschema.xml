@@ -338,6 +338,10 @@
 			<range min="0" max="5"/>
 			<summary>Default skin tone index for emojis (0 = default yellow, 1..5 = light to dark)</summary>
 		</key>
+		<key name="emoji-search-languages" type="as">
+			<default>[]</default>
+			<summary>Languages used for emoji search and display names (empty = system language + English)</summary>
+		</key>
 		<key name="visible-tabs" type="as">
 			<default>['clipboard', 'pinned', 'emoji', 'kaomoji', 'symbols']</default>
 			<summary>Tabs displayed in the popup navigation bar</summary>
