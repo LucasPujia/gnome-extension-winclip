@@ -48,7 +48,6 @@ export interface FileMetadata {
  */
 export interface LinkMetadata {
 	title: string | null;
-	description: string | null;
 	image: string | null;
 }
 

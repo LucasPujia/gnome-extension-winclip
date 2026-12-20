@@ -538,6 +538,10 @@
 			<default>true</default>
 			<summary>Show a preview of the link</summary>
 		</key>
+		<key name="show-link-preview-title" type="b">
+			<default>true</default>
+			<summary>Show the page title in the link preview</summary>
+		</key>
 		<key name="show-link-preview-image" type="b">
 			<default>true</default>
 			<summary>Show a preview image of the link</summary>
@@ -545,10 +549,6 @@
 		<key name="link-preview-image-background-size" enum="org.gnome.shell.extensions.winclip.BackgroundSize">
 			<default>'contain'</default>
 			<summary>Background size of the preview image of the link</summary>
-		</key>
-		<key name="link-preview-orientation" enum="org.gnome.shell.extensions.winclip.Orientation">
-			<default>'vertical'</default>
-			<summary>Orientation of the link preview</summary>
 		</key>
 		<key name="link-preview-exclusion-patterns" type="as">
 			<default>[]</default>

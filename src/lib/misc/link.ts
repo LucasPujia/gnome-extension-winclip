@@ -20,7 +20,7 @@ export async function tryGetMetadata(
 	url: string,
 	cancellable: Gio.Cancellable,
 ): Promise<LinkMetadata> {
-	const empty: LinkMetadata = { title: null, description: null, image: null };
+	const empty: LinkMetadata = { title: null, image: null };
 
 	let session: Soup.Session | null = null;
 	try {
@@ -61,7 +61,7 @@ export async function tryGetMetadata(
 				);
 			}
 
-			return { title: null, description: null, image: url };
+			return { title: null, image: url };
 		}
 
 		// Download page
@@ -97,9 +97,6 @@ export async function tryGetMetadata(
 			title = titleMatch ? titleMatch[1]! : null;
 		}
 
-		// Description
-		let description = meta['description'] ?? meta['og:description'] ?? meta['twitter:description'] ?? null;
-
 		// Image
 		let image =
 			meta['image'] ??
@@ -119,9 +116,8 @@ export async function tryGetMetadata(
 
 		// Escape
 		title = title ? decodeHtml(title).trim() : null;
-		description = description ? decodeHtml(description).trim() : null;
 
-		return { title: title, description: description, image: image };
+		return { title: title, image: image };
 	} catch (err) {
 		if (!cancellable.is_cancelled()) ext.logger.debug?.('Failed to get metadata', err);
 	} finally {

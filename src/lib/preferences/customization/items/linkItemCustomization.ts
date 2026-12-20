@@ -73,6 +73,12 @@ export class LinkItemCustomization extends Adw.ExpanderRow {
 		});
 		this.add_row(showLinkPreview);
 
+		const showLinkPreviewTitle = new Adw.SwitchRow({
+			title: _('Show Link Title'),
+			subtitle: _('Show the page title in the link item'),
+		});
+		this.add_row(showLinkPreviewTitle);
+
 		const showLinkPreviewImage = new Adw.SwitchRow({
 			title: _('Show Link Preview Image'),
 			subtitle: _('Show link preview image in the link item'),
@@ -85,13 +91,6 @@ export class LinkItemCustomization extends Adw.ExpanderRow {
 			model: Gtk.StringList.new([_('Cover'), _('Contain')]),
 		});
 		this.add_row(linkPreviewImageBackgroundSize);
-
-		const linkPreviewOrientation = new Adw.ComboRow({
-			title: _('Link Preview Orientation'),
-			subtitle: _('Orientation of the link preview'),
-			model: Gtk.StringList.new([_('Horizontal'), _('Vertical')]),
-		});
-		this.add_row(linkPreviewOrientation);
 
 		const linkExclusionsPage = new LinkExclusionsPage(window);
 
@@ -108,9 +107,9 @@ export class LinkItemCustomization extends Adw.ExpanderRow {
 		// Bind properties
 		const settings = prefs.getSettings().get_child('link-item');
 		settings.bind('show-link-preview', showLinkPreview, 'active', Gio.SettingsBindFlags.DEFAULT);
+		settings.bind('show-link-preview-title', showLinkPreviewTitle, 'active', Gio.SettingsBindFlags.DEFAULT);
 		settings.bind('show-link-preview-image', showLinkPreviewImage, 'active', Gio.SettingsBindFlags.DEFAULT);
 		bind_enum(settings, 'link-preview-image-background-size', linkPreviewImageBackgroundSize, 'selected');
-		bind_enum(settings, 'link-preview-orientation', linkPreviewOrientation, 'selected');
 		settings.bind(
 			'link-preview-exclusion-patterns',
 			linkExclusionsPage,
@@ -119,15 +118,13 @@ export class LinkItemCustomization extends Adw.ExpanderRow {
 		);
 
 		makeResettable(linkPreviewImageBackgroundSize, settings, 'link-preview-image-background-size');
-		makeResettable(linkPreviewOrientation, settings, 'link-preview-orientation');
 
+		showLinkPreview.bind_property('active', showLinkPreviewTitle, 'sensitive', GObject.BindingFlags.SYNC_CREATE);
 		showLinkPreview.bind_property('active', showLinkPreviewImage, 'sensitive', GObject.BindingFlags.SYNC_CREATE);
 
 		// Background size
 		function updateSensitive() {
-			const sensitive = showLinkPreviewImage.sensitive && showLinkPreviewImage.active;
-			linkPreviewImageBackgroundSize.sensitive = sensitive;
-			linkPreviewOrientation.sensitive = sensitive;
+			linkPreviewImageBackgroundSize.sensitive = showLinkPreviewImage.sensitive && showLinkPreviewImage.active;
 		}
 
 		updateSensitive();

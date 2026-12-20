@@ -97,9 +97,9 @@ export const Settings = {
 
 	LinkItem: {
 		ShowLinkPreview: 'show-link-preview',
+		ShowLinkPreviewTitle: 'show-link-preview-title',
 		ShowLinkPreviewImage: 'show-link-preview-image',
 		LinkPreviewImageBackgroundSize: 'link-preview-image-background-size',
-		LinkPreviewOrientation: 'link-preview-orientation',
 		LinkPreviewExclusionPatterns: 'link-preview-exclusion-patterns',
 	},
 
@@ -262,9 +262,9 @@ export const SettingsTypes = {
 
 	[ChildKeys.LinkItem]: {
 		[Settings.LinkItem.ShowLinkPreview]: 'boolean',
+		[Settings.LinkItem.ShowLinkPreviewTitle]: 'boolean',
 		[Settings.LinkItem.ShowLinkPreviewImage]: 'boolean',
 		[Settings.LinkItem.LinkPreviewImageBackgroundSize]: 'enum',
-		[Settings.LinkItem.LinkPreviewOrientation]: 'enum',
 		[Settings.LinkItem.LinkPreviewExclusionPatterns]: 'strv',
 	},
 
@@ -464,7 +464,6 @@ type SettingsEnumTypes = {
 
 	[ChildKeys.LinkItem]: {
 		[Settings.LinkItem.LinkPreviewImageBackgroundSize]: BackgroundSize;
-		[Settings.LinkItem.LinkPreviewOrientation]: Orientation;
 	};
 
 	[ChildKeys.CharacterItem]: object;

@@ -230,6 +230,10 @@ export class ImagePreview extends ContentPreview {
 		return this._backgroundSize;
 	}
 
+	get ratio(): number | null {
+		return this._ratio;
+	}
+
 	set backgroundSize(backgroundSize: BackgroundSize) {
 		this._backgroundSize = backgroundSize;
 		this.notify('background-size');

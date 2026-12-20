@@ -168,16 +168,6 @@
 		.link-preview {
 			.link-title {
 				@extend %heading;
-
-				&.no-title {
-					color: $card_insensitive_fg_color;
-				}
-			}
-
-			.link-description {
-				&.no-description {
-					color: $card_insensitive_fg_color;
-				}
 			}
 
 			.link-url.small {

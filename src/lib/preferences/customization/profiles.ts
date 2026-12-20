@@ -176,8 +176,6 @@ class DefaultProfile extends Profile {
 		this.addSetting(null, 'header-controls-visibility', HeaderControlsVisibility.Visible);
 
 		this.addSetting('file-item', 'file-preview-visibility', FilePreviewVisibility.FilePreviewOrFileInfo);
-
-		this.addSetting('link-item', 'link-preview-orientation', Orientation.Vertical);
 	}
 }
 
@@ -196,8 +194,6 @@ class CompactProfile extends Profile {
 		this.addSetting(null, 'header-controls-visibility', HeaderControlsVisibility.VisibleOnHover);
 
 		this.addSetting('file-item', 'file-preview-visibility', FilePreviewVisibility.FileInfoOnly);
-
-		this.addSetting('link-item', 'link-preview-orientation', Orientation.Horizontal);
 	}
 }
 
